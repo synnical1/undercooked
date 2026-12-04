@@ -1,0 +1,52 @@
+/* V10 owner workspace: pure white, graphite and black */
+.owner-body{background:#fff;color:#111;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+.owner-header{height:80px;padding:0 clamp(22px,4vw,64px);background:#fff;border-bottom:1px solid #dedfdd;box-shadow:0 3px 14px rgba(0,0,0,.025)}
+.owner-header .brand{font-size:21px;letter-spacing:.2em;color:#111}
+.owner-header .brand small{color:#686d69}
+.owner-header-title{gap:18px;margin-left:38px}
+.owner-header-title span{color:#777d78;font-size:8px;letter-spacing:.2em}
+.owner-header-title strong{font-size:13px;color:#111}
+.owner-exit{min-height:38px;display:inline-flex;align-items:center;gap:12px;padding:0 13px;background:#111;color:#fff;border:1px solid #111;font-size:9px;letter-spacing:.1em;text-transform:uppercase;transition:background .18s ease,color .18s ease,transform .18s ease}
+.owner-exit:hover{background:#fff;color:#111;transform:translateY(-2px)}
+.owner-main{min-height:calc(100vh - 80px);grid-template-columns:clamp(300px,26vw,380px) minmax(0,1fr)}
+.owner-sidebar{background:#fafaf9;border-right:1px solid #dedfdd}
+.owner-sidebar-head{padding:30px 25px 22px;border-bottom:1px solid #dedfdd}
+.owner-sidebar-head>div>span{font-size:8px;letter-spacing:.2em;color:#777d78}
+.owner-sidebar-head h1{font-size:42px;letter-spacing:-.075em;margin-top:10px;color:#111}
+.owner-refresh{width:38px;height:38px;border-color:#cfd2cf;background:#fff;color:#111;font-size:19px}
+.owner-refresh:hover{background:#111;color:#fff;transform:rotate(90deg)}
+.owner-filters{gap:22px;padding:16px 25px;border-bottom-color:#dedfdd}
+.owner-filters button{color:#7a807b;font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+.owner-filters button.is-active{color:#111;border-bottom:2px solid #111}
+.owner-app-item{padding:19px 24px 17px;background:transparent;border-bottom:1px solid #e8e9e7;transition:background .18s ease,padding .18s ease}
+.owner-app-item:hover{background:#f0f1ef}
+.owner-app-item.is-selected{background:#e9eae8;border-left:3px solid #111;padding-left:21px}
+.owner-app-reference{color:#6e746f}
+.owner-unread{background:#111;color:#fff}
+.owner-app-name{color:#111;font-size:15px}
+.owner-app-meta{color:#737973}
+.owner-detail{padding:38px clamp(22px,3.4vw,58px) 70px;background:#fff}
+.owner-empty h2 em{color:#777}
+.owner-detail-head{border-bottom-color:#dedfdd}
+.owner-detail-head h2{color:#111}
+.owner-detail-actions select{border:1px solid #cfd2cf;background:#fff;color:#111}
+.owner-archive{border-color:#cfd2cf;color:#444;background:#fff;transition:background .18s ease,color .18s ease}
+.owner-archive:hover{background:#111;color:#fff}
+.owner-section-title{border-bottom-color:#d9dcd9;color:#333;letter-spacing:.17em}
+.owner-section-title span{color:#858a86}
+.owner-answer{border-bottom-color:#e8e9e7}
+.owner-answer-number{color:#7a807b}
+.owner-answer-copy p{color:#656b66}
+.owner-notes textarea,.owner-reply textarea{border:1px solid #d1d4d1;background:#fff;color:#111}
+.owner-notes textarea:focus,.owner-reply textarea:focus{border-color:#111;box-shadow:0 0 0 2px rgba(0,0,0,.05)}
+.owner-save{border:1px solid #111;background:#111;color:#fff;font-size:9px;letter-spacing:.11em;text-transform:uppercase;transition:background .18s ease,color .18s ease,transform .18s ease}
+.owner-save:hover{background:#fff;color:#111;transform:translateY(-1px)}
+.owner-message{background:#f1f2f0;border-color:#e0e2df}
+.owner-message--owner{background:#111;border-color:#111}
+.owner-message--owner .owner-message-speaker,.owner-message--owner p,.owner-message--owner time{color:#fff}
+.owner-message--system{background:transparent;border:0}
+.owner-message-speaker{color:#555b56}
+.owner-message p{color:#202420}
+.owner-message time{color:#777d78}
+.owner-toast{background:#111;color:#fff;border:1px solid #111}
+@media(max-width:700px){.owner-header{height:68px;padding:0 16px}.owner-header-title{gap:8px;margin-left:12px}.owner-main{display:block}.owner-sidebar{min-height:0;border-right:0;border-bottom:1px solid #dedfdd}.owner-detail{padding:28px 18px 55px}}

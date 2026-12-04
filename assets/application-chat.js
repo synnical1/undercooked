@@ -58,7 +58,7 @@
   };
   const bubble = (speaker, message) => {
     const item = node('div', `chat-message chat-message--${speaker}`);
-    item.append(node('span', 'chat-speaker', speaker === 'native' ? 'NATIVE' : 'YOU'));
+    item.append(node('span', 'chat-speaker', speaker === 'native' ? 'SYSTEM' : 'YOU'));
     item.append(node('p', '', message));
     log.append(item);
   };
