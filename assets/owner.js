@@ -88,7 +88,7 @@
     const root = document.getElementById('owner-messages'); root.replaceChildren();
     messages.forEach(message => {
       const item = el('article', `owner-message owner-message--${message.sender}`);
-      item.append(el('span', 'owner-message-speaker', message.sender === 'owner' ? 'YOU / NATIVE' : message.sender === 'applicant' ? 'APPLICANT' : 'SYSTEM'));
+      item.append(el('span', 'owner-message-speaker', message.sender === 'owner' ? 'NATIVE ESPORTS' : message.sender === 'applicant' ? 'APPLICANT' : 'SYSTEM'));
       item.append(el('p', '', message.body));
       item.append(el('time', '', new Date(message.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })));
       root.append(item);
