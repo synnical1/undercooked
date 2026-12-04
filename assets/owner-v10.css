@@ -1,6 +1,6 @@
-/* Native V10 — monochrome private owner workspace */
-.owner-body{background:#fff;color:#111311;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
-.owner-header{height:80px;padding:0 clamp(22px,4vw,64px);background:rgba(255,255,255,.98);border-bottom:1px solid #dedfdd;box-shadow:0 3px 14px rgba(0,0,0,.025)}
+/* V10 owner workspace: pure white, graphite and black */
+.owner-body{background:#fff;color:#111;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+.owner-header{height:80px;padding:0 clamp(22px,4vw,64px);background:#fff;border-bottom:1px solid #dedfdd;box-shadow:0 3px 14px rgba(0,0,0,.025)}
 .owner-header .brand{font-size:21px;letter-spacing:.2em;color:#111}
 .owner-header .brand small{color:#686d69}
 .owner-header-title{gap:18px;margin-left:38px}
@@ -49,10 +49,4 @@
 .owner-message p{color:#202420}
 .owner-message time{color:#777d78}
 .owner-toast{background:#111;color:#fff;border:1px solid #111}
-@media(max-width:700px){
- .owner-header{height:68px;padding:0 16px}
- .owner-header-title{gap:8px;margin-left:12px}
- .owner-main{display:block}
- .owner-sidebar{min-height:0;border-right:0;border-bottom:1px solid #dedfdd}
- .owner-detail{padding:28px 18px 55px}
-}
+@media(max-width:700px){.owner-header{height:68px;padding:0 16px}.owner-header-title{gap:8px;margin-left:12px}.owner-main{display:block}.owner-sidebar{min-height:0;border-right:0;border-bottom:1px solid #dedfdd}.owner-detail{padding:28px 18px 55px}}
