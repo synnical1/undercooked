@@ -1,0 +1,21 @@
+/* Owner desk V12 — branded watermark and clean monochrome controls */
+.owner-body{position:relative;overflow-x:clip;background:#fff;color:#090b09}
+.owner-body::after{
+ content:"NATIVE";position:fixed;z-index:7;right:-.035em;bottom:-.19em;
+ font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;
+ font-size:clamp(150px,22vw,340px);font-weight:900;line-height:.78;letter-spacing:-.075em;
+ white-space:nowrap;pointer-events:none;color:transparent;
+ -webkit-text-stroke:1.25px rgba(9,11,9,.055);mix-blend-mode:multiply
+}
+.owner-header{z-index:30}
+.owner-refresh,.owner-exit,.owner-save,.owner-archive{position:relative;overflow:hidden}
+.owner-app-item{transition:background .22s ease,padding .22s ease,color .22s ease}
+.owner-app-item:hover{background:#e4e5e3}
+.owner-app-item.is-selected{background:#090b09;color:#fff}
+.owner-detail-head{border-bottom:2px solid #090b09}
+.owner-message--owner{background:#090b09;color:#fff}
+.owner-message--system{background:transparent}
+.owner-save,.owner-exit{background:#090b09;color:#fff;border-color:#090b09}
+.owner-save:hover,.owner-exit:hover{background:#fff;color:#090b09}
+@media(max-width:700px){.owner-body::after{font-size:30vw;right:-.06em;bottom:-.1em;-webkit-text-stroke:1px rgba(9,11,9,.045)}}
+@media(prefers-reduced-motion:reduce){.owner-app-item,.owner-save,.owner-exit{transition:none!important}}
