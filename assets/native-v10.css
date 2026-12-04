@@ -1,0 +1,289 @@
+/* NATIVE ESPORTS V10 — unified visual system */
+:root{
+  --n-forest:#174b35;
+  --n-forest-dark:#0d2a1d;
+  --n-forest-mid:#255f43;
+  --n-ink:#111713;
+  --n-muted:#66716a;
+  --n-paper:#f1f5f1;
+  --n-line:#d9e2db;
+  --n-white:#fff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{color:var(--n-ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.006em}
+::selection{background:var(--n-forest);color:#fff}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--n-forest);outline-offset:4px}
+.wrap{width:min(1320px,calc(100% - 112px))}
+.site-header{
+  height:80px;padding:0 clamp(24px,4.8vw,78px);position:sticky;top:0;z-index:30;
+  background:rgba(255,255,255,.97);backdrop-filter:blur(12px);
+  border-bottom:1px solid #e3e9e4;box-shadow:0 2px 12px rgba(12,35,22,.025);
+  transition:box-shadow .22s ease,background .22s ease
+}
+.site-header.is-scrolled{background:rgba(255,255,255,.985);box-shadow:0 8px 28px rgba(12,35,22,.075)}
+.brand{font-size:22px;letter-spacing:.19em;line-height:.9;transition:letter-spacing .2s ease}
+.brand:hover{letter-spacing:.23em}
+.brand small{font-size:8px;letter-spacing:.52em;color:var(--n-forest);margin-top:7px}
+.nav{gap:clamp(18px,2.8vw,40px)}
+.nav a{position:relative;padding:31px 0 29px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#465149;border:0;transition:color .18s ease}
+.nav a::after{content:"";position:absolute;left:0;right:100%;bottom:22px;height:2px;background:var(--n-forest);transition:right .23s cubic-bezier(.2,.7,.2,1)}
+.nav a:hover,.nav a[aria-current=page]{color:var(--n-forest);border:0}
+.nav a:hover::after,.nav a[aria-current=page]::after{right:0}
+.nav-apply{min-height:40px;display:inline-flex;align-items:center;gap:14px;padding:0 15px;background:var(--n-forest);border:1px solid var(--n-forest);color:#fff;font-size:9px;letter-spacing:.12em;text-transform:uppercase;transition:background .2s ease,transform .2s ease}
+.nav-apply::after{content:"↗";font-size:14px}
+.nav-apply:hover{background:var(--n-forest-dark);transform:translateY(-2px)}
+.kicker{font-size:9px;letter-spacing:.2em;font-weight:800;color:var(--n-forest)}
+.text-link{display:inline-flex;align-items:center;gap:15px;margin-top:24px;padding:0 0 10px;border-bottom:1px solid var(--n-forest);color:var(--n-forest);font-size:9px;letter-spacing:.14em;font-weight:800;text-transform:uppercase;transition:gap .2s ease,color .2s ease}
+.text-link::after{content:"↗";font-size:14px;line-height:1}
+.text-link:hover{gap:21px;color:var(--n-forest-dark);padding-left:0}
+
+/* Homepage hero and opening statement */
+.hero{height:clamp(430px,48vw,690px);position:relative;isolation:isolate;overflow:hidden;background:#050907}
+.hero::after{content:"";position:absolute;z-index:1;inset:35% 0 0;background:linear-gradient(0deg,rgba(3,8,5,.48),transparent 80%);pointer-events:none}
+.hero img{width:100%;height:100%;display:block;object-fit:cover;object-position:center;transform:scale(1.012);transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .6s ease}
+.hero:hover img{transform:scale(1.035);filter:brightness(1.04) contrast(1.025)}
+.hero-copy,.hero-scroll{z-index:2}
+.hero-year{left:4.4%;top:22%;font-size:clamp(7px,.56vw,10px);letter-spacing:.5em}
+.hero-tagline{right:4.4%;top:13%;max-width:48%;font-size:clamp(7px,.56vw,10px);letter-spacing:.31em;line-height:1.8}
+.hero-scroll{right:4.4%;bottom:28px;font-size:9px;letter-spacing:.2em}
+.hero-scroll i{width:52px;transition:width .23s ease}
+.hero-scroll:hover i{width:82px}
+.intro{padding:100px 0 96px}
+.intro-grid{grid-template-columns:1.05fr .75fr;gap:13%;margin-top:34px}
+.intro h1{font-size:clamp(68px,7.4vw,112px);line-height:.85;letter-spacing:-.082em}
+.intro h1 em{color:var(--n-forest)}
+.intro-copy{max-width:480px}
+.intro-copy strong{font-size:clamp(18px,1.55vw,22px);line-height:1.45;letter-spacing:-.035em}
+.intro-copy p{font-size:14px;line-height:1.95;color:#606b63}
+
+/* Player contract opportunity moved near the top of the homepage */
+.contract-feature{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:28px 0 76px;background:var(--n-forest-dark);color:#fff
+}
+.contract-feature::before{
+  content:"N";position:absolute;z-index:-1;right:2%;bottom:-.55em;
+  font-size:clamp(260px,38vw,520px);line-height:1;font-weight:900;letter-spacing:-.13em;
+  color:rgba(255,255,255,.035);pointer-events:none
+}
+.contract-topline{display:flex;justify-content:space-between;gap:20px;padding:0 0 18px;border-bottom:1px solid rgba(255,255,255,.22);color:#c6d7cb;font-size:9px;font-weight:800;letter-spacing:.18em}
+.contract-layout{display:grid;grid-template-columns:.92fr 1.08fr;gap:12%;align-items:center;padding-top:52px}
+.contract-layout .kicker{color:#c4d9ca}
+.contract-layout h2{margin:22px 0 0;font-size:clamp(62px,7vw,100px);line-height:.84;letter-spacing:-.085em;color:#fff}
+.contract-layout h2 em{font-style:normal;color:#a8c8b3}
+.contract-heading-copy{max-width:380px;margin:25px 0 0;color:#d1ded5;font-size:13px;line-height:1.85}
+.contract-copy{max-width:610px}
+.contract-metric{display:flex;align-items:baseline;gap:17px;padding-bottom:17px;border-bottom:1px solid rgba(255,255,255,.22)}
+.contract-metric strong{font-size:clamp(52px,6vw,82px);font-weight:800;line-height:.9;letter-spacing:-.075em}
+.contract-metric span{max-width:190px;color:#c6d7cb;font-size:9px;font-weight:800;letter-spacing:.15em;line-height:1.6}
+.contract-pay{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:21px 0 17px;border-bottom:1px solid rgba(255,255,255,.22)}
+.contract-pay>div:first-child{display:flex;align-items:baseline;gap:13px}
+.contract-pay strong{font-size:clamp(48px,5.2vw,72px);letter-spacing:-.075em;line-height:.9}
+.contract-pay span,.contract-term{color:#c6d7cb;font-size:9px;font-weight:800;letter-spacing:.16em}
+.contract-term{padding-bottom:7px}
+.contract-copy>p:not(.contract-terms){font-size:13px;line-height:1.85;color:#e1e9e3;margin:21px 0 0}
+.contract-copy strong{color:#fff}
+.contract-copy .contract-terms{margin:14px 0 0;color:#b4c7b9;font-size:10px;line-height:1.7}
+.contract-feature .text-link{color:#fff;border-color:#a8c8b3}
+.contract-feature .text-link:hover{color:#c8e0cf}
+
+/* Native ticker and organisation values */
+.brand-tape{height:45px;background:var(--n-forest);color:#fff;border:0}
+.brand-tape-track{animation-duration:48s;font-size:9px;letter-spacing:.25em;gap:40px}
+.brand-tape-track b{color:#b4cdbb}
+.brand-tape:hover .brand-tape-track{animation-play-state:paused}
+.native-standard{padding:100px 0 108px;background:#f1f5f1}
+.standard-grid{grid-template-columns:.86fr 1fr;gap:13%}
+.standard-heading h2{font-size:clamp(56px,6.3vw,90px);line-height:.87;letter-spacing:-.08em;margin-top:25px}
+.standard-heading h2 em{font-style:normal;color:var(--n-forest)}
+.standard-list{border-top:1px solid #cbd7ce}
+.standard-list article{grid-template-columns:145px 1fr;gap:28px;padding:25px 0;border-bottom:1px solid #cbd7ce;transition:padding .2s ease}
+.standard-list article:hover{padding-left:8px}
+.standard-list article span{font-size:9px;letter-spacing:.16em;color:var(--n-forest)}
+.standard-list article p{font-size:16px;line-height:1.7;font-weight:600;letter-spacing:-.02em}
+
+/* Participation rows */
+.section{padding:92px 0 100px;background:#fff}
+.section-head{padding-bottom:23px;border-bottom:1px solid #cfd9d1}
+.section-head h2{font-size:clamp(30px,3.5vw,46px);letter-spacing:-.065em}
+.section-head p{font-size:9px;letter-spacing:.18em;color:var(--n-forest)}
+.route-row{position:relative;isolation:isolate;min-height:124px;grid-template-columns:58px 1fr 1.1fr 190px;gap:24px;border-bottom:1px solid #d9e2db;transition:padding .22s ease,background .22s ease}
+.route-row::before{content:"";position:absolute;z-index:-1;inset:0 -20px;background:#f0f5f1;transform:scaleY(0);transform-origin:bottom;transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.route-row:hover::before{transform:scaleY(1)}
+.route-row:hover{padding-left:12px;padding-right:12px}
+.route-no{font-size:10px;letter-spacing:.12em;color:var(--n-forest)}
+.route-title{font-size:clamp(25px,2.6vw,36px);letter-spacing:-.06em;transition:color .2s ease,transform .2s ease}
+.route-row:hover .route-title{color:var(--n-forest);transform:translateX(2px)}
+.route-copy{font-size:13px;line-height:1.75;color:#68736b}
+.route-action{display:flex;align-items:center;justify-self:end;gap:14px;color:var(--n-forest);font-size:9px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.route-action::after{content:"↗";font-size:14px;transition:transform .2s ease}
+.route-row:hover .route-action::after{transform:translate(3px,-3px)}
+
+/* Teamwear spotlight */
+.teamwear{padding:105px 0 112px;background:linear-gradient(180deg,#fff 0%,#f0f5f1 100%)}
+.teamwear-grid{grid-template-columns:.55fr 1.45fr;gap:7%;align-items:center}
+.teamwear h2{font-size:clamp(60px,6.7vw,92px);line-height:.85;letter-spacing:-.08em}
+.teamwear h2 em{color:var(--n-forest)}
+.teamwear p{font-size:14px;line-height:1.9;color:#606c63}
+.teamwear-price{font-size:32px;font-weight:800;letter-spacing:-.06em}
+.model-showcase{border:1px solid #d7e2d9;background:linear-gradient(135deg,#edf2ee,#dfe8e1 54%,#f5f7f5);transition:border-color .25s ease,background .25s ease}
+.model-showcase:hover{border-color:#8aa493}
+.model-showcase-kicker{font-size:9px;letter-spacing:.2em}
+.model-showcase-bottom{padding:18px 22px}
+.model-showcase-bottom span{letter-spacing:.18em}
+.model-showcase-bottom strong{font-size:15px}
+
+/* Contract moved up; bottom CTA and shared footer */
+.home-contact{padding:98px 0 110px;border:0}
+.home-contact h2{font-size:clamp(65px,7vw,98px);letter-spacing:-.08em}
+.footer{padding:54px clamp(24px,4.8vw,78px) 22px;background:#092318}
+.footer-links a,.footer-email{transition:color .18s ease}
+.footer-links a:hover,.footer-email:hover{color:#bdd8c5}
+
+/* Secondary pages */
+.page{padding-bottom:76px}
+.page-head{padding:92px 0 58px}
+.page-head-grid{grid-template-columns:1fr .72fr;gap:14%;margin-top:32px}
+.page-head h1{font-size:clamp(64px,7.1vw,104px);letter-spacing:-.08em;line-height:.85}
+.page-head h1 em{color:var(--n-forest)}
+.page-head p{font-size:15px;line-height:1.95;color:#606b63}
+.page-head::after{content:"";display:block;height:1px;width:100%;margin-top:50px;background:linear-gradient(90deg,var(--n-forest) 0 12%,#dfe6e0 12% 100%)}
+.page-banner{overflow:hidden;background:#06100b}
+.page-banner img{width:100%;height:auto;display:block;transition:transform .7s ease}
+.page-banner:hover img{transform:scale(1.012)}
+.founder-story{padding:100px 0 106px;grid-template-columns:.58fr 1fr;gap:14%}
+.founder-story-label span{font-size:9px;letter-spacing:.17em}
+.founder-story-copy h2{font-size:clamp(42px,5vw,70px);letter-spacing:-.075em;line-height:.91}
+.founder-story-copy p{font-size:15px;line-height:2;color:#5e6a62}
+.founder-signoff{margin-top:36px;padding-top:18px;font-size:9px;letter-spacing:.19em}
+.about-approach{padding:36px 0 100px;border-top:1px solid var(--n-line)}
+.about-approach h2{font-size:clamp(38px,4.6vw,60px);letter-spacing:-.07em}
+.about-approach p{font-size:14px;line-height:1.95}
+
+/* Merch editorial product page */
+.product-layout{grid-template-columns:1.14fr .78fr;gap:8%;align-items:center;padding-top:8px;padding-bottom:92px}
+.model-showcase--product{height:clamp(490px,48vw,680px);min-height:490px}
+.product-copy{max-width:480px}
+.product-copy h2{font-size:clamp(48px,5.2vw,70px);letter-spacing:-.075em;line-height:.9}
+.product-price{font-size:36px;letter-spacing:-.065em}
+.product-description{font-size:14px;line-height:1.95;color:#5e6a62}
+.product-button{min-height:50px;padding:0 21px;background:var(--n-forest);border:1px solid var(--n-forest);font-size:9px;letter-spacing:.14em;text-transform:uppercase;transition:background .2s ease,transform .2s ease}
+.product-button::after{content:"↗";margin-left:16px;font-size:14px}
+.product-button:hover{background:var(--n-forest-dark);transform:translateY(-2px)}
+.product-details{padding-top:28px;padding-bottom:90px;border-top:1px solid var(--n-line)}
+.product-details-grid{grid-template-columns:.8fr 1fr;gap:13%;margin-top:30px}
+.product-details h2{font-size:clamp(42px,5vw,68px);letter-spacing:-.075em}
+.product-details h2 em{color:var(--n-forest)}
+.product-details p{font-size:14px;line-height:1.95;color:#5e6a62}
+
+/* Contact page */
+.contact-grid{padding-top:6px;padding-bottom:96px;grid-template-columns:.9fr 1fr;gap:14%}
+.contact-grid h2{font-size:clamp(60px,7vw,94px);letter-spacing:-.08em;line-height:.84}
+.contact-detail{padding-top:10px}
+.contact-detail p{font-size:15px;line-height:1.95;color:#5e6a62;max-width:440px}
+.contact-address{min-height:52px;display:inline-flex;align-items:center;gap:16px;padding:0 17px;margin-top:22px;background:var(--n-forest);color:#fff;border:1px solid var(--n-forest);font-size:14px;transition:background .2s ease,transform .2s ease}
+.contact-address::after{content:"↗";font-size:16px}
+.contact-address:hover{background:var(--n-forest-dark);transform:translateY(-2px);padding-left:17px;color:#fff}
+
+/* Applicant's private conversation */
+.conversation-shell{padding-bottom:92px;max-width:980px}
+.conversation-meta{padding:18px 20px;background:#f0f5f1;border:1px solid #dce5de}
+.conversation-messages{height:clamp(360px,50vh,550px);background:#f4f7f4;border:1px solid #dce5de;border-top:0;padding:24px}
+.conversation-message{border:1px solid #e1e8e2;padding:13px 15px}
+.conversation-message--applicant{background:var(--n-forest);border-color:var(--n-forest)}
+.conversation-message--applicant .conversation-speaker,.conversation-message--applicant time,.conversation-message--applicant p{color:#fff}
+.conversation-shell .chat-reply{padding:16px 20px;background:#fff;border:1px solid #dce5de;border-top:0}
+.conversation-shell .chat-reply textarea{border:1px solid #d5dfd7;background:#fff;padding:12px 14px}
+.conversation-shell .chat-send{min-height:42px}
+
+/* Applications page — keep the whole desk visible on a normal desktop window */
+@media(min-width:851px){
+  body.application-body>.site-header{height:80px;flex-basis:80px}
+  body.application-body>main.applications-page{height:calc(100vh - 80px);height:calc(100dvh - 80px);padding-bottom:8px}
+  .applications-page .chat-shell.wrap{width:min(1320px,calc(100% - 112px));grid-template-columns:minmax(215px,.4fr) minmax(0,1.6fr);gap:clamp(42px,6vw,98px);padding:14px 0 8px}
+  .applications-page .chat-aside::before{font-size:clamp(74px,8vw,108px);margin-bottom:22px}
+  .applications-page .chat-panel{box-shadow:0 16px 44px rgba(12,38,23,.055);border-top:2px solid var(--n-forest)}
+  .applications-page .chat-log{background:#f6f9f6;padding:22px clamp(18px,2.3vw,32px) 14px}
+  .applications-page .chat-options{background:#eef3ef;padding:12px 14px}
+  .applications-page .chat-option,.applications-page .chat-option:nth-child(2),.applications-page .chat-option:last-child{min-height:76px;background:#fff}
+  .applications-page .chat-option:hover,.applications-page .chat-option:nth-child(2):hover,.applications-page .chat-option:last-child:hover{background:var(--n-forest);border-color:var(--n-forest)}
+  .applications-page .chat-reply{background:#eef3ef}
+  .applications-page .chat-send{background:var(--n-forest);border-color:var(--n-forest)}
+}
+@media(max-width:850px){
+  .site-header{height:auto;min-height:72px}
+  .hero{height:auto;aspect-ratio:2048 / 768}
+  .hero img{height:100%;object-fit:cover}
+  .intro{padding:70px 0}
+  .contract-feature{padding:32px 0 58px}
+  .contract-layout{grid-template-columns:1fr;gap:32px;padding-top:30px}
+  .contract-layout h2{font-size:clamp(58px,10vw,84px)}
+  .contract-metric strong{font-size:62px}
+  .contract-pay strong{font-size:54px}
+  .native-standard{padding:72px 0}
+  .standard-grid{grid-template-columns:1fr;gap:32px}
+  .section{padding:68px 0 76px}
+  .route-row{min-height:105px;grid-template-columns:38px 1fr 150px;gap:12px}
+  .route-title{font-size:25px}
+  .route-copy{grid-column:2;grid-row:2}
+  .route-action{grid-column:3;grid-row:1/3}
+  .teamwear{padding:76px 0}
+  .teamwear-grid{grid-template-columns:.7fr 1.3fr;gap:24px}
+  .product-layout{grid-template-columns:1fr;gap:28px}
+  .model-showcase--product{height:580px}
+  .founder-story,.about-approach{grid-template-columns:.5fr 1fr;gap:8%}
+}
+@media(max-width:580px){
+  .site-header{padding:12px 18px}
+  .hero{aspect-ratio:2048 / 920}
+  .hero img{object-position:62% center}
+  .hero-year{font-size:5px;letter-spacing:.34em;top:22%}
+  .hero-tagline{right:3%;top:13%;max-width:55%;font-size:5px;letter-spacing:.14em}
+  .hero-scroll{right:15px;bottom:12px;font-size:7px}
+  .intro{padding:56px 0 62px}
+  .intro-grid{grid-template-columns:1fr;gap:22px}
+  .intro h1{font-size:60px}
+  .contract-feature{padding:24px 0 60px}
+  .contract-topline{font-size:8px;letter-spacing:.11em}
+  .contract-layout{gap:26px}
+  .contract-layout h2{font-size:63px}
+  .contract-metric{align-items:flex-start;flex-direction:column;gap:7px}
+  .contract-metric strong{font-size:60px}
+  .contract-pay{align-items:flex-start;flex-direction:column;gap:10px}
+  .contract-pay>div:first-child{align-items:baseline}
+  .contract-pay strong{font-size:56px}
+  .contract-term{padding-bottom:0}
+  .native-standard{padding:62px 0}
+  .standard-heading h2{font-size:58px}
+  .standard-list article{grid-template-columns:1fr;gap:8px;padding:20px 0}
+  .section{padding:58px 0 64px}
+  .section-head{align-items:flex-start;flex-direction:column}
+  .route-row{grid-template-columns:28px 1fr;gap:8px 12px;min-height:0;padding:21px 0}
+  .route-copy{grid-column:2;grid-row:2}
+  .route-action{grid-column:2;grid-row:3;justify-self:start}
+  .teamwear{padding:62px 0}
+  .teamwear-grid{grid-template-columns:1fr;gap:23px}
+  .teamwear h2{font-size:62px}
+  .model-showcase--home{height:430px;min-height:380px}
+  .home-contact{padding:65px 0 76px}
+  .page-head{padding:58px 0 42px}
+  .page-head-grid{grid-template-columns:1fr;gap:22px}
+  .page-head h1{font-size:58px}
+  .page-head::after{margin-top:34px}
+  .founder-story,.about-approach{grid-template-columns:1fr;gap:21px;padding:60px 0}
+  .founder-story-copy h2{font-size:43px}
+  .contact-grid{grid-template-columns:1fr;gap:16px;padding-bottom:65px}
+  .contact-grid h2{font-size:64px}
+  .product-layout{padding-bottom:64px}
+  .model-showcase--product{height:480px;min-height:440px}
+  .product-details-grid{grid-template-columns:1fr;gap:18px}
+  .conversation-shell{padding-bottom:60px}
+  .conversation-messages{height:390px;padding:16px}
+  .footer{padding:34px 18px 18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero img,.nav a,.nav-apply,.text-link,.route-row,.model-showcase,.model-shot,.product-button{transition:none!important}
+  .hero:hover img{transform:none!important}
+  .brand-tape-track{animation:none!important}
+}
