@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /owner/
+Disallow: /conversation/
+Sitemap: https://nativeesports.com/sitemap.xml

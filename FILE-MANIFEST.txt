@@ -1,0 +1,43 @@
+Native Esports v8 source manifest
+Generated: 2026-12-04T08:24:33Z
+
+.github/workflows/deploy.yml 4592 bytes
+.gitignore 71 bytes
+CLOUDSHELL-DEPLOY.txt 1300 bytes
+DEPLOYMENT-HTTPS.md 2057 bytes
+FILE-MANIFEST.txt 0 bytes
+GITHUB-SETUP.md 2009 bytes
+README.txt 2354 bytes
+about/index.html 3570 bytes
+apple-touch-icon.png 5618 bytes
+applications/index.html 4639 bytes
+assets/application-chat.js 8615 bytes
+assets/conversation.js 3462 bytes
+assets/models/native-model-smile.webp 102752 bytes
+assets/models/native-model-standing.webp 59690 bytes
+assets/native-fabric-banner.webp 33948 bytes
+assets/native-jersey-back.webp 43998 bytes
+assets/native-jersey-front.webp 52460 bytes
+assets/native-jersey-showcase.webp 26602 bytes
+assets/native-team-banner.webp 43734 bytes
+assets/owner.css 7409 bytes
+assets/owner.js 8209 bytes
+assets/site.css 40501 bytes
+assets/site.js 2098 bytes
+contact/index.html 2655 bytes
+conversation/index.html 2561 bytes
+deploy/native-esports.nginx.conf 2274 bytes
+deploy/remote-release.sh 3548 bytes
+deploy/systemd/native-esports-api.service 631 bytes
+favicon.ico 3505 bytes
+favicon.png 6098 bytes
+favicon.svg 291 bytes
+index.html 6981 bytes
+merch/index.html 3945 bytes
+owner/index.html 3430 bytes
+robots.txt 113 bytes
+scripts/cloud-shell-publish.sh 3404 bytes
+server/server.mjs 13817 bytes
+server/test.mjs 5291 bytes
+site.webmanifest 275 bytes
+sitemap.xml 398 bytes

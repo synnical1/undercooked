@@ -1,0 +1,103 @@
+name: Native Esports — verify and deploy
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-esports-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify Native release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check server/server.mjs
+          node --check assets/site.js
+          node --check assets/application-chat.js
+          node --check assets/conversation.js
+          node --check assets/owner.js
+      - name: Run API and access-control tests
+        run: node --test server/test.mjs
+      - name: Validate release files
+        run: |
+          test -s index.html
+          test -s applications/index.html
+          test -s conversation/index.html
+          test -s owner/index.html
+          test -s about/index.html
+          test -s merch/index.html
+          test -s contact/index.html
+          test -s deploy/native-esports.nginx.conf
+          test -s deploy/systemd/native-esports-api.service
+          bash -n deploy/remote-release.sh
+
+  deploy:
+    name: Deploy to Oracle VPS
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DEPLOY_HOST: 140.238.87.247
+      DEPLOY_USER: ubuntu
+      DEPLOY_SSH_PRIVATE_KEY: ${{ secrets.SYNNICAL_DEPLOY_SSH_KEY }}
+      NATIVE_OWNER_ALLOWED_IPS: ${{ secrets.NATIVE_OWNER_ALLOWED_IPS }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check required deployment secrets
+        run: |
+          test -n "$DEPLOY_SSH_PRIVATE_KEY" || { echo 'Missing SYNNICAL_DEPLOY_SSH_KEY repository secret.'; exit 1; }
+          test -n "$NATIVE_OWNER_ALLOWED_IPS" || { echo 'Missing NATIVE_OWNER_ALLOWED_IPS repository secret.'; exit 1; }
+      - name: Prepare release package
+        run: |
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_PRIVATE_KEY" > "$HOME/.ssh/id_ed25519"
+          chmod 600 "$HOME/.ssh/id_ed25519"
+          ssh-keyscan -H "$DEPLOY_HOST" >> "$HOME/.ssh/known_hosts"
+          release="${GITHUB_SHA}"
+          tar -czf "$RUNNER_TEMP/native-${release}.tar.gz" \
+            --exclude='.git' \
+            --exclude='.github' \
+            -C "$GITHUB_WORKSPACE" .
+          printf '%s' "$NATIVE_OWNER_ALLOWED_IPS" > "$RUNNER_TEMP/native-owner-ips"
+          chmod 600 "$RUNNER_TEMP/native-owner-ips"
+          printf 'RELEASE=%s\n' "$release" >> "$GITHUB_ENV"
+      - name: Upload release and owner allowlist securely
+        run: |
+          scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o BatchMode=yes \
+            "$RUNNER_TEMP/native-${RELEASE}.tar.gz" \
+            "$DEPLOY_USER@$DEPLOY_HOST:/home/$DEPLOY_USER/native-${RELEASE}.tar.gz"
+          scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o BatchMode=yes \
+            "$RUNNER_TEMP/native-owner-ips" \
+            "$DEPLOY_USER@$DEPLOY_HOST:/home/$DEPLOY_USER/native-owner-ips-${GITHUB_RUN_ID}"
+          scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o BatchMode=yes \
+            deploy/remote-release.sh \
+            "$DEPLOY_USER@$DEPLOY_HOST:/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh"
+      - name: Install release and restart Native services
+        run: |
+          ssh -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o BatchMode=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            "sudo -n bash '/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh' '$RELEASE' '/home/$DEPLOY_USER/native-${RELEASE}.tar.gz' '/home/$DEPLOY_USER/native-owner-ips-${GITHUB_RUN_ID}' && rm -f '/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh'"
+      - name: Verify public HTTPS routes and private owner lock
+        run: |
+          curl --fail --silent --show-error --max-time 20 https://nativeesports.com/ >/dev/null
+          curl --fail --silent --show-error --max-time 20 https://nativeesports.com/applications/ >/dev/null
+          curl --fail --silent --show-error --max-time 20 https://nativeesports.com/merch/ >/dev/null
+          curl --fail --silent --show-error --max-time 20 https://nativeesports.com/api/health >/dev/null
+          owner_code="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 20 https://nativeesports.com/api/owner/applications)"
+          test "$owner_code" = 403

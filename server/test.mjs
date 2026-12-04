@@ -1,0 +1,91 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+
+async function startServer(port, ownerIps) {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'native-esports-test-'));
+  const child = spawn(process.execPath, [path.resolve('server/server.mjs')], {
+    cwd: path.resolve('.'),
+    env: { ...process.env, HOST: '127.0.0.1', PORT: String(port), DB_PATH: path.join(dir, 'test.sqlite'), OWNER_ALLOWED_IPS: ownerIps },
+    stdio: ['ignore', 'ignore', 'pipe']
+  });
+  let stderr = '';
+  child.stderr.on('data', chunk => { stderr += chunk.toString(); });
+  const base = `http://127.0.0.1:${port}`;
+  let ready = false;
+  for (let i = 0; i < 60; i++) {
+    if (child.exitCode !== null) throw new Error(`API exited early: ${stderr}`);
+    try { const res = await fetch(`${base}/api/health`); if (res.ok) { ready = true; break; } } catch {}
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  if (!ready) { child.kill('SIGTERM'); throw new Error(`API did not start: ${stderr}`); }
+  return { child, base, dir, close: async () => { child.kill('SIGTERM'); await new Promise(resolve => { child.once('exit', resolve); setTimeout(resolve, 1500).unref(); }); await rm(dir, { recursive: true, force: true }); } };
+}
+
+test('application submission, applicant chat and owner inbox work end-to-end', async t => {
+  const api = await startServer(43177, '127.0.0.1');
+  t.after(api.close);
+  const answers = [
+    { question: 'What is your Fortnite alias?', answer: 'PlayerOne' },
+    { question: 'Fortnite Tracker profile', answer: 'https://tracker.gg/fortnite/profile/epic/playerone/overview' },
+    { question: 'Which region do you compete in?', answer: 'EU' },
+    { question: 'Why do you want to represent Native?', answer: 'I want to compete and improve.' },
+    { question: 'What are your ambitions as a competitor?', answer: 'Qualify for events.' },
+    { question: 'How can we contact you?', answer: 'player#0001' },
+  ];
+  const createdRes = await fetch(`${api.base}/api/applications`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'player', answers }) });
+  assert.equal(createdRes.status, 201);
+  const created = await createdRes.json();
+  assert.match(created.reference, /^NAT-/);
+  assert.ok(created.accessToken.length >= 40);
+  assert.match(created.conversationPath, /^\/conversation\/#key=/);
+
+  const auth = { Authorization: `Bearer ${created.accessToken}` };
+  const conversationRes = await fetch(`${api.base}/api/conversation`, { headers: auth });
+  assert.equal(conversationRes.status, 200);
+  const conversation = await conversationRes.json();
+  assert.equal(conversation.application.role, 'player');
+  assert.equal(conversation.application.answers.length, 6);
+
+  const applicantMessage = await fetch(`${api.base}/api/conversation/messages`, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ body: 'I can provide more information if needed.' }) });
+  assert.equal(applicantMessage.status, 201);
+
+  const ownerListRes = await fetch(`${api.base}/api/owner/applications`);
+  assert.equal(ownerListRes.status, 200);
+  const ownerList = await ownerListRes.json();
+  assert.equal(ownerList.applications.length, 1);
+  assert.equal(ownerList.applications[0].unread, 1);
+
+  const detailRes = await fetch(`${api.base}/api/owner/applications/${created.id}`);
+  assert.equal(detailRes.status, 200);
+  const detail = await detailRes.json();
+  assert.equal(detail.application.answers[0].answer, 'PlayerOne');
+  assert.ok(detail.messages.some(m => m.body.includes('more information')));
+
+  const updateRes = await fetch(`${api.base}/api/owner/applications/${created.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'Under Review', privateNote: 'Check tournament history.', archived: false }) });
+  assert.equal(updateRes.status, 200);
+
+  const ownerReply = await fetch(`${api.base}/api/owner/applications/${created.id}/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: 'Thanks. We will review your application.' }) });
+  assert.equal(ownerReply.status, 201);
+  const updatedConversation = await (await fetch(`${api.base}/api/conversation`, { headers: auth })).json();
+  assert.equal(updatedConversation.application.status, 'Under Review');
+  assert.ok(updatedConversation.messages.some(m => m.sender === 'owner' && m.body.includes('review your application')));
+});
+
+test('owner endpoints reject non-allowlisted network addresses', async t => {
+  const api = await startServer(43178, '127.0.0.2');
+  t.after(api.close);
+  const response = await fetch(`${api.base}/api/owner/applications`);
+  assert.equal(response.status, 403);
+});
+
+test('owner allowlist accepts the configured IPv6 address through the trusted local proxy header', async t => {
+  const ownerIpv6 = '2001:db8:abcd::1';
+  const api = await startServer(43179, ownerIpv6);
+  t.after(api.close);
+  const response = await fetch(`${api.base}/api/owner/applications`, { headers: { 'X-Real-IP': ownerIpv6 } });
+  assert.equal(response.status, 200);
+});

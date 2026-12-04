@@ -1,0 +1,26 @@
+[Unit]
+Description=Native Esports applications and private messaging API
+After=network.target
+
+[Service]
+Type=simple
+User=native-esports
+Group=native-esports
+WorkingDirectory=/var/www/native-esports/current/server
+EnvironmentFile=/etc/native-esports/native.env
+ExecStart=/usr/bin/node /var/www/native-esports/current/server/server.mjs
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+ReadWritePaths=/var/lib/native-esports
+
+[Install]
+WantedBy=multi-user.target
