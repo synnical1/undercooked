@@ -285,3 +285,135 @@ main::before{
  .contract-feature::after,.teamwear::after{display:none}
  .hero img,.route-row::before,.model-shot{transition:none!important}
 }
+
+/* V13 MOTION LAYER — continuous movement and scroll choreography.
+   Motion stays slow and restrained; the user's supplied team photograph remains untinted. */
+body::after{
+  z-index:0!important;
+  animation:n13WordmarkDrift 34s ease-in-out infinite alternate;
+  transform-origin:center;
+}
+.site-header,main,.footer,.owner-header,.owner-main{position:relative;z-index:1}
+.site-header,.owner-header{z-index:30}
+@keyframes n13WordmarkDrift{
+  0%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(-1.2vw,-.35vh,0)}
+  100%{transform:translate3d(-.2vw,.4vh,0)}
+}
+
+/* The image itself is not darkened; only its crop moves imperceptibly over time. */
+.hero img{
+  animation:n13HeroFrame 24s ease-in-out infinite alternate;
+  will-change:object-position;
+}
+@keyframes n13HeroFrame{
+  0%{object-position:49.5% 50%}
+  100%{object-position:51.5% 48.5%}
+}
+
+/* Ambient light slowly travels through textured panels even when nobody is hovering. */
+.contract-feature::after,.teamwear::after{
+  content:""!important;
+  position:absolute;z-index:1;inset:0;pointer-events:none;
+  opacity:1!important;
+  background:
+    radial-gradient(ellipse at 12% 18%,rgba(255,255,255,.095),transparent 42%),
+    radial-gradient(ellipse at 88% 83%,rgba(255,255,255,.055),transparent 38%);
+  background-size:170% 170%;
+  animation:n13AmbientLight 19s ease-in-out infinite alternate;
+}
+.contract-feature .wrap,.teamwear .wrap{position:relative;z-index:2}
+@keyframes n13AmbientLight{
+  0%{background-position:0% 0%,100% 100%}
+  50%{background-position:60% 35%,30% 65%}
+  100%{background-position:100% 70%,0% 15%}
+}
+
+/* A slow grid drift gives the standards section atmosphere without a noisy texture. */
+.native-standard{
+  background-position:0 0,0 0!important;
+  animation:n13GridDrift 34s linear infinite;
+}
+@keyframes n13GridDrift{
+  to{background-position:44px 44px,-44px 44px}
+}
+
+/* The brand rail runs continuously, not only on hover. The HTML contains two
+   identical sequences, so moving by half its own width creates a seamless loop. */
+.brand-tape{overflow:hidden}
+.brand-tape-track{
+  display:flex!important;width:max-content!important;white-space:nowrap;
+  animation:n13Marquee 27s linear infinite!important;
+  will-change:transform;
+}
+@keyframes n13Marquee{to{transform:translate3d(-50%,0,0)}}
+.brand-tape:hover .brand-tape-track{animation-play-state:paused!important}
+
+/* Sections rise into view as the visitor scrolls. The JS only adds the pending
+   class after it loads; without JS, all content remains visible. */
+.n13-motion-pending{
+  opacity:0;transform:translate3d(0,26px,0);
+}
+.n13-motion-pending.n13-in-view{
+  opacity:1;transform:translate3d(0,0,0);
+  transition:opacity .78s ease,transform .78s cubic-bezier(.18,.72,.2,1);
+  transition-delay:var(--n13-delay,0ms);
+}
+.n13-motion-pending .n13-child-reveal{opacity:0;transform:translateY(14px)}
+.n13-motion-pending.n13-in-view .n13-child-reveal{
+  opacity:1;transform:translateY(0);
+  transition:opacity .65s ease,transform .65s cubic-bezier(.18,.72,.2,1);
+}
+
+/* Long-form background wordmarks drift behind individual chapters too. */
+.intro::before,.home-contact::before{
+  animation:n13ChapterMark 28s ease-in-out infinite alternate;
+}
+@keyframes n13ChapterMark{
+  0%{transform:translate3d(0,0,0)}
+  100%{transform:translate3d(-1.4vw,-1vh,0)}
+}
+
+/* Small animated registration bars make chapter changes visible while scrolling. */
+.section-head::after,.standard-heading .kicker::after{
+  content:"";display:inline-block;width:26px;height:1px;margin-left:12px;
+  vertical-align:middle;background:#111;transform-origin:left;
+  animation:n13RulePulse 3.8s ease-in-out infinite;
+}
+@keyframes n13RulePulse{
+  0%,100%{transform:scaleX(.45);opacity:.4}
+  50%{transform:scaleX(1.35);opacity:1}
+}
+
+/* Primary links get a travelling underline even before pointer interaction. */
+.text-link{background-image:linear-gradient(#111,#111);background-repeat:no-repeat;background-position:left bottom;background-size:0 1px}
+.text-link:hover{background-size:100% 1px}
+
+/* Count-up values are opt-in; their original final values remain available to AT. */
+.contract-metric strong,.contract-pay strong{font-variant-numeric:tabular-nums}
+
+/* Owner workspace also receives the slow brand movement, but remains readable. */
+.owner-body::after{z-index:0!important;animation:n13WordmarkDrift 34s ease-in-out infinite alternate}
+.owner-main,.owner-header{position:relative;z-index:1}
+.owner-header{z-index:30}
+
+@media(max-width:700px){
+  body::after{animation-duration:44s}
+  .hero img{animation-duration:30s}
+  .contract-feature::after,.teamwear::after{animation-duration:25s}
+  .brand-tape-track{animation-duration:33s!important}
+  .native-standard{animation-duration:44s}
+  .n13-motion-pending{opacity:1;transform:none}
+  .n13-motion-pending .n13-child-reveal{opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  body::after,.hero img,.contract-feature::after,.teamwear::after,
+  .native-standard,.brand-tape-track,.intro::before,.home-contact::before{
+    animation:none!important;will-change:auto!important;
+  }
+  .n13-motion-pending,.n13-motion-pending.n13-in-view,
+  .n13-motion-pending .n13-child-reveal{
+    opacity:1!important;transform:none!important;transition:none!important;
+  }
+  .section-head::after,.standard-heading .kicker::after{animation:none!important}
+}
