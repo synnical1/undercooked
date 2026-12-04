@@ -1,0 +1,296 @@
+/* NATIVE V14 — consistent branded surfaces across every remaining plain section.
+   Alternates white, graphite and deep charcoal; original photography is untouched. */
+:root{
+  --n14-black:#090c0a;
+  --n14-ink:#151915;
+  --n14-muted:#69716b;
+  --n14-line:#d7dcd7;
+  --n14-fog:#eef0ed;
+  --n14-grey:#e5e8e4;
+}
+html,body{background:#fff}
+body::after{
+  content:"NATIVE"!important;
+  font-size:clamp(110px,17vw,245px)!important;
+  right:-.04em!important;bottom:-.16em!important;
+  -webkit-text-stroke:1.2px rgba(9,12,10,.07)!important;
+  opacity:.55!important;pointer-events:none!important;
+}
+main{isolation:isolate}
+main::before{
+  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+  background-image:repeating-linear-gradient(0deg,rgba(9,12,10,.012) 0 1px,transparent 1px 4px);
+}
+.site-header,.owner-header{z-index:40}
+
+/* HOMEPAGE — turn the remaining plain white pathways area into a real Native chapter. */
+.section{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:88px 0 96px!important;
+  color:#fff!important;
+  background-color:#090c0a!important;
+  background-image:
+    linear-gradient(105deg,rgba(7,10,8,.96),rgba(7,10,8,.90) 55%,rgba(7,10,8,.95)),
+    url("native-fabric-banner.webp")!important;
+  background-size:cover!important;background-position:center 55%!important;
+}
+.section::after{
+  content:"NATIVE";position:absolute;z-index:-1;right:-.03em;top:-.28em;
+  font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;
+  font-size:clamp(120px,21vw,290px);font-weight:900;line-height:.8;letter-spacing:-.075em;
+  white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.085);
+  pointer-events:none;
+}
+.section>.wrap{position:relative;z-index:1}
+.section-head{border-bottom:1px solid rgba(255,255,255,.34)!important}
+.section-head h2{color:#fff!important}
+.section-head p{color:#c0c7c1!important}
+.section-head::after{background:#fff!important}
+.route-row{border-bottom:1px solid rgba(255,255,255,.25)!important}
+.route-row::before{background:#fff!important}
+.route-no{color:#adb5ae!important}
+.route-title{color:#fff!important}
+.route-copy{color:#c3cac4!important}
+.route-action{color:#fff!important}
+.route-row:hover .route-no,.route-row:hover .route-copy,.route-row:hover .route-action{color:#171b18!important}
+.route-row:hover .route-title{color:#090c0a!important}
+.route-row:hover::before{transform:scaleX(1)!important}
+
+/* Make the closeout feel like a branded end card, not another blank paragraph. */
+.home-contact{
+  position:relative;isolation:isolate;overflow:hidden;
+  margin:0!important;max-width:none!important;
+  padding:88px max(56px,calc((100vw - 1320px)/2)) 98px!important;
+  color:#fff!important;background:#090c0a!important;
+  background-image:
+    linear-gradient(90deg,rgba(7,10,8,.94),rgba(7,10,8,.88)),
+    url("native-fabric-banner.webp")!important;
+  background-size:cover!important;background-position:center 72%!important;
+}
+.home-contact::before{
+  content:"NATIVE"!important;position:absolute;z-index:0;right:-.04em;bottom:-.24em;
+  font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;
+  font-size:clamp(130px,22vw,320px);font-weight:900;line-height:.8;letter-spacing:-.075em;
+  color:transparent!important;-webkit-text-stroke:1px rgba(255,255,255,.095);
+  pointer-events:none;animation:n14MarkDrift 28s ease-in-out infinite alternate;
+}
+.home-contact>*{position:relative;z-index:1}
+.home-contact>p{color:#c2c9c3!important}
+.home-contact h2{color:#fff!important;font-size:clamp(58px,6.5vw,90px)!important;line-height:.88!important}
+.home-contact h2 em{color:#aeb6af!important}
+.home-contact .text-link{color:#fff!important;border-color:#d1d6d2!important}
+
+/* Add a genuine Native surface to the About page's formerly white content. */
+.page-head{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:80px 0 54px!important;
+  color:#fff!important;background:#090c0a!important;
+  background-image:
+    linear-gradient(100deg,rgba(7,10,8,.94),rgba(7,10,8,.86)),
+    url("native-fabric-banner.webp")!important;
+  background-size:cover!important;background-position:center 45%!important;
+}
+.page-head::before{
+  content:"NATIVE";position:absolute;z-index:-1;right:-.04em;top:-.24em;
+  font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;
+  font-size:clamp(120px,20vw,280px);font-weight:900;line-height:.8;letter-spacing:-.075em;
+  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.1);pointer-events:none;
+}
+.page-head>.kicker,.page-head-grid{position:relative;z-index:1}
+.page-head .kicker{color:#bec6bf!important}
+.page-head h1{color:#fff!important}
+.page-head h1 em{color:#aeb7b0!important}
+.page-head p{color:#d0d6d1!important}
+.page-head::after{position:relative;z-index:1;background:linear-gradient(90deg,#fff 0 16%,rgba(255,255,255,.2) 16% 100%)!important}
+.page-banner{position:relative;isolation:isolate}
+.page-banner img{filter:none!important;opacity:1!important}
+.founder-story{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:82px clamp(28px,5vw,64px)!important;
+  background-color:#eef0ed!important;
+  background-image:linear-gradient(90deg,rgba(238,240,237,.96),rgba(238,240,237,.91)),url("../assets/native-fabric-banner.webp")!important;
+  background-size:cover!important;background-position:center!important;
+}
+.founder-story::after{
+  content:"NATIVE";position:absolute;z-index:-1;right:-.04em;bottom:-.2em;
+  font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;
+  font-size:clamp(110px,18vw,245px);font-weight:900;line-height:.8;letter-spacing:-.075em;
+  color:transparent;-webkit-text-stroke:1px rgba(9,12,10,.07);pointer-events:none;
+}
+.founder-story-label,.founder-story-copy{position:relative;z-index:1}
+.founder-story-copy h2{color:#111!important}
+.founder-story-copy h2 em{color:#7a817b!important}
+.founder-story-copy p{color:#4f5750!important}
+.founder-signoff{border-color:#aeb5af!important;color:#343a35!important}
+.about-approach{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:45px clamp(28px,5vw,64px) 76px!important;
+  background:#090c0a!important;color:#fff!important;
+  border-top:0!important;
+}
+.about-approach::after{
+  content:"NATIVE";position:absolute;z-index:0;right:-.04em;bottom:-.2em;
+  font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;
+  font-size:clamp(110px,18vw,250px);font-weight:900;line-height:.8;letter-spacing:-.075em;
+  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.09);pointer-events:none;
+}
+.about-approach>*{position:relative;z-index:1}
+.about-approach .kicker{color:#b9c2ba!important}
+.about-approach h2{color:#fff!important}
+.about-approach p{color:#c8cec9!important;max-width:680px}
+
+/* MERCH — light product stage with visible Native identity, then a dark detail band. */
+.product-layout{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:36px clamp(22px,3vw,38px) 62px!important;
+  background-color:#eef0ed!important;
+  background-image:linear-gradient(105deg,rgba(238,240,237,.94),rgba(238,240,237,.86)),url("../assets/native-fabric-banner.webp")!important;
+  background-size:cover!important;background-position:center!important;
+}
+.product-layout::after{
+  content:"NATIVE";position:absolute;z-index:-1;right:-.04em;top:-.23em;
+  font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;
+  font-size:clamp(120px,20vw,280px);font-weight:900;line-height:.8;letter-spacing:-.075em;
+  color:transparent;-webkit-text-stroke:1px rgba(9,12,10,.07);pointer-events:none;
+}
+.product-layout>*{position:relative;z-index:1}
+.product-details{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:36px clamp(22px,3vw,38px) 74px!important;
+  background:#090c0a!important;color:#fff!important;border-top:0!important;
+}
+.product-details::after{
+  content:"NATIVE";position:absolute;z-index:-1;right:-.04em;bottom:-.22em;
+  font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;
+  font-size:clamp(120px,20vw,280px);font-weight:900;line-height:.8;letter-spacing:-.075em;
+  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.08);pointer-events:none;
+}
+.product-details .kicker{color:#b9c2ba!important}
+.product-details h2{color:#fff!important}
+.product-details h2 em{color:#aeb7b0!important}
+.product-details p{color:#cbd1cc!important}
+
+/* CONTACT — a strong dark canvas and one clearly visible action. */
+.contact-grid{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:54px clamp(24px,4vw,55px) 65px!important;
+  background:#090c0a!important;color:#fff!important;
+}
+.contact-grid::after{
+  content:"NATIVE";position:absolute;z-index:0;right:-.04em;bottom:-.19em;
+  font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;
+  font-size:clamp(120px,19vw,265px);font-weight:900;line-height:.8;letter-spacing:-.075em;
+  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.08);pointer-events:none;
+}
+.contact-grid>*{position:relative;z-index:1}
+.contact-grid h2{color:#fff!important}
+.contact-grid .kicker{color:#c3cbc4!important}
+.contact-detail p,.contact-detail small{color:#cbd1cc!important}
+.contact-address{background:#fff!important;color:#090c0a!important;border-color:#fff!important}
+.contact-address:hover{background:transparent!important;color:#fff!important}
+
+/* APPLICATION DESK — subtle brand textures around the working UI, not over text. */
+body.application-body{
+  background-color:#eceeeb!important;
+  background-image:linear-gradient(rgba(239,241,238,.96),rgba(239,241,238,.96)),url("../assets/native-fabric-banner.webp")!important;
+  background-size:cover!important;background-attachment:fixed!important;
+}
+.applications-page .chat-shell{position:relative}
+.applications-page .chat-aside{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:22px 20px!important;background:#090c0a!important;color:#fff!important;
+}
+.applications-page .chat-aside::after{
+  content:"NATIVE";position:absolute;z-index:-1;right:-.08em;bottom:-.12em;
+  font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;
+  font-size:clamp(75px,9vw,130px);font-weight:900;line-height:.8;letter-spacing:-.075em;
+  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.09);pointer-events:none;
+}
+.applications-page .chat-aside .kicker{color:#c4ccc5!important}
+.applications-page .chat-aside>p{color:#e0e5e1!important}
+.applications-page .chat-aside-rule{background:rgba(255,255,255,.35)!important}
+.applications-page .chat-panel{border:1px solid #d6dad6;border-top:2px solid #090c0a}
+.applications-page .chat-topline{background:#fff}
+.applications-page .chat-options{background:#e9ece9}
+.applications-page .chat-reply{background:#e9ece9}
+.applications-page .chat-privacy{color:#616962!important}
+
+/* PRIVATE CONVERSATION — same branded header and a calm, readable message surface. */
+body:not(.application-body):not(.owner-body) .conversation-shell{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:24px!important;background:#eef0ed;
+  background-image:linear-gradient(90deg,rgba(238,240,237,.96),rgba(238,240,237,.91)),url("../assets/native-fabric-banner.webp");
+  background-size:cover;background-position:center;
+}
+.conversation-shell::after{
+  content:"NATIVE";position:absolute;z-index:0;right:-.04em;bottom:-.15em;
+  font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;
+  font-size:clamp(110px,18vw,245px);font-weight:900;line-height:.8;letter-spacing:-.075em;
+  color:transparent;-webkit-text-stroke:1px rgba(9,12,10,.07);pointer-events:none;
+}
+.conversation-shell>*{position:relative;z-index:1}
+.conversation-meta{background:#090c0a!important;color:#fff!important;border:0!important}
+.conversation-meta .kicker,.conversation-status{color:#c7cec8!important}
+.conversation-meta strong{color:#fff!important}
+.conversation-messages{background:rgba(255,255,255,.93)!important}
+
+/* OWNER — textured grey list rail, clean message canvas and the same wordmark motif. */
+.owner-body{background:#eef0ed!important}
+.owner-sidebar{background-color:#e9ece8!important}
+.owner-detail{
+  position:relative;isolation:isolate;
+  background-color:#fff!important;
+  background-image:linear-gradient(rgba(255,255,255,.96),rgba(255,255,255,.96)),url("../assets/native-fabric-banner.webp")!important;
+  background-size:cover!important;background-position:center!important;
+}
+.owner-detail::after{
+  content:"NATIVE";position:absolute;z-index:0;right:-.04em;bottom:-.18em;
+  font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;
+  font-size:clamp(125px,20vw,280px);font-weight:900;line-height:.8;letter-spacing:-.075em;
+  color:transparent;-webkit-text-stroke:1px rgba(9,12,10,.045);pointer-events:none;
+}
+.owner-detail>*{position:relative;z-index:1}
+.owner-detail-head,.owner-columns{position:relative;z-index:1}
+
+/* Continuous ambient glint, very restrained. */
+@keyframes n14MarkDrift{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(-1.2vw,-.35vh,0)}
+}
+.section::after,.home-contact::before,.page-head::before,.founder-story::after,
+.about-approach::after,.product-layout::after,.product-details::after,
+.contact-grid::after,.chat-aside::after,.conversation-shell::after,.owner-detail::after{
+  animation:n14MarkDrift 34s ease-in-out infinite alternate;
+}
+.route-row::before{transition:transform .34s cubic-bezier(.18,.72,.2,1)!important}
+.route-row:hover .route-title{transform:translateX(5px)!important}
+.nav-apply,.contact-address,.product-button,.chat-send,.owner-save{
+  transition:transform .2s ease,background-color .2s ease,color .2s ease,box-shadow .2s ease!important;
+}
+.nav-apply:hover,.contact-address:hover,.product-button:hover,.chat-send:hover,.owner-save:hover{
+  box-shadow:0 8px 22px rgba(0,0,0,.13);
+}
+@media(max-width:900px){
+ .home-contact{padding:65px 24px 72px!important}
+ .founder-story,.about-approach,.contact-grid,.product-layout,.product-details{padding-left:22px!important;padding-right:22px!important}
+ .page-head{padding:62px 0 42px!important}
+ .applications-page .chat-aside{padding:18px!important}
+}
+@media(max-width:580px){
+ body::after{font-size:26vw!important;opacity:.34!important}
+ .section{padding:62px 0 70px!important}
+ .section-head h2{font-size:30px!important}
+ .route-row{min-height:0}
+ .home-contact{padding:58px 20px 66px!important}
+ .page-head{padding:52px 0 36px!important}
+ .founder-story,.about-approach,.contact-grid,.product-details{padding:28px 18px 40px!important}
+ .product-layout{padding:18px 14px 45px!important}
+ .conversation-shell{padding:14px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .section::after,.home-contact::before,.page-head::before,.founder-story::after,
+ .about-approach::after,.product-layout::after,.product-details::after,
+ .contact-grid::after,.chat-aside::after,.conversation-shell::after,.owner-detail::after{
+  animation:none!important;
+ }
+}
