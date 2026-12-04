@@ -14,7 +14,7 @@ body{background:#fff;color:var(--n15-ink)}
 ::selection{background:#101411;color:#fff}
 :focus-visible{outline:2px solid #101411;outline-offset:4px}
 .site-header{
-  height:74px!important;
+  height:80px!important;
   padding-inline:clamp(22px,4.8vw,76px)!important;
   background:rgba(255,255,255,.96)!important;
   border-bottom:1px solid rgba(16,20,17,.11)!important;
@@ -230,3 +230,7 @@ body{background:#fff;color:var(--n15-ink)}
   }
   .standard-list article,.nav-apply{transition:none!important}
 }
+
+/* Keep the rest of the brand consistently monochrome. */
+.footer-brand span{color:#aeb2ae!important}
+@media(max-width:700px){.site-header{height:auto!important;min-height:68px!important}}
