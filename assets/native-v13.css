@@ -417,3 +417,20 @@ body::after{
   }
   .section-head::after,.standard-heading .kicker::after{animation:none!important}
 }
+
+/* Connect cursor light and scroll depth to the continuously animated backgrounds. */
+.contract-feature::after,.teamwear::after{
+  background-image:
+    radial-gradient(ellipse at var(--n13-pointer-x,18%) var(--n13-pointer-y,24%),rgba(255,255,255,.105),transparent 45%),
+    radial-gradient(ellipse at 85% 78%,rgba(255,255,255,.055),transparent 42%);
+}
+.intro::before,.home-contact::before,.native-standard::after{
+  transform:translate3d(0,var(--n13-scroll-depth,0px),0);
+  will-change:transform;
+}
+.brand-tape-track span{display:inline-block}
+.brand-tape-track b{display:inline-block;margin-inline:4px}
+.contract-metric strong,.contract-pay strong{display:inline-block;min-width:2.5ch}
+@media(prefers-reduced-motion:reduce){
+ .intro::before,.home-contact::before,.native-standard::after{transform:none!important}
+}
