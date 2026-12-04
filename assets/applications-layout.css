@@ -1,0 +1,50 @@
+/* Native applications desk: fit the normal desktop viewport. The message
+   history is the only scrolling region; the reply composer stays anchored. */
+[hidden]{display:none!important}
+@media(min-width:851px){
+  html:has(body.application-body),body.application-body{height:100%;overflow:hidden}
+  body.application-body{display:flex;flex-direction:column}
+  body.application-body>.site-header{flex:0 0 72px}
+  body.application-body>main.applications-page{display:flex;flex:1 1 auto;flex-direction:column;width:100%;height:calc(100vh - 72px);height:calc(100dvh - 72px);min-height:0;max-height:none;overflow:hidden;padding:0 0 12px}
+  body.application-body>.footer{display:none}
+  .applications-page .chat-shell.wrap{display:grid;flex:1 1 auto;min-height:0;height:auto;width:min(1240px,calc(100% - 96px));margin:0 auto;grid-template-columns:minmax(220px,.46fr) minmax(0,1.54fr);gap:clamp(36px,6vw,92px);align-items:stretch;padding:22px 0 12px}
+  .applications-page .chat-aside{position:static;align-self:center;padding:0}
+  .applications-page .chat-aside>p{max-width:285px;margin:18px 0;font-size:13px;line-height:1.8}
+  .applications-page .chat-aside-rule{margin:22px 0}
+  .applications-page .chat-panel{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
+  .applications-page .chat-topline{flex:0 0 46px;min-height:46px;padding:0}
+  .applications-page .chat-log{flex:1 1 auto;height:auto;min-height:0;max-height:none;overflow-y:auto;padding:20px 26px 12px;background:#fff;scrollbar-gutter:stable}
+  .applications-page .chat-message{margin-bottom:14px;animation:none}
+  .applications-page .chat-message p{font-size:14px;line-height:1.6}
+  .applications-page .chat-options{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:12px 14px 14px;border-top:1px solid #e2e7e3}
+  .applications-page .chat-option,.applications-page .chat-option:nth-child(2),.applications-page .chat-option:last-child{display:grid;grid-template-columns:22px minmax(0,1fr) 12px;gap:8px;min-height:78px;padding:12px 10px;border:1px solid #d8e1da;background:#f8faf8;color:#17201a;border-radius:0;text-align:left;transition:background-color .16s ease,border-color .16s ease,color .16s ease}
+  .applications-page .chat-option:hover,.applications-page .chat-option:nth-child(2):hover,.applications-page .chat-option:last-child:hover{padding:12px 10px;background:#174a34;border-color:#174a34;color:#fff}
+  .applications-page .chat-option>span:first-child{padding-top:1px;color:#174a34}
+  .applications-page .chat-option:hover>span:first-child,.applications-page .chat-option:hover strong,.applications-page .chat-option:hover small,.applications-page .chat-option:hover>b{color:#fff}
+  .applications-page .chat-option strong{font-size:12px;line-height:1.35}
+  .applications-page .chat-option small{font-size:10px;line-height:1.45}
+  .applications-page .chat-option>b{font-size:12px;color:#174a34}
+  .applications-page .chat-option:focus-visible{outline:2px solid #174a34;outline-offset:3px}
+  .applications-page .chat-reply{flex:0 0 auto;padding:12px 20px 12px}
+  .applications-page .chat-reply textarea{min-height:48px;max-height:108px;resize:vertical;padding:8px 0}
+  .applications-page .chat-reply-bottom{padding-top:9px}
+  .applications-page .chat-status{flex:0 0 auto;min-height:15px;padding:0 20px 5px}
+  .applications-page .chat-privacy{flex:0 0 auto;width:min(1240px,calc(100% - 96px));margin:0 auto;font-size:9px;line-height:1.45;color:#89938c}
+}
+@media(max-width:850px){
+  html:has(body.application-body),body.application-body{height:auto;overflow:auto}
+  body.application-body{display:block}
+  body.application-body>main.applications-page{display:block;width:100%;height:auto;min-height:calc(100svh - 66px);max-height:none;overflow:visible;padding:22px 0 28px}
+  .applications-page .chat-shell.wrap{width:calc(100% - 48px);height:auto;min-height:0;grid-template-columns:1fr;gap:20px;padding:0 0 14px}
+  .applications-page .chat-aside{position:static;display:block;padding:0}
+  .applications-page .chat-aside>p{margin:10px 0;max-width:620px}
+  .applications-page .chat-aside-rule{display:none}
+  .applications-page .chat-panel{height:auto;min-height:0;overflow:visible}
+  .applications-page .chat-log{height:clamp(220px,42svh,360px);min-height:220px;padding:20px 16px 12px}
+  .applications-page .chat-options{grid-template-columns:1fr;gap:0;padding:8px 14px 12px}
+  .applications-page .chat-option,.applications-page .chat-option:nth-child(2),.applications-page .chat-option:last-child{min-height:68px;padding:10px 8px;border-right:1px solid #d8e1da;border-bottom:1px solid #d8e1da}
+  .applications-page .chat-option:hover,.applications-page .chat-option:nth-child(2):hover,.applications-page .chat-option:last-child:hover{padding:10px 8px}
+  .applications-page .chat-privacy{width:calc(100% - 48px);margin:0 auto}
+  body.application-body>.footer{display:block}
+}
+@media(prefers-reduced-motion:reduce){.applications-page .chat-option{transition:none}}
