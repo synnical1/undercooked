@@ -1,0 +1,236 @@
+/* NATIVE V15 — full-bleed brand chapters and a more finished site system.
+   The two plain-looking homepage sections now use the Native fabric identity. */
+
+/* Global refinement */
+:root{
+  --n15-ink:#101411;
+  --n15-black:#080b09;
+  --n15-soft:#eef0ed;
+  --n15-line:#d2d7d2;
+  --n15-muted:#657068;
+}
+html{scroll-behavior:smooth;scroll-padding-top:82px}
+body{background:#fff;color:var(--n15-ink)}
+::selection{background:#101411;color:#fff}
+:focus-visible{outline:2px solid #101411;outline-offset:4px}
+.site-header{
+  height:80px!important;
+  padding-inline:clamp(22px,4.8vw,76px)!important;
+  background:rgba(255,255,255,.96)!important;
+  border-bottom:1px solid rgba(16,20,17,.11)!important;
+  box-shadow:0 5px 22px rgba(0,0,0,.035)!important;
+  backdrop-filter:blur(16px) saturate(1.12);
+}
+.site-header.is-scrolled{box-shadow:0 10px 30px rgba(0,0,0,.08)!important}
+.brand{font-size:20px!important;letter-spacing:.21em!important}
+.brand small{font-size:7px!important;letter-spacing:.57em!important}
+.nav a{font-size:9px!important;letter-spacing:.12em!important}
+.nav a::after{height:2px!important;transition:right .28s cubic-bezier(.2,.7,.2,1)!important}
+.nav-apply{
+  min-height:39px!important;padding-inline:17px!important;
+  background:#101411!important;border:1px solid #101411!important;
+  transition:background .2s ease,color .2s ease,transform .2s ease!important;
+}
+.nav-apply:hover{background:#fff!important;color:#101411!important;transform:translateY(-2px)}
+.kicker{font-weight:800;letter-spacing:.18em!important}
+.text-link{font-weight:800;letter-spacing:.13em!important}
+.footer{position:relative;overflow:hidden}
+.footer::before{
+  content:"NATIVE";position:absolute;right:-.025em;bottom:-.2em;
+  font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;
+  font-size:clamp(110px,16vw,220px);line-height:.8;font-weight:900;
+  letter-spacing:-.07em;white-space:nowrap;pointer-events:none;
+  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.055);
+}
+
+/* CHAPTER 02 — A PLACE TO PROVE IT.
+   Remove the old .wrap width constraint from the section and use a centred inner rail. */
+.intro{
+  width:100%!important;max-width:none!important;margin:0!important;
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:clamp(68px,7.4vw,104px) 0 clamp(72px,7.7vw,110px)!important;
+  color:#fff!important;background-color:#090c0a!important;
+  background-image:
+    linear-gradient(104deg,rgba(7,10,8,.94),rgba(7,10,8,.82) 54%,rgba(7,10,8,.91)),
+    url("native-fabric-banner.webp")!important;
+  background-size:cover!important;background-position:center 54%!important;
+  border-top:1px solid rgba(255,255,255,.1);
+  border-bottom:1px solid rgba(255,255,255,.16);
+}
+.intro::before{
+  content:"";position:absolute;z-index:0;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 14% 18%,rgba(255,255,255,.11),transparent 38%),
+    radial-gradient(ellipse at 84% 82%,rgba(255,255,255,.065),transparent 42%);
+  background-size:150% 150%;
+  animation:n15IntroLight 22s ease-in-out infinite alternate;
+}
+.intro::after{
+  content:"NATIVE";position:absolute;z-index:0;right:-.035em;bottom:-.19em;
+  font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;
+  font-size:clamp(170px,27vw,370px);line-height:.78;font-weight:900;
+  letter-spacing:-.085em;white-space:nowrap;pointer-events:none;
+  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.105);
+  animation:n15Watermark 30s ease-in-out infinite alternate;
+}
+.intro-inner{
+  position:relative;z-index:1;
+  width:min(1280px,calc(100% - 112px));margin-inline:auto;
+}
+.intro-topline{
+  display:flex;justify-content:space-between;align-items:center;gap:20px;
+  padding-bottom:17px;border-bottom:1px solid rgba(255,255,255,.28);
+  color:#c6cec7;font-size:8px;font-weight:800;letter-spacing:.2em;
+}
+.intro>.kicker{display:none}
+.intro-grid{
+  display:grid!important;grid-template-columns:1.03fr .78fr!important;
+  gap:11%!important;align-items:end!important;margin-top:clamp(34px,4vw,58px)!important;
+}
+.intro h1{
+  margin:0!important;color:#fff!important;
+  font-size:clamp(62px,7.4vw,100px)!important;
+  line-height:.84!important;letter-spacing:-.065em!important;
+  font-weight:850!important;
+}
+.intro h1 em{font-style:normal!important;color:#aeb8b0!important}
+.intro-copy{max-width:470px!important;padding-bottom:4px}
+.intro-copy strong{
+  display:block;color:#fff!important;
+  font-size:clamp(18px,1.55vw,22px)!important;
+  font-weight:700!important;line-height:1.45!important;letter-spacing:-.025em!important;
+}
+.intro-copy p{
+  margin-top:17px!important;color:#cbd2cc!important;
+  font-size:13px!important;line-height:1.9!important;
+}
+.intro-copy .text-link{
+  margin-top:21px!important;color:#fff!important;border-color:rgba(255,255,255,.7)!important;
+}
+.intro-copy .text-link::after{transition:transform .22s ease}
+.intro-copy .text-link:hover{color:#dce4de!important;gap:21px!important}
+
+/* CHAPTER 04 — OPPORTUNITY IS SOMETHING YOU BUILD.
+   Use a pale graphite/fabric canvas so it contrasts with the dark intro. */
+.native-standard{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:clamp(70px,7vw,98px) 0 clamp(76px,7.4vw,104px)!important;
+  color:#111!important;
+  background-color:#dfe3df!important;
+  background-image:
+    linear-gradient(108deg,rgba(225,229,224,.94),rgba(225,229,224,.83) 58%,rgba(225,229,224,.93)),
+    url("native-fabric-banner.webp")!important;
+  background-size:cover!important;background-position:center 46%!important;
+  border-top:1px solid #c9d0ca;border-bottom:1px solid #c9d0ca;
+}
+.native-standard::before{
+  content:"";position:absolute;z-index:0;inset:0;pointer-events:none;
+  background:
+    linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px),
+    radial-gradient(ellipse at 12% 20%,rgba(255,255,255,.34),transparent 44%);
+  background-size:38px 38px,38px 38px,100% 100%;
+  animation:n15GridMove 42s linear infinite;
+}
+.native-standard::after{
+  content:"NATIVE";position:absolute;z-index:0;right:-.035em;bottom:-.19em;
+  font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;
+  font-size:clamp(145px,23vw,320px);line-height:.8;font-weight:900;
+  letter-spacing:-.08em;white-space:nowrap;pointer-events:none;
+  color:transparent;-webkit-text-stroke:1px rgba(12,18,13,.09);
+  animation:n15Watermark 34s ease-in-out infinite alternate;
+}
+.native-standard .wrap{position:relative;z-index:1}
+.standard-grid{
+  display:grid!important;grid-template-columns:.88fr 1.12fr!important;
+  gap:10%!important;align-items:center!important;
+}
+.standard-heading .kicker{color:#59625b!important}
+.standard-heading h2{
+  margin-top:24px!important;color:#101411!important;
+  font-size:clamp(50px,5.6vw,76px)!important;
+  line-height:.88!important;letter-spacing:-.055em!important;font-weight:850!important;
+}
+.standard-heading h2 em{font-style:normal!important;color:#717a73!important}
+.standard-list{
+  border-top:1px solid rgba(16,20,17,.48)!important;
+  background:rgba(255,255,255,.17);
+  backdrop-filter:blur(2px);
+}
+.standard-list article{
+  display:grid!important;grid-template-columns:120px minmax(0,1fr)!important;
+  gap:18px!important;align-items:start;
+  padding:23px 17px!important;
+  border-bottom:1px solid rgba(16,20,17,.23)!important;
+  transition:background .24s ease,padding .24s ease!important;
+}
+.standard-list article:hover{
+  padding-left:24px!important;
+  background:rgba(255,255,255,.52)!important;
+}
+.standard-list article span{
+  color:#59615b!important;font-size:8px!important;letter-spacing:.16em!important;font-weight:900!important;
+}
+.standard-list article p{
+  margin:0!important;color:#171d18!important;
+  font-size:14px!important;line-height:1.7!important;font-weight:650!important;
+}
+
+/* Modern chapter markers and surfaces across the homepage. */
+.brand-tape{height:50px!important}
+.contract-feature{border-bottom:1px solid rgba(255,255,255,.18)!important}
+.section-head h2{letter-spacing:-.045em!important}
+.route-row{min-height:108px}
+.teamwear{border-top:1px solid rgba(255,255,255,.1)}
+.model-showcase{box-shadow:0 20px 55px rgba(0,0,0,.12)}
+.home-contact{border-top:1px solid rgba(255,255,255,.1)}
+.nav-apply,.product-button,.contact-address,.chat-send,.owner-save{
+  box-shadow:0 4px 14px rgba(0,0,0,.08);
+}
+.nav-apply:hover,.product-button:hover,.contact-address:hover,.chat-send:hover,.owner-save:hover{
+  box-shadow:0 10px 25px rgba(0,0,0,.14);
+}
+@keyframes n15IntroLight{
+  0%{background-position:0% 20%,100% 80%}
+  100%{background-position:100% 75%,0% 20%}
+}
+@keyframes n15GridMove{to{background-position:38px 38px,-38px 38px,0 0}}
+@keyframes n15Watermark{
+  0%{transform:translate3d(0,0,0)}
+  100%{transform:translate3d(-1.1vw,-.45vh,0)}
+}
+
+/* Responsive scale: keep both headings readable and not oversized. */
+@media(max-width:900px){
+  .intro-inner{width:calc(100% - 48px)}
+  .intro-grid{grid-template-columns:1fr!important;gap:24px!important;margin-top:32px!important}
+  .intro h1{font-size:clamp(58px,9vw,78px)!important}
+  .intro-copy{max-width:620px!important}
+  .standard-grid{grid-template-columns:1fr!important;gap:30px!important}
+  .standard-heading h2{font-size:clamp(48px,7vw,64px)!important}
+}
+@media(max-width:580px){
+  .intro{padding:56px 0 62px!important}
+  .intro-inner{width:calc(100% - 40px)}
+  .intro-topline{font-size:7px;letter-spacing:.12em;padding-bottom:13px}
+  .intro-grid{margin-top:28px!important;gap:21px!important}
+  .intro h1{font-size:55px!important}
+  .intro-copy strong{font-size:17px!important}
+  .intro-copy p{font-size:12px!important}
+  .native-standard{padding:58px 0 64px!important}
+  .standard-heading h2{font-size:46px!important}
+  .standard-list article{grid-template-columns:1fr!important;gap:8px!important;padding:18px 14px!important}
+  .standard-list article:hover{padding-left:18px!important}
+  .standard-list article p{font-size:12px!important}
+  .footer::before{font-size:28vw}
+}
+@media(prefers-reduced-motion:reduce){
+  .intro::before,.intro::after,.native-standard::before,.native-standard::after{
+    animation:none!important;
+  }
+  .standard-list article,.nav-apply{transition:none!important}
+}
+
+/* Keep the rest of the brand consistently monochrome. */
+.footer-brand span{color:#aeb2ae!important}
+@media(max-width:700px){.site-header{height:auto!important;min-height:68px!important}}
