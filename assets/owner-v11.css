@@ -1,0 +1,73 @@
+/* NATIVE OWNER DESK V11 — monochrome, high-contrast workspace */
+.owner-body{background:#fff;color:#090b09;font-family:Arial,Helvetica,sans-serif}
+.owner-header{height:78px;padding:0 clamp(24px,4.5vw,76px);background:#fff;border-bottom:1px solid #d8dbd8;box-shadow:none}
+.owner-header .brand{color:#090b09;font-size:22px;letter-spacing:.22em;font-weight:900}
+.owner-header .brand small{color:#777d78}
+.owner-header-title{gap:16px;margin-left:36px}
+.owner-header-title span{font-size:8px;letter-spacing:.2em;color:#7a807b;font-weight:900}
+.owner-header-title strong{font-size:14px;font-weight:900;letter-spacing:-.02em}
+.owner-exit{height:40px;display:inline-flex;align-items:center;gap:14px;padding:0 15px;background:#090b09;border:1px solid #090b09;color:#fff;font-size:8px;font-weight:900;letter-spacing:.15em;text-transform:uppercase;transition:background .2s ease,color .2s ease,transform .2s ease}
+.owner-exit:hover{background:#fff;color:#090b09;transform:translateY(-2px)}
+.owner-main{min-height:calc(100vh - 78px);grid-template-columns:clamp(300px,25vw,390px) minmax(0,1fr)}
+.owner-sidebar{background:#f1f2f0;border-right:1px solid #d1d5d1}
+.owner-sidebar-head{padding:32px 25px 24px;border-bottom:1px solid #cfd3cf}
+.owner-sidebar-head>div>span{font-size:8px;letter-spacing:.21em;color:#707671;font-weight:900}
+.owner-sidebar-head h1{font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;font-size:50px;letter-spacing:0;line-height:.85;text-transform:uppercase;margin:12px 0 0;color:#090b09}
+.owner-refresh{width:39px;height:39px;border:1px solid #111;background:#111;color:#fff;font-size:19px;cursor:pointer;transition:transform .25s ease,background .2s ease,color .2s ease}
+.owner-refresh:hover{transform:rotate(90deg);background:#fff;color:#111}
+.owner-filters{gap:22px;padding:17px 25px;border-bottom:1px solid #cfd3cf}
+.owner-filters button{border:0;padding:0 0 7px;background:transparent;color:#737975;font-size:8px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;cursor:pointer}
+.owner-filters button.is-active{color:#090b09;border-bottom:2px solid #090b09}
+.owner-app-item{display:block;width:100%;padding:20px 24px 18px;text-align:left;background:transparent;border:0;border-bottom:1px solid #d9dcd9;cursor:pointer;transition:background .2s ease,padding .2s ease,color .2s ease}
+.owner-app-item:hover{background:#fff}
+.owner-app-item.is-selected{background:#090b09;border-left:3px solid #090b09;padding-left:21px;color:#fff}
+.owner-app-item.is-selected .owner-app-reference,.owner-app-item.is-selected .owner-app-name,.owner-app-item.is-selected .owner-app-meta,.owner-app-item.is-selected .owner-app-preview{color:#fff}
+.owner-app-reference{font-size:8px;letter-spacing:.16em;color:#777d78;font-weight:900}
+.owner-unread{background:#090b09;color:#fff;font-size:8px;letter-spacing:.1em}
+.owner-app-item.is-selected .owner-unread{background:#fff;color:#090b09}
+.owner-app-name{font-size:15px;color:#111;font-weight:900}
+.owner-app-meta{font-size:8px;letter-spacing:.1em;color:#727873}
+.owner-app-preview{font-size:10px;color:#656b66;line-height:1.6}
+.owner-detail{min-width:0;padding:42px clamp(24px,4vw,68px) 76px;background:#fff}
+.owner-empty{max-width:530px;padding-top:16vh}
+.owner-empty .kicker{color:#6c726d}
+.owner-empty h2{font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;font-size:clamp(70px,8vw,112px);line-height:.8;letter-spacing:0;text-transform:uppercase;margin:28px 0}
+.owner-empty h2 em{font-style:normal;color:#8a8f8b}
+.owner-empty p{max-width:360px;color:#636a64;font-size:13px;line-height:1.9}
+.owner-detail-head{display:flex;justify-content:space-between;align-items:end;gap:24px;padding-bottom:24px;border-bottom:2px solid #111}
+.owner-detail-head h2{font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;font-size:clamp(42px,5vw,66px);line-height:.85;letter-spacing:0;text-transform:uppercase;margin:12px 0 8px;color:#090b09}
+.owner-detail-head p{font-size:9px;color:#747a75;letter-spacing:.08em}
+.owner-detail-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.owner-detail-actions select{height:39px;border:1px solid #111;background:#fff;padding:0 12px;color:#111;font-size:9px;font-weight:800}
+.owner-archive{height:39px;padding:0 14px;border:1px solid #111;background:#fff;color:#111;font-size:8px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background .2s ease,color .2s ease}
+.owner-archive:hover{background:#111;color:#fff}
+.owner-columns{display:grid;grid-template-columns:minmax(260px,.88fr) minmax(340px,1.12fr);gap:clamp(22px,3vw,48px);padding-top:28px}
+.owner-section-title{display:flex;justify-content:space-between;gap:16px;padding-bottom:13px;border-bottom:1px solid #cfd3cf;font-size:8px;letter-spacing:.18em;color:#414742;font-weight:900}
+.owner-section-title span{font-size:8px;color:#848a85}
+.owner-answer{display:grid;grid-template-columns:25px minmax(0,1fr);gap:12px;padding:17px 0;border-bottom:1px solid #e0e3e0}
+.owner-answer-number{font-size:9px;color:#858b86;font-weight:900}
+.owner-answer-copy strong{font-size:11px;line-height:1.5;font-weight:900}
+.owner-answer-copy p{margin:7px 0 0;color:#5c635d;font-size:11px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.owner-notes textarea,.owner-reply textarea{display:block;width:100%;margin-top:13px;padding:13px;border:1px solid #cfd3cf;background:#fff;resize:vertical;font:inherit;font-size:11px;line-height:1.7;color:#111;outline:none}
+.owner-notes textarea:focus,.owner-reply textarea:focus{border-color:#111;box-shadow:0 0 0 2px rgba(0,0,0,.06)}
+.owner-save{margin-top:10px;padding:12px 15px;border:1px solid #090b09;background:#090b09;color:#fff;font-size:8px;font-weight:900;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:background .18s ease,color .18s ease,transform .18s ease}
+.owner-save:hover{background:#fff;color:#090b09;transform:translateY(-2px)}
+.owner-save:disabled{opacity:.5;cursor:wait}
+#owner-save-status{margin-left:10px;font-size:9px;color:#6b716c}
+.owner-messages{height:470px;max-height:calc(100vh - 330px);min-height:260px;overflow:auto;padding:19px 0;border-bottom:1px solid #cfd3cf}
+.owner-message{max-width:88%;padding:14px 15px;margin:0 0 13px;background:#f0f1ef;border:1px solid #d9dcd9}
+.owner-message--owner{margin-left:auto;background:#090b09;border-color:#090b09;color:#fff}
+.owner-message--owner .owner-message-speaker,.owner-message--owner p,.owner-message--owner time{color:#fff}
+.owner-message--system{max-width:100%;background:transparent;border:0;padding-left:0}
+.owner-message-speaker{font-size:8px;letter-spacing:.17em;color:#6f756f;font-weight:900}
+.owner-message p{font-size:11px;line-height:1.75;color:#202420;margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.owner-message time{font-size:8px;color:#858b86}
+.owner-reply{padding-top:15px}
+.owner-reply textarea{width:100%;padding:13px;border:1px solid #cfd3cf;background:#fff;resize:vertical;font:inherit;font-size:11px;line-height:1.7;outline:none}
+.owner-reply>div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.owner-reply>div>span{font-size:9px;color:#7d837e;line-height:1.5}
+.owner-toast{position:fixed;right:22px;bottom:22px;z-index:10;padding:14px 18px;background:#090b09;color:#fff;border:1px solid #090b09;font-size:10px;letter-spacing:.05em;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.owner-toast.is-visible{opacity:1;transform:translateY(0)}
+@media(max-width:1050px){.owner-main{grid-template-columns:300px minmax(0,1fr)}.owner-columns{grid-template-columns:1fr}.owner-messages{height:340px;max-height:none}}
+@media(max-width:700px){.owner-header{height:68px;padding:0 16px}.owner-header-title{gap:8px;margin-left:12px}.owner-header-title span{display:none}.owner-main{display:block}.owner-sidebar{min-height:0;border-right:0;border-bottom:1px solid #d1d5d1}.owner-list{max-height:310px}.owner-detail{padding:28px 18px 55px}.owner-detail-head{align-items:flex-start;flex-direction:column}.owner-detail-actions{justify-content:flex-start}.owner-columns{grid-template-columns:1fr;gap:12px}.owner-empty{padding:50px 0}.owner-app-item{padding-left:18px;padding-right:18px}}
+@media(prefers-reduced-motion:reduce){.owner-refresh,.owner-app-item,.owner-save,.owner-exit{transition:none!important}}
