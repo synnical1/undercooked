@@ -295,3 +295,18 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
   .hero:hover img{transform:none!important}
   .brand-tape-track{animation:none!important}
 }
+
+/* Final monochrome clean-up */
+.footer-brand span{color:#777!important}
+.chat-private-link{background:#111;color:#fff}
+.chat-private-link:hover{background:#fff;color:#111;outline:1px solid #111}
+.chat-copy-link{color:#111;border-color:#111}
+.chat-current-hint,.chat-privacy{color:#777}
+.chat-confirmation .kicker{color:#666}
+.chat-status{color:#555}
+.model-showcase::before{background:rgba(0,0,0,.09);filter:blur(54px)}
+.model-showcase::after{background:linear-gradient(90deg,rgba(255,255,255,.3),transparent 35%,rgba(0,0,0,.025) 72%,rgba(255,255,255,.25))}
+.contract-heading-copy{color:#666}
+.contract-copy .contract-terms{color:#777}
+.owner-empty h2 em{color:#777}
+.owner-message--owner .owner-message-speaker{color:#fff}
