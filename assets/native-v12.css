@@ -1,0 +1,131 @@
+/* NATIVE V12 — signature wordmark background, cleaner photo, richer interaction */
+:root{
+  --native-v12-ink:#090b09;
+  --native-v12-mid:#555b56;
+  --native-v12-line:#d9dcd9;
+  --native-v12-soft:#f1f2f0;
+}
+
+/* A permanent outline wordmark makes the brand part of the canvas on every page. */
+html,body{overflow-x:clip}
+body{position:relative;background:#fff}
+body::after{
+  content:"NATIVE";
+  position:fixed;z-index:7;right:-.035em;bottom:-.19em;
+  font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;
+  font-size:clamp(150px,22vw,340px);font-weight:900;line-height:.78;
+  letter-spacing:-.075em;white-space:nowrap;pointer-events:none;
+  color:transparent;-webkit-text-stroke:1.25px rgba(9,11,9,.055);
+  opacity:1;mix-blend-mode:multiply;
+}
+.site-header,.owner-header{z-index:30}
+.footer{position:relative}
+
+/* Keep the user's supplied team image natural. No dark gradient, no brightness
+   filter, no contrast boost and no tinted overlay over the photograph. */
+.hero{background:#fff}
+.hero::after{display:none!important;content:none!important}
+.hero::before{border:0!important}
+.hero img{
+  opacity:1!important;filter:none!important;
+  transform:translate3d(var(--v11-x,0px),var(--v11-y,0px),0) scale(1.002)!important;
+  transition:transform .9s cubic-bezier(.18,.72,.2,1)!important;
+}
+.hero:hover img{
+  opacity:1!important;filter:none!important;
+  transform:translate3d(var(--v11-x,0px),var(--v11-y,0px),0) scale(1.018)!important;
+}
+.hero-year,.hero-tagline{ text-shadow:0 1px 5px rgba(0,0,0,.18)!important }
+.page-banner img{filter:none!important}
+.page-banner:hover img{filter:none!important;transform:scale(1.008)!important}
+
+/* Remove the giant 01 which was colliding with the contract earnings figure. */
+.contract-feature::before{content:none!important;display:none!important}
+.contract-feature{background:#fff}
+.contract-copy .contract-terms{
+  color:#4f5550!important;-webkit-text-fill-color:#4f5550!important;
+  opacity:1!important;font-size:10px!important;line-height:1.75!important;
+  font-weight:500;max-width:620px;
+}
+.contract-copy>p:not(.contract-terms){color:#343a35!important}
+.contract-topline{color:#565d57!important}
+.contract-metric span,.contract-pay span,.contract-term{color:#4f5550!important}
+
+/* More atmosphere, without turning the site into gradients and cards. */
+.intro,.native-standard,.section,.teamwear,.home-contact,.page-head,
+.founder-story,.about-approach,.product-details,.contact-grid{
+  position:relative;
+}
+.native-standard{background-color:#f0f1ef}
+.teamwear{background-color:#f0f1ef}
+
+/* A fine-print registration line and subtle motion give CTAs some tactility. */
+.nav-apply,.product-button,.contact-address,.chat-send,.owner-save{
+  position:relative;overflow:hidden;
+}
+.nav-apply::before,.product-button::before,.contact-address::before,
+.chat-send::before,.owner-save::before{
+  content:"";position:absolute;top:-60%;bottom:-60%;left:-130%;width:55%;
+  background:linear-gradient(105deg,transparent,rgba(255,255,255,.24),transparent);
+  transform:skewX(-18deg);transition:left .65s cubic-bezier(.2,.7,.2,1);
+  pointer-events:none;
+}
+.nav-apply:hover::before,.product-button:hover::before,
+.contact-address:hover::before,.chat-send:hover::before,.owner-save:hover::before{left:150%}
+.nav-apply:active,.product-button:active,.contact-address:active,
+.chat-send:active,.owner-save:active{transform:translateY(1px)}
+
+/* Full-row hover is now a deliberate black wipe, with number and arrow responding. */
+.route-row{overflow:hidden}
+.route-row::before{transform:scaleX(0);transform-origin:left;transition:transform .32s cubic-bezier(.18,.72,.2,1)}
+.route-row:hover::before{transform:scaleX(1)}
+.route-row:hover .route-no{color:#c3c7c3}
+.route-row:hover .route-copy{color:#e3e5e3}
+.route-row:hover .route-action{color:#fff}
+
+/* Teamwear background responds to the cursor; models remain the supplied images. */
+.model-showcase{
+  background:
+    radial-gradient(ellipse at var(--spot-x,50%) var(--spot-y,45%),rgba(0,0,0,.09),transparent 47%),
+    linear-gradient(135deg,#f4f5f3 0%,#e7e9e6 52%,#f7f8f6 100%)!important;
+  transition:border-color .28s ease,background .28s ease;
+}
+.model-showcase:hover{border-color:#090b09}
+.model-showcase .model-shot{will-change:transform}
+.model-showcase:hover .model-shot--smile{transform:translate3d(calc(var(--model-shift-x,0px) - 5px),-4px,0)}
+.model-showcase:hover .model-shot--standing{transform:translate3d(calc(var(--model-shift-x,0px) + 5px),-2px,0)}
+.model-showcase-bottom{backdrop-filter:blur(7px)}
+
+/* The moving brand rail pauses naturally when hovered and gains a fine upper rule. */
+.brand-tape{border-top:1px solid #303330;border-bottom:1px solid #303330}
+.brand-tape-track span{transition:opacity .2s ease}
+.brand-tape:hover .brand-tape-track span{opacity:.72}
+
+/* Application choices should feel like real controls, not static text cards. */
+.applications-page .chat-option{
+  position:relative;overflow:hidden;
+  transition:transform .22s cubic-bezier(.2,.7,.2,1),background .22s ease,color .22s ease,border-color .22s ease;
+}
+.applications-page .chat-option:active{transform:translateY(1px)}
+.applications-page .chat-option:focus-visible{outline:2px solid #111;outline-offset:3px}
+.applications-page .chat-message--native{border-left-color:#777d78}
+.applications-page .chat-message--you{border-right:2px solid #090b09}
+
+/* Give page transitions and headings a consistent registration line. */
+.page-head::after{height:2px;background:linear-gradient(90deg,#090b09 0 18%,#d9dcd9 18% 100%)}
+.footer{border-top:1px solid #303330}
+.footer-brand span{color:#aeb2ae!important}
+
+/* Mobile keeps the background wordmark smaller and away from form controls. */
+@media(max-width:700px){
+  body::after{font-size:30vw;right:-.06em;bottom:-.1em;-webkit-text-stroke:1px rgba(9,11,9,.045)}
+  .hero img{transform:none!important}
+  .hero:hover img{transform:none!important}
+  .contract-copy .contract-terms{font-size:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .nav-apply::before,.product-button::before,.contact-address::before,
+  .chat-send::before,.owner-save::before{display:none!important}
+  .hero img,.hero:hover img{transform:none!important;transition:none!important}
+  .route-row::before{transition:none!important}
+}
