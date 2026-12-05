@@ -3,6 +3,8 @@
   const empty = document.getElementById('owner-empty');
   const workspace = document.getElementById('owner-workspace');
   const toast = document.getElementById('owner-toast');
+  const main = document.querySelector('.owner-main');
+  const mobileBack = document.getElementById('owner-mobile-back');
   const state = { filter: 'active', applications: [], selected: '', detail: null, archived: false };
   const el = (tag, cls, value) => { const n = document.createElement(tag); if (cls) n.className = cls; if (value !== undefined) n.textContent = value; return n; };
   async function api(url, options = {}) {
@@ -38,9 +40,17 @@
       state.applications = data.applications || [];
       document.getElementById('active-count').textContent = state.filter === 'active' ? state.applications.length : '—';
       renderList();
-      if (state.selected && state.applications.some(x => x.id === state.selected)) await loadDetail(state.selected);
-      else if (state.applications.length) await selectApplication(state.applications[0].id);
-      else { state.selected = ''; workspace.hidden = true; empty.hidden = false; }
+      const selectedStillExists = state.selected && state.applications.some(x => x.id === state.selected);
+      if (selectedStillExists) {
+        await loadDetail(state.selected);
+      } else if (state.applications.length && !window.matchMedia('(max-width: 700px)').matches) {
+        await selectApplication(state.applications[0].id);
+      } else {
+        state.selected = '';
+        main?.classList.remove('is-detail-open');
+        workspace.hidden = true;
+        empty.hidden = state.applications.length > 0;
+      }
     } catch (error) {
       list.replaceChildren(el('p', 'owner-loading owner-error', error.message));
       if (/restricted|approved network/i.test(error.message)) {
@@ -52,6 +62,7 @@
   }
   async function selectApplication(id) {
     state.selected = id;
+    main?.classList.add('is-detail-open');
     renderList();
     await loadDetail(id);
   }
@@ -97,9 +108,13 @@
   }
   document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
     document.querySelectorAll('[data-filter]').forEach(x => x.classList.toggle('is-active', x === button));
-    state.filter = button.dataset.filter; state.selected = ''; loadList();
+    state.filter = button.dataset.filter; state.selected = ''; main?.classList.remove('is-detail-open'); loadList();
   }));
   document.getElementById('owner-refresh').addEventListener('click', loadList);
+  mobileBack?.addEventListener('click', () => {
+    main?.classList.remove('is-detail-open');
+    list.querySelector('.owner-app-item.is-selected')?.focus({ preventScroll: true });
+  });
   document.getElementById('save-application').addEventListener('click', async () => {
     if (!state.selected) return;
     try {
