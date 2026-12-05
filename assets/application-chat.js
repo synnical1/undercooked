@@ -20,6 +20,7 @@
       ['Which region do you compete in?', 'For example, EU or NA.', 'short'],
       ['What competitive experience do you have?', 'Tell us about tournaments, placements and verified earnings where relevant. Do not include account passwords or private account data.', 'long'],
       ['What are your ambitions as a competitor?', 'Your goals and what you are working towards.', 'long'],
+      ['When are you generally available for a possible tryout?', 'Share days, times and your time zone. This is availability information, not a confirmed booking.', 'long'],
       ['What is your Discord username?', 'Use your Discord username so the team can coordinate a conversation if needed.', 'short']
     ]},
     manager: { label: 'Manager', questions: [
@@ -155,7 +156,7 @@
       const confirmation = node('section', 'chat-confirmation');
       confirmation.append(node('span', 'kicker', 'APPLICATION RECEIVED / ' + data.reference));
       confirmation.append(node('h2', '', 'Keep the conversation going.'));
-      confirmation.append(node('p', '', 'We have sent your private conversation link to your email address when email notifications are enabled. Save the link below as well. Anyone with it can access this conversation, so keep it private.'));
+      confirmation.append(node('p', '', 'When email notifications are enabled, a copy of your private conversation link will also be sent to your email. Save the link below as well. Anyone with it can access this conversation, so keep it private.'));
       const link = node('a', 'chat-private-link', 'Open your private conversation ↗');
       link.href = data.conversationPath;
       link.target = '_blank';
