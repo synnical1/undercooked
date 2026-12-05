@@ -263,3 +263,9 @@
 @media (prefers-reduced-motion: reduce) {
   .owner-end-chat { transition: none !important; }
 }
+
+.owner-chat-ended-badge {
+  color: #873737;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
