@@ -6,6 +6,15 @@
   const reference = document.getElementById('conversation-reference');
   const status = document.getElementById('conversation-status');
   const closedNotice = document.getElementById('conversation-closed');
+  const tracker = document.getElementById('application-status-tracker');
+  const trackerTitle = document.getElementById('application-status-title');
+  const trackerCopy = document.getElementById('application-status-copy');
+  const progressCopy = {
+    'New': ['Application received', 'Your application has been received and is waiting for review by the Native team.'],
+    'Under Review': ['Under review', 'The Native team is reviewing the information you submitted.'],
+    'Shortlisted': ['Shortlisted', 'Your application has progressed to the shortlist. The team may contact you with next steps.'],
+    'Declined': ['Decision recorded', 'The team has completed its review. Thank you for taking the time to apply to Native.']
+  };
   const token = new URLSearchParams(location.hash.slice(1)).get('key') || '';
   let busy = false;
   let lastMessageId = 0;
@@ -37,6 +46,10 @@
       reference.textContent = data.application.reference;
       const chatEnded = Boolean(data.application.chatEndedAt);
       status.textContent = chatEnded ? 'CHAT ENDED' : data.application.status.toUpperCase();
+      const progress = progressCopy[data.application.status] || progressCopy.New;
+      trackerTitle.textContent = progress[0];
+      trackerCopy.textContent = progress[1];
+      tracker.hidden = false;
       render(data.messages, true);
       form.hidden = chatEnded;
       closedNotice.hidden = !chatEnded;
@@ -46,6 +59,7 @@
       log.replaceChildren(el('p', 'conversation-loading', err.message));
       form.hidden = true;
       closedNotice.hidden = true;
+      tracker.hidden = true;
     }
   }
   form.addEventListener('submit', async event => {

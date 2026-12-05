@@ -3,10 +3,12 @@ set -Eeuo pipefail
 RELEASE="${1:?release id required}"
 ARCHIVE="${2:?archive path required}"
 OWNER_IP_FILE="${3:?temporary owner allowlist file required}"
+EMAIL_CONFIG_FILE="${4:?temporary email configuration file required}"
 BASE=/var/www/native-esports
 [[ "$RELEASE" =~ ^[A-Za-z0-9._-]+$ ]] || { echo 'Invalid release id' >&2; exit 2; }
 [[ -f "$ARCHIVE" ]] || { echo 'Release archive not found' >&2; exit 2; }
 [[ -f "$OWNER_IP_FILE" ]] || { echo 'Owner allowlist upload missing' >&2; exit 2; }
+[[ -f "$EMAIL_CONFIG_FILE" ]] || { echo 'Email configuration upload missing' >&2; exit 2; }
 [[ -f /etc/letsencrypt/live/nativeesports.com/fullchain.pem ]] || { echo 'HTTPS certificate missing.' >&2; exit 2; }
 
 OWNER_ALLOWED_IPS="$(tr -d '\r\n' < "$OWNER_IP_FILE")"
@@ -42,6 +44,20 @@ OWNER_ALLOWED_IPS=${OWNER_ALLOWED_IPS}
 ENV
 chown root:native-esports /etc/native-esports/native.env
 chmod 0640 /etc/native-esports/native.env
+RESEND_KEY="$(sed -n '1p' "$EMAIL_CONFIG_FILE" | tr -d '\r')"
+FROM_EMAIL="$(sed -n '2p' "$EMAIL_CONFIG_FILE" | tr -d '\r')"
+if [[ -n "$RESEND_KEY" || -n "$FROM_EMAIL" ]]; then
+  [[ "$RESEND_KEY" =~ ^re_[A-Za-z0-9_-]+$ ]] || { echo 'NATIVE_RESEND_API_KEY format is invalid.' >&2; exit 2; }
+  [[ "$FROM_EMAIL" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] || { echo 'NATIVE_FROM_EMAIL must be a verified sender email address.' >&2; exit 2; }
+  cat > /etc/native-esports/native-email.env <<ENV
+NATIVE_RESEND_API_KEY=$RESEND_KEY
+NATIVE_FROM_EMAIL=$FROM_EMAIL
+ENV
+  chown root:native-esports /etc/native-esports/native-email.env
+  chmod 0640 /etc/native-esports/native-email.env
+else
+  rm -f /etc/native-esports/native-email.env
+fi
 : > /etc/nginx/snippets/native-esports-owner-allow.conf
 IFS=',' read -ra OWNER_IPS <<< "$OWNER_ALLOWED_IPS"
 for ip in "${OWNER_IPS[@]}"; do printf 'allow %s;\n' "${ip//[[:space:]]/}" >> /etc/nginx/snippets/native-esports-owner-allow.conf; done
@@ -62,7 +78,7 @@ mv -Tf "$BASE/current.next" "$BASE/current"
 nginx -t
 systemctl restart native-esports-api.service
 systemctl reload nginx
-rm -f "$ARCHIVE" "$OWNER_IP_FILE"
+rm -f "$ARCHIVE" "$OWNER_IP_FILE" "$EMAIL_CONFIG_FILE"
 
 for attempt in $(seq 1 15); do
   if curl --fail --silent --show-error http://127.0.0.1:4177/api/health >/dev/null; then break; fi

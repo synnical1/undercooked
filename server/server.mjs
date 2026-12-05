@@ -9,6 +9,18 @@ const PORT = Number(process.env.PORT || 4177);
 const DB_PATH = process.env.DB_PATH || '/var/lib/native-esports/applications.sqlite';
 const allowedIps = new Set((process.env.OWNER_ALLOWED_IPS || '').split(',').map(normalizeIp).filter(Boolean));
 const email = 'nativeesports.com@gmail.com';
+const RESEND_API_KEY = process.env.NATIVE_RESEND_API_KEY || '';
+const FROM_EMAIL = process.env.NATIVE_FROM_EMAIL || '';
+const ROLE_CONFIG = {
+  player: { storedRole: 'player', label: 'Fortnite Player' },
+  manager: { storedRole: 'manager', label: 'Manager' },
+  coach: { storedRole: 'manager', label: 'Coach' },
+  analyst: { storedRole: 'manager', label: 'Analyst' },
+  creator: { storedRole: 'manager', label: 'Content Creator' },
+  editor: { storedRole: 'manager', label: 'Video Editor' },
+  sponsor: { storedRole: 'sponsor', label: 'Sponsor / Partner' },
+};
+const CONTENT_TYPES = new Set(['player', 'match', 'clip', 'news', 'partner', 'achievement']);
 
 function normalizeIp(value) {
   if (!value) return '';
@@ -47,6 +59,58 @@ function text(res, status, body) {
   res.end(body);
 }
 function now() { return new Date().toISOString(); }
+function emailValid(value) {
+  return typeof value === 'string' && value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+}
+function safeHttpsUrl(value, max = 1200) {
+  const raw = cleanString(value, max);
+  if (!raw) return '';
+  try { const parsed = new URL(raw); return parsed.protocol === 'https:' ? parsed.href : ''; }
+  catch { return ''; }
+}
+function emailEscape(value) {
+  return String(value || '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+}
+async function sendEmail(to, subject, textBody, htmlBody = '') {
+  if (!RESEND_API_KEY || !FROM_EMAIL || !emailValid(to) || !emailValid(FROM_EMAIL)) return false;
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: FROM_EMAIL, to: [to], subject, text: textBody, ...(htmlBody ? { html: htmlBody } : {}) }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) { console.error(`[native-email] provider returned HTTP ${response.status}`); return false; }
+    return true;
+  } catch (error) { console.error(`[native-email] ${error?.message || 'delivery failed'}`); return false; }
+}
+function contentRecord(row) {
+  return {
+    id: row.id, type: row.type, title: row.title, slug: row.slug, summary: row.summary,
+    body: row.body, tag: row.tag, url: row.url, imageUrl: row.image_url,
+    eventDate: row.event_date, status: row.status, featured: !!row.featured,
+    createdAt: row.created_at, updatedAt: row.updated_at,
+  };
+}
+function contentInput(input, defaults = {}) {
+  const type = cleanString(input.type ?? defaults.type, 24);
+  const title = cleanString(input.title ?? defaults.title, 120);
+  const summary = cleanString(input.summary ?? defaults.summary, 500);
+  const body = cleanString(input.body ?? defaults.body, 5000);
+  const tag = cleanString(input.tag ?? defaults.tag, 60);
+  const rawUrl = input.url ?? defaults.url ?? '';
+  const rawImage = input.imageUrl ?? defaults.imageUrl ?? '';
+  const url = safeHttpsUrl(rawUrl);
+  const imageUrl = safeHttpsUrl(rawImage);
+  const eventDate = cleanString(input.eventDate ?? defaults.eventDate, 40);
+  const status = (input.status ?? defaults.status) === 'published' ? 'published' : 'draft';
+  const featured = (input.featured ?? defaults.featured) === true;
+  if (!CONTENT_TYPES.has(type) || !title) throw Object.assign(new Error('Choose a content type and add a title.'), { status: 400 });
+  if (rawUrl && !url) throw Object.assign(new Error('Links must use a valid https:// address.'), { status: 400 });
+  if (rawImage && !imageUrl) throw Object.assign(new Error('Image links must use a valid https:// address.'), { status: 400 });
+  const slug = title.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 100) || crypto.randomUUID();
+  return { type, title, slug, summary, body, tag, url, imageUrl, eventDate, status, featured };
+}
 function randomToken() { return crypto.randomBytes(32).toString('base64url'); }
 function tokenHash(token) { return crypto.createHash('sha256').update(token).digest('hex'); }
 function parseBearer(req) {
@@ -92,6 +156,9 @@ db.exec(`
     id TEXT PRIMARY KEY,
     reference TEXT NOT NULL UNIQUE,
     role TEXT NOT NULL CHECK(role IN ('player','manager','sponsor')),
+    role_label TEXT NOT NULL DEFAULT '',
+    full_name TEXT NOT NULL DEFAULT '',
+    email TEXT NOT NULL DEFAULT '',
     answers_json TEXT NOT NULL,
     token_hash TEXT NOT NULL UNIQUE,
     status TEXT NOT NULL DEFAULT 'New' CHECK(status IN ('New','Under Review','Shortlisted','Declined')),
@@ -114,11 +181,21 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS messages_application_idx ON messages(application_id, id);
   CREATE INDEX IF NOT EXISTS applications_activity_idx ON applications(archived, updated_at DESC);
+  CREATE TABLE IF NOT EXISTS site_content (
+    id TEXT PRIMARY KEY,
+    type TEXT NOT NULL CHECK(type IN ('player','match','clip','news','partner','achievement')),
+    title TEXT NOT NULL, slug TEXT NOT NULL, summary TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '',
+    tag TEXT NOT NULL DEFAULT '', url TEXT NOT NULL DEFAULT '', image_url TEXT NOT NULL DEFAULT '', event_date TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published')), featured INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS site_content_public_idx ON site_content(type, status, updated_at DESC);
 `);
 const applicationColumns = db.prepare('PRAGMA table_info(applications)').all();
-if (!applicationColumns.some(column => column.name === 'chat_ended_at')) {
-  db.exec('ALTER TABLE applications ADD COLUMN chat_ended_at TEXT');
-}
+if (!applicationColumns.some(column => column.name === 'chat_ended_at')) db.exec('ALTER TABLE applications ADD COLUMN chat_ended_at TEXT');
+if (!applicationColumns.some(column => column.name === 'role_label')) db.exec("ALTER TABLE applications ADD COLUMN role_label TEXT NOT NULL DEFAULT ''");
+if (!applicationColumns.some(column => column.name === 'full_name')) db.exec("ALTER TABLE applications ADD COLUMN full_name TEXT NOT NULL DEFAULT ''");
+if (!applicationColumns.some(column => column.name === 'email')) db.exec("ALTER TABLE applications ADD COLUMN email TEXT NOT NULL DEFAULT ''");
 
 const rateBuckets = new Map();
 function rateLimit(key, limit = 5, windowMs = 60 * 60 * 1000) {
@@ -139,7 +216,7 @@ setInterval(() => {
 function authApplication(req) {
   const token = parseBearer(req);
   if (!token) return null;
-  return db.prepare(`SELECT id, reference, role, answers_json, status, created_at, updated_at, chat_ended_at
+  return db.prepare(`SELECT id, reference, role, role_label, full_name, email, answers_json, status, created_at, updated_at, chat_ended_at
     FROM applications WHERE token_hash = ?`).get(tokenHash(token)) || null;
 }
 function publicApplication(row) {
@@ -147,6 +224,10 @@ function publicApplication(row) {
     id: row.id,
     reference: row.reference,
     role: row.role,
+    roleLabel: row.role_label || ({ player: 'Fortnite Player', manager: 'Manager', sponsor: 'Sponsor / Partner' }[row.role] || row.role),
+    roleKey: row.role,
+    fullName: row.full_name || '',
+    email: row.email || '',
     answers: JSON.parse(row.answers_json),
     status: row.status,
     createdAt: row.created_at,
@@ -162,9 +243,12 @@ function applicationSummary(row) {
   const unread = db.prepare(`SELECT COUNT(*) AS n FROM messages WHERE application_id = ? AND sender = 'applicant' AND read_by_owner = 0`).get(row.id).n;
   const last = db.prepare(`SELECT sender, body, created_at FROM messages WHERE application_id = ? ORDER BY id DESC LIMIT 1`).get(row.id);
   const answers = JSON.parse(row.answers_json);
-  const first = answers.find(x => /name|alias/i.test(x.question))?.answer || '';
+  const first = row.full_name || answers.find(x => /full name/i.test(x.question))?.answer ||
+    answers.find(x => /name|alias/i.test(x.question))?.answer || '';
+  const roleLabel = row.role_label || ({ player: 'Fortnite Player', manager: 'Manager', sponsor: 'Sponsor / Partner' }[row.role] || row.role);
   return {
-    id: row.id, reference: row.reference, role: row.role, applicant: first,
+    id: row.id, reference: row.reference, role: roleLabel, roleKey: row.role,
+    applicant: first, fullName: first, email: row.email || '',
     status: row.status, archived: !!row.archived, unread,
     chatEndedAt: row.chat_ended_at || null,
     createdAt: row.created_at, updatedAt: row.updated_at,
@@ -177,15 +261,77 @@ const server = http.createServer(async (req, res) => {
   const pathname = url.pathname.replace(/\/$/, '') || '/';
   try {
     if (req.method === 'GET' && pathname === '/api/health') {
-      return json(res, 200, { ok: true, service: 'native-esports-api', time: now() });
+      return json(res, 200, { ok: true, service: 'native-esports-api', time: now(), emailNotifications: Boolean(RESEND_API_KEY && FROM_EMAIL) });
+    }
+
+    const publicContentMatch = /^\/api\/content\/([a-z]+)$/.exec(pathname);
+    if (req.method === 'GET' && publicContentMatch && CONTENT_TYPES.has(publicContentMatch[1])) {
+      const orderBy = publicContentMatch[1] === 'match'
+        ? "featured DESC, CASE WHEN event_date = '' THEN 1 ELSE 0 END, event_date ASC, updated_at DESC"
+        : "featured DESC, updated_at DESC";
+      const rows = db.prepare(`SELECT * FROM site_content WHERE type = ? AND status = 'published' ORDER BY ${orderBy} LIMIT 100`).all(publicContentMatch[1]);
+      return json(res, 200, { items: rows.map(contentRecord) });
     }
 
     if (pathname.startsWith('/api/owner/')) {
       if (!ownerAllowed(req)) return json(res, 403, { error: 'Owner access is restricted to the approved network.' });
+      if (req.method === 'GET' && pathname === '/api/owner/content') {
+        const type = cleanString(url.searchParams.get('type'), 24);
+        const rows = type && CONTENT_TYPES.has(type)
+          ? db.prepare('SELECT * FROM site_content WHERE type = ? ORDER BY updated_at DESC LIMIT 250').all(type)
+          : db.prepare('SELECT * FROM site_content ORDER BY updated_at DESC LIMIT 250').all();
+        return json(res, 200, { items: rows.map(contentRecord) });
+      }
+      if (req.method === 'POST' && pathname === '/api/owner/content') {
+        const input = await readJson(req);
+        let item;
+        try { item = contentInput(input); } catch (error) { return json(res, error.status || 400, { error: error.message }); }
+        const id = crypto.randomUUID();
+        const time = now();
+        db.prepare(`INSERT INTO site_content (id,type,title,slug,summary,body,tag,url,image_url,event_date,status,featured,created_at,updated_at)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(id,item.type,item.title,item.slug,item.summary,item.body,item.tag,item.url,item.imageUrl,item.eventDate,item.status,item.featured?1:0,time,time);
+        return json(res, 201, { ok: true, item: contentRecord(db.prepare('SELECT * FROM site_content WHERE id = ?').get(id)) });
+      }
+      const contentIdMatch = /^\/api\/owner\/content\/([A-Za-z0-9-]+)$/.exec(pathname);
+      if (contentIdMatch && req.method === 'PATCH') {
+        const existing = db.prepare('SELECT * FROM site_content WHERE id = ?').get(contentIdMatch[1]);
+        if (!existing) return json(res, 404, { error: 'Website content not found.' });
+        const input = await readJson(req);
+        let item;
+        try { item = contentInput(input, contentRecord(existing)); } catch (error) { return json(res, error.status || 400, { error: error.message }); }
+        db.prepare(`UPDATE site_content SET type=?,title=?,slug=?,summary=?,body=?,tag=?,url=?,image_url=?,event_date=?,status=?,featured=?,updated_at=? WHERE id=?`)
+          .run(item.type,item.title,item.slug,item.summary,item.body,item.tag,item.url,item.imageUrl,item.eventDate,item.status,item.featured?1:0,now(),contentIdMatch[1]);
+        return json(res, 200, { ok: true, item: contentRecord(db.prepare('SELECT * FROM site_content WHERE id = ?').get(contentIdMatch[1])) });
+      }
+      if (contentIdMatch && req.method === 'DELETE') {
+        const result = db.prepare('DELETE FROM site_content WHERE id = ?').run(contentIdMatch[1]);
+        return result.changes ? json(res, 200, { ok: true }) : json(res, 404, { error: 'Website content not found.' });
+      }
       if (req.method === 'GET' && pathname === '/api/owner/applications') {
         const archived = url.searchParams.get('archived') === 'true' ? 1 : 0;
-        const rows = db.prepare(`SELECT * FROM applications WHERE archived = ? ORDER BY updated_at DESC LIMIT 150`).all(archived);
-        return json(res, 200, { applications: rows.map(applicationSummary) });
+        const query = cleanString(url.searchParams.get('q'), 120);
+        const roleFilter = cleanString(url.searchParams.get('role'), 40);
+        const statusFilter = cleanString(url.searchParams.get('status'), 30);
+        const unreadOnly = url.searchParams.get('unread') === 'true';
+        const page = Math.max(1, Math.min(10000, Number.parseInt(url.searchParams.get('page') || '1', 10) || 1));
+        const where = ['a.archived = ?'];
+        const params = [archived];
+        if (roleFilter && roleFilter !== 'all') {
+          const storedRole = roleFilter === 'Fortnite Player' ? 'player' : roleFilter === 'Sponsor / Partner' ? 'sponsor' : roleFilter === 'Manager' ? 'manager' : '';
+          where.push("(a.role_label = ? OR (a.role_label = '' AND a.role = ?))");
+          params.push(roleFilter, storedRole);
+        }
+        if (statusFilter && statusFilter !== 'all') { where.push('a.status = ?'); params.push(statusFilter); }
+        if (unreadOnly) where.push("EXISTS (SELECT 1 FROM messages um WHERE um.application_id = a.id AND um.sender = 'applicant' AND um.read_by_owner = 0)");
+        if (query) {
+          where.push("(instr(lower(a.reference), lower(?)) > 0 OR instr(lower(a.full_name), lower(?)) > 0 OR instr(lower(a.email), lower(?)) > 0 OR instr(lower(a.role_label), lower(?)) > 0 OR instr(lower(a.answers_json), lower(?)) > 0 OR EXISTS (SELECT 1 FROM messages sm WHERE sm.application_id = a.id AND instr(lower(sm.body), lower(?)) > 0))");
+          params.push(query,query,query,query,query,query);
+        }
+        const clause = where.join(' AND ');
+        const totalCount = db.prepare(`SELECT COUNT(*) AS total FROM applications a WHERE ${clause}`).get(...params).total;
+        const pageSize = 100;
+        const rows = db.prepare(`SELECT a.* FROM applications a WHERE ${clause} ORDER BY a.updated_at DESC LIMIT ? OFFSET ?`).all(...params,pageSize,(page-1)*pageSize);
+        return json(res, 200, { applications: rows.map(applicationSummary), totalCount, page, pageSize });
       }
       const messageMatch = /^\/api\/owner\/applications\/([A-Za-z0-9-]+)\/messages$/.exec(pathname);
       const endChatMatch = /^\/api\/owner\/applications\/([A-Za-z0-9-]+)\/end$/.exec(pathname);
@@ -208,8 +354,13 @@ const server = http.createServer(async (req, res) => {
         const archived = input.archived === true ? 1 : 0;
         const exists = db.prepare('SELECT id FROM applications WHERE id = ?').get(id);
         if (!exists) return json(res, 404, { error: 'Application not found.' });
+        const previous = db.prepare('SELECT status, email, reference, full_name FROM applications WHERE id = ?').get(id);
         db.prepare('UPDATE applications SET status = ?, private_note = ?, archived = ?, updated_at = ? WHERE id = ?')
           .run(status, note, archived, now(), id);
+        if (previous.status !== status && previous.email) {
+          void sendEmail(previous.email, `Native Esports application update — ${previous.reference}`,
+            `Hi ${previous.full_name || 'there'}, the status of your Native Esports application (${previous.reference}) is now: ${status}. Use your saved private conversation link to view the update.`);
+        }
         return json(res, 200, { ok: true });
       }
       if (id && req.method === 'POST' && endChatMatch) {
@@ -247,6 +398,9 @@ const server = http.createServer(async (req, res) => {
         db.prepare(`INSERT INTO messages (application_id, sender, body, created_at, read_by_owner, read_by_applicant)
           VALUES (?, 'owner', ?, ?, 1, 0)`).run(id, body, now());
         db.prepare('UPDATE applications SET updated_at = ? WHERE id = ?').run(now(), id);
+        const applicant = db.prepare('SELECT email, full_name, reference FROM applications WHERE id = ?').get(id);
+        if (applicant?.email) void sendEmail(applicant.email, `New message from Native Esports — ${applicant.reference}`,
+          `Hi ${applicant.full_name || 'there'}, Native Esports has sent you a new message. Open the private conversation link you saved after applying to read and reply. Reference: ${applicant.reference}.`);
         return json(res, 201, { ok: true });
       }
       return json(res, 404, { error: 'Owner endpoint not found.' });
@@ -256,9 +410,12 @@ const server = http.createServer(async (req, res) => {
       const ip = clientIp(req);
       if (!rateLimit(`new:${ip}`, 4)) return json(res, 429, { error: 'Too many applications from this network. Please try again later.' });
       const input = await readJson(req);
-      const role = ['player','manager','sponsor'].includes(input.role) ? input.role : '';
-      if (!role || !Array.isArray(input.answers) || input.answers.length < 3 || input.answers.length > 12) {
-        return json(res, 400, { error: 'The application is incomplete.' });
+      const roleConfig = ROLE_CONFIG[input.role];
+      const role = roleConfig?.storedRole || '';
+      const fullName = cleanString(input.fullName, 120);
+      const applicantEmail = cleanString(input.email, 254).toLowerCase();
+      if (!role || !fullName || !emailValid(applicantEmail) || !Array.isArray(input.answers) || input.answers.length < 3 || input.answers.length > 14) {
+        return json(res, 400, { error: 'Add your full name, a valid email address and complete the application.' });
       }
       const answers = input.answers.map(item => ({ question: cleanString(item?.question, 180), answer: cleanString(item?.answer, 2500) }));
       if (answers.some(a => !a.question || !a.answer)) return json(res, 400, { error: 'Please answer every question.' });
@@ -266,20 +423,27 @@ const server = http.createServer(async (req, res) => {
       const reference = `NAT-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
       const token = randomToken();
       const time = now();
-      const tx = db.prepare(`INSERT INTO applications (id, reference, role, answers_json, token_hash, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)`);
+      const tx = db.prepare(`INSERT INTO applications (id, reference, role, role_label, full_name, email, answers_json, token_hash, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
       const insertMessage = db.prepare(`INSERT INTO messages (application_id, sender, body, created_at, read_by_owner, read_by_applicant)
         VALUES (?, ?, ?, ?, ?, ?)`);
       db.exec('BEGIN IMMEDIATE');
       try {
-        tx.run(id, reference, role, JSON.stringify(answers), tokenHash(token), time, time);
+        tx.run(id, reference, role, roleConfig.label, fullName, applicantEmail, JSON.stringify(answers), tokenHash(token), time, time);
         insertMessage.run(id, 'system', 'Your application has been received. This is your private conversation with Native Esports. Keep your conversation link private.', time, 0, 1);
         db.exec('COMMIT');
       } catch (error) {
         db.exec('ROLLBACK');
         throw error;
       }
-      return json(res, 201, { ok: true, id, reference, accessToken: token, conversationPath: `/conversation/#key=${token}` });
+      const conversationPath = `/conversation/#key=${token}`;
+      const conversationUrl = `https://nativeesports.com${conversationPath}`;
+      void sendEmail(applicantEmail, 'Native Esports application received',
+        `Hi ${fullName}, your ${roleConfig.label} application has been received. Reference: ${reference}. Save this private conversation link: ${conversationUrl}. Anyone with the link can access it, so keep it private.`,
+        `<p>Hi ${emailEscape(fullName)},</p><p>Your <strong>${emailEscape(roleConfig.label)}</strong> application has been received.</p><p>Reference: <strong>${reference}</strong></p><p><a href="${conversationUrl}">Open your private Native conversation</a></p><p>Anyone with this link can access the conversation. Keep it private.</p>`);
+      void sendEmail(email, `New Native application — ${reference}`,
+        `New ${roleConfig.label} application from ${fullName} (${applicantEmail}). Reference: ${reference}.`);
+      return json(res, 201, { ok: true, id, reference, accessToken: token, conversationPath, emailNotifications: Boolean(RESEND_API_KEY && FROM_EMAIL) });
     }
 
     if (pathname === '/api/conversation' && req.method === 'GET') {

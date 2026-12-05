@@ -2,7 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://nativeesports.com/</loc></url>
   <url><loc>https://nativeesports.com/about/</loc></url>
+  <url><loc>https://nativeesports.com/team/</loc></url>
+  <url><loc>https://nativeesports.com/matches/</loc></url>
+  <url><loc>https://nativeesports.com/media/</loc></url>
+  <url><loc>https://nativeesports.com/news/</loc></url>
+  <url><loc>https://nativeesports.com/partners/</loc></url>
+  <url><loc>https://nativeesports.com/achievements/</loc></url>
   <url><loc>https://nativeesports.com/applications/</loc></url>
   <url><loc>https://nativeesports.com/merch/</loc></url>
+  <url><loc>https://nativeesports.com/faq/</loc></url>
+  <url><loc>https://nativeesports.com/privacy/</loc></url>
   <url><loc>https://nativeesports.com/contact/</loc></url>
 </urlset>

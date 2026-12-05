@@ -29,6 +29,8 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
   const api = await startServer(43177, '127.0.0.1');
   t.after(api.close);
   const answers = [
+    { question: 'What is your full name?', answer: 'Alex Example' },
+    { question: 'What is your email address?', answer: 'alex@example.test' },
     { question: 'What is your Fortnite alias?', answer: 'PlayerOne' },
     { question: 'Fortnite Tracker profile', answer: 'https://tracker.gg/fortnite/profile/epic/playerone/overview' },
     { question: 'Which region do you compete in?', answer: 'EU' },
@@ -36,7 +38,7 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
     { question: 'What are your ambitions as a competitor?', answer: 'Qualify for events.' },
     { question: 'How can we contact you?', answer: 'player#0001' },
   ];
-  const createdRes = await fetch(`${api.base}/api/applications`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'player', answers }) });
+  const createdRes = await fetch(`${api.base}/api/applications`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'player', fullName: 'Alex Example', email: 'alex@example.test', answers }) });
   assert.equal(createdRes.status, 201);
   const created = await createdRes.json();
   assert.match(created.reference, /^NAT-/);
@@ -48,7 +50,9 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
   assert.equal(conversationRes.status, 200);
   const conversation = await conversationRes.json();
   assert.equal(conversation.application.role, 'player');
-  assert.equal(conversation.application.answers.length, 6);
+  assert.equal(conversation.application.answers.length, 8);
+  assert.equal(conversation.application.fullName, 'Alex Example');
+  assert.equal(conversation.application.email, 'alex@example.test');
 
   const applicantMessage = await fetch(`${api.base}/api/conversation/messages`, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ body: 'I can provide more information if needed.' }) });
   assert.equal(applicantMessage.status, 201);
@@ -58,11 +62,17 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
   const ownerList = await ownerListRes.json();
   assert.equal(ownerList.applications.length, 1);
   assert.equal(ownerList.applications[0].unread, 1);
+  assert.equal(ownerList.applications[0].fullName, 'Alex Example');
+  assert.equal(ownerList.applications[0].email, 'alex@example.test');
+  const emailSearch = await (await fetch(`${api.base}/api/owner/applications?q=alex%40example.test`)).json();
+  assert.equal(emailSearch.totalCount, 1);
+  assert.equal(emailSearch.applications[0].reference, created.reference);
 
   const detailRes = await fetch(`${api.base}/api/owner/applications/${created.id}`);
   assert.equal(detailRes.status, 200);
   const detail = await detailRes.json();
-  assert.equal(detail.application.answers[0].answer, 'PlayerOne');
+  assert.equal(detail.application.answers.find(x => x.question === 'What is your Fortnite alias?').answer, 'PlayerOne');
+  assert.equal(detail.application.fullName, 'Alex Example');
   assert.ok(detail.messages.some(m => m.body.includes('more information')));
 
   const updateRes = await fetch(`${api.base}/api/owner/applications/${created.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'Under Review', privateNote: 'Check tournament history.', archived: false }) });
@@ -109,11 +119,64 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
   assert.equal(finalDetail.messages.filter(m => m.sender === 'system' && m.body === 'Support Agent ended this chat').length, 1);
 });
 
+test('application validation, additional staff roles and owner-managed public content work', async t => {
+  const api = await startServer(43180, '127.0.0.1');
+  t.after(api.close);
+  const invalid = await fetch(`${api.base}/api/applications`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ role: 'player', fullName: 'Alex', email: 'not-an-email', answers: [
+      { question: 'What is your full name?', answer: 'Alex' },
+      { question: 'What is your email address?', answer: 'not-an-email' },
+      { question: 'Why Native?', answer: 'To compete.' }
+    ] })
+  });
+  assert.equal(invalid.status, 400);
+
+  const coachAnswers = [
+    { question: 'What is your full name?', answer: 'Taylor Coach' },
+    { question: 'What is your email address?', answer: 'coach@example.test' },
+    { question: 'What relevant experience do you have?', answer: 'Community coaching.' }
+  ];
+  const coachRes = await fetch(`${api.base}/api/applications`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ role: 'coach', fullName: 'Taylor Coach', email: 'coach@example.test', answers: coachAnswers })
+  });
+  assert.equal(coachRes.status, 201);
+  const coach = await coachRes.json();
+  const ownerList = await (await fetch(`${api.base}/api/owner/applications?role=Coach`)).json();
+  assert.equal(ownerList.totalCount, 1);
+  assert.equal(ownerList.applications[0].role, 'Coach');
+  assert.equal(ownerList.applications[0].email, 'coach@example.test');
+
+  const draftRes = await fetch(`${api.base}/api/owner/content`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'player', title: 'Taylor Coach', summary: 'Player profile draft', status: 'draft' })
+  });
+  assert.equal(draftRes.status, 201);
+  let publicItems = await (await fetch(`${api.base}/api/content/player`)).json();
+  assert.equal(publicItems.items.length, 0);
+
+  const draft = await draftRes.json();
+  const publish = await fetch(`${api.base}/api/owner/content/${draft.item.id}`, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'player', title: 'Taylor Coach', summary: 'Confirmed public profile', status: 'published', tag: 'ROSTER' })
+  });
+  assert.equal(publish.status, 200);
+  publicItems = await (await fetch(`${api.base}/api/content/player`)).json();
+  assert.equal(publicItems.items.length, 1);
+  assert.equal(publicItems.items[0].summary, 'Confirmed public profile');
+
+  const deleted = await fetch(`${api.base}/api/owner/content/${draft.item.id}`, { method: 'DELETE' });
+  assert.equal(deleted.status, 200);
+});
+
 test('owner endpoints reject non-allowlisted network addresses', async t => {
   const api = await startServer(43178, '127.0.0.2');
   t.after(api.close);
   const response = await fetch(`${api.base}/api/owner/applications`);
   assert.equal(response.status, 403);
+  const contentResponse = await fetch(`${api.base}/api/owner/content`);
+  assert.equal(contentResponse.status, 403);
 });
 
 test('owner allowlist accepts the configured IPv6 address through the trusted local proxy header', async t => {
