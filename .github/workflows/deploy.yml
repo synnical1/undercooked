@@ -38,6 +38,7 @@ jobs:
         run: node --test server/test.mjs
       - name: Validate release files
         run: |
+          test -s assets/native-v19.css
           test -s assets/native-v18.css
           test -s assets/team-roster.js
           test -s assets/native-v17.css
