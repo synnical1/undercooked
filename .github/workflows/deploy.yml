@@ -56,6 +56,8 @@ jobs:
           test -s achievements/index.html
           test -s faq/index.html
           test -s privacy/index.html
+          test -s sitemap.xml
+          test -s robots.txt
           test -s deploy/native-esports.nginx.conf
           test -s deploy/systemd/native-esports-api.service
           bash -n deploy/remote-release.sh
