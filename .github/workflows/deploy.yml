@@ -55,6 +55,7 @@ jobs:
           test -s partners/index.html
           test -s achievements/index.html
           test -s faq/index.html
+          test -s privacy/index.html
           test -s deploy/native-esports.nginx.conf
           test -s deploy/systemd/native-esports-api.service
           bash -n deploy/remote-release.sh
@@ -118,7 +119,7 @@ jobs:
           curl --fail --silent --show-error --max-time 20 https://nativeesports.com/ >/dev/null
           curl --fail --silent --show-error --max-time 20 https://nativeesports.com/applications/ >/dev/null
           curl --fail --silent --show-error --max-time 20 https://nativeesports.com/merch/ >/dev/null
-          for route in team matches media news partners achievements faq; do
+          for route in team matches media news partners achievements faq privacy; do
             curl --fail --silent --show-error --max-time 20 "https://nativeesports.com/$route/" >/dev/null
           done
           curl --fail --silent --show-error --max-time 20 https://nativeesports.com/api/health >/dev/null
