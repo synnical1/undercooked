@@ -80,6 +80,9 @@
       document.getElementById('archive-application').textContent = data.application.archived ? 'Unarchive' : 'Archive';
       renderAnswers(data.application.answers);
       renderMessages(data.messages);
+      const chatEnded = Boolean(data.application.chatEndedAt);
+      document.getElementById('owner-reply-form').hidden = chatEnded;
+      document.getElementById('owner-chat-closed').hidden = !chatEnded;
       document.getElementById('message-count').textContent = `${data.messages.length} MESSAGES`;
       renderList();
     } catch (error) { showToast(error.message); }
@@ -132,6 +135,24 @@
       });
       state.selected = ''; showToast(state.detail.archived ? 'Application restored.' : 'Application archived.'); await loadList();
     } catch (error) { showToast(error.message); }
+  });
+  document.getElementById('end-chat').addEventListener('click', async event => {
+    if (!state.selected || state.detail?.chatEndedAt) return;
+    const confirmed = window.confirm('End this chat? The applicant will no longer be able to reply, and this conversation will become read-only.');
+    if (!confirmed) return;
+
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await api(`/api/owner/applications/${encodeURIComponent(state.selected)}/end`, { method: 'POST' });
+      await loadDetail(state.selected);
+      await loadList();
+      showToast('Chat ended. Applicant can no longer reply.');
+    } catch (error) {
+      showToast(error.message);
+    } finally {
+      button.disabled = false;
+    }
   });
   document.getElementById('owner-reply-form').addEventListener('submit', async event => {
     event.preventDefault();
