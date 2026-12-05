@@ -5,7 +5,7 @@
   const toast = document.getElementById('owner-toast');
   const main = document.querySelector('.owner-main');
   const mobileBack = document.getElementById('owner-mobile-back');
-  const state = { filter: 'active', applications: [], selected: '', detail: null, page: 1, totalCount: 0, contentItems: [], selectedContent: '', view: 'applications' };
+  const state = { filter: 'active', applications: [], selected: '', detail: null, page: 1, totalCount: 0, query: '', roleFilter: 'all', statusFilter: 'all', unreadOnly: false, contentItems: [], selectedContent: '', view: 'applications' };
   const el = (tag, cls, value) => { const n = document.createElement(tag); if (cls) n.className = cls; if (value !== undefined) n.textContent = value; return n; };
   async function api(url, options = {}) {
     const response = await fetch(url, { ...options, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }, cache: 'no-store' });
@@ -38,13 +38,14 @@
   async function loadList() {
     if (state.view !== 'applications') return;
     try {
+      state.query = document.getElementById('owner-search').value.trim();
+      state.roleFilter = document.getElementById('owner-role-filter').value;
+      state.statusFilter = document.getElementById('owner-status-filter').value;
+      state.unreadOnly = document.getElementById('owner-unread-only').checked;
       const params = new URLSearchParams({
         archived: String(state.filter === 'archived'),
-        q: document.getElementById('owner-search').value.trim(),
-        role: document.getElementById('owner-role-filter').value,
-        status: document.getElementById('owner-status-filter').value,
-        unread: String(document.getElementById('owner-unread-only').checked),
-        page: String(state.page)
+        q: state.query, role: state.roleFilter, status: state.statusFilter,
+        unread: String(state.unreadOnly), page: String(state.page)
       });
       const data = await api(`/api/owner/applications?${params.toString()}`);
       state.applications = data.applications || [];
