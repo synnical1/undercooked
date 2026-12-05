@@ -223,7 +223,8 @@ function publicApplication(row) {
   return {
     id: row.id,
     reference: row.reference,
-    role: row.role_label || row.role,
+    role: row.role,
+    roleLabel: row.role_label || ({ player: 'Fortnite Player', manager: 'Manager', sponsor: 'Sponsor / Partner' }[row.role] || row.role),
     roleKey: row.role,
     fullName: row.full_name || '',
     email: row.email || '',
@@ -244,8 +245,9 @@ function applicationSummary(row) {
   const answers = JSON.parse(row.answers_json);
   const first = row.full_name || answers.find(x => /full name/i.test(x.question))?.answer ||
     answers.find(x => /name|alias/i.test(x.question))?.answer || '';
+  const roleLabel = row.role_label || ({ player: 'Fortnite Player', manager: 'Manager', sponsor: 'Sponsor / Partner' }[row.role] || row.role);
   return {
-    id: row.id, reference: row.reference, role: row.role_label || row.role, roleKey: row.role,
+    id: row.id, reference: row.reference, role: roleLabel, roleKey: row.role,
     applicant: first, fullName: first, email: row.email || '',
     status: row.status, archived: !!row.archived, unread,
     chatEndedAt: row.chat_ended_at || null,
