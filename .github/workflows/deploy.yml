@@ -124,12 +124,20 @@ jobs:
             "sudo -n bash '/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh' '$RELEASE' '/home/$DEPLOY_USER/native-${RELEASE}.tar.gz' '/home/$DEPLOY_USER/native-owner-ips-${GITHUB_RUN_ID}' '/home/$DEPLOY_USER/native-email-config-${GITHUB_RUN_ID}' && rm -f '/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh'"
       - name: Verify public HTTPS routes and private owner lock
         run: |
-          curl --fail --silent --show-error --max-time 20 https://nativeesports.com/ >/dev/null
-          curl --fail --silent --show-error --max-time 20 https://nativeesports.com/applications/ >/dev/null
-          curl --fail --silent --show-error --max-time 20 https://nativeesports.com/merch/ >/dev/null
+          curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/?release-check=1' | grep -Fq 'NATIVE'
+          curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' https://nativeesports.com/applications/ >/dev/null
+          curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' https://nativeesports.com/merch/ >/dev/null
+          team_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/team/?release-check=20')"
+          printf '%s' "$team_html" | grep -Fq 'team-roster.js?v=20-plain-player-cards'
+          ! printf '%s' "$team_html" | grep -Fq 'data-nav="media"'
+          news_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/news/?release-check=20')"
+          printf '%s' "$news_html" | grep -Fq 'id="player-recruitment"'
+          printf '%s' "$news_html" | grep -Fq '19 DEC 2026'
           for route in team matches news partners achievements faq privacy; do
-            curl --fail --silent --show-error --max-time 20 "https://nativeesports.com/$route/" >/dev/null
+            curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://nativeesports.com/$route/?release-check=20" >/dev/null
           done
-          curl --fail --silent --show-error --max-time 20 https://nativeesports.com/api/health >/dev/null
+          media_code="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 20 'https://nativeesports.com/media/?release-check=20')"
+          test "$media_code" = 404
+          curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' https://nativeesports.com/api/health >/dev/null
           owner_code="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 20 https://nativeesports.com/api/owner/applications)"
           test "$owner_code" = 403
