@@ -1,7 +1,7 @@
 (() => {
   const header = document.querySelector('.site-header');
   const pathname = location.pathname;
-  const current = pathname.includes('/applications') ? 'applications' : pathname.includes('/contact') ? 'contact' : pathname.includes('/about') ? 'about' : pathname.includes('/merch') ? 'merch' : 'home';
+  const current = pathname.includes('/applications') ? 'applications' : pathname.includes('/matches') ? 'matches' : pathname.includes('/media') ? 'media' : pathname.includes('/partners') ? 'partners' : pathname.includes('/achievements') ? 'achievements' : pathname.includes('/team') ? 'team' : pathname.includes('/news') ? 'news' : pathname.includes('/faq') ? 'faq' : pathname.includes('/contact') ? 'contact' : pathname.includes('/about') ? 'about' : pathname.includes('/merch') ? 'merch' : 'home';
   document.querySelectorAll('[data-nav]').forEach(link => {
     if (link.dataset.nav === current) link.setAttribute('aria-current', 'page');
   });
