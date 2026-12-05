@@ -160,7 +160,7 @@
     if (!state.selected) return;
     const input = document.getElementById('owner-reply'); const body = input.value.trim();
     if (!body) return;
-    const button = event.currentTarget.querySelector('button'); button.disabled = true;
+    const button = event.currentTarget.querySelector('button[type="submit"]'); button.disabled = true;
     try {
       await api(`/api/owner/applications/${encodeURIComponent(state.selected)}/messages`, { method: 'POST', body: JSON.stringify({ body }) });
       input.value = ''; await loadDetail(state.selected); showToast('Reply sent.');
