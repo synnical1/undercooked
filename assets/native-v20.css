@@ -1,0 +1,25 @@
+/* NATIVE V20 — open recruitment campaign and live countdown. */
+.recruitment-window{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(390px,.95fr);gap:clamp(26px,5vw,68px);align-items:center;margin:32px auto 38px;padding:clamp(26px,4vw,52px);overflow:hidden;color:#f4f7f4;background:#0a100c;border:1px solid #243b2c;box-shadow:0 18px 45px rgba(8,20,12,.10)}
+.recruitment-window::before{content:"NATIVE";position:absolute;right:-.04em;bottom:-.25em;color:transparent;-webkit-text-stroke:1px rgba(238,246,239,.075);font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;font-size:clamp(120px,18vw,240px);line-height:.8;letter-spacing:-.06em;pointer-events:none}
+.recruitment-copy,.recruitment-timer-wrap{position:relative;z-index:1}
+.recruitment-kicker,.recruitment-timer-label{display:flex;align-items:center;gap:10px;color:#aab9ae;font-size:8px;font-weight:800;letter-spacing:.17em}
+.recruitment-live-dot{width:7px;height:7px;border-radius:50%;background:#8cc99a;box-shadow:0 0 0 4px rgba(140,201,154,.12),0 0 14px rgba(140,201,154,.55)}
+.recruitment-copy h2{margin:24px 0 15px;color:#fff;font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;font-size:clamp(54px,6vw,82px);line-height:.83;letter-spacing:-.025em;text-transform:uppercase}
+.recruitment-copy h2 em{color:#a9c7b1;font-style:normal}
+.recruitment-copy>p{max-width:490px;margin:0;color:#c4cec6;font-size:13px;line-height:1.85}
+.recruitment-window-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;color:#9eafa2;font-size:8px;font-weight:800;letter-spacing:.13em}
+.recruitment-window-meta span{color:#64776a}
+.recruitment-apply{display:inline-flex;align-items:center;gap:26px;min-height:44px;margin-top:25px;padding:0 16px;background:#e6eee7;color:#13291b;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;transition:background .2s ease,transform .2s ease}
+.recruitment-apply:hover{background:#b8d2be;transform:translateY(-2px)}
+.recruitment-apply span{font-size:17px;line-height:1}
+.recruitment-apply[aria-disabled="true"]{opacity:.55;cursor:not-allowed;pointer-events:none}
+.recruitment-timer-wrap{padding:25px 22px 19px;border:1px solid rgba(215,232,219,.2);background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.recruitment-timer-label{margin-bottom:22px;color:#b6c7ba}
+.recruitment-countdown{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.recruitment-time-unit{display:grid;gap:9px;min-width:0;text-align:center;padding:14px 4px 12px;border:1px solid rgba(215,232,219,.16);background:rgba(3,10,6,.42)}
+.recruitment-time-unit strong{color:#f6faf6;font-family:Impact,Haettenschweiler,"Arial Narrow Bold",Arial,sans-serif;font-size:clamp(25px,3vw,40px);font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
+.recruitment-time-unit span{color:#91a397;font-size:7px;font-weight:800;letter-spacing:.10em}
+.recruitment-timer-foot{margin:15px 0 0;color:#93a398;font-size:9px;line-height:1.6}
+@media(max-width:850px){.recruitment-window{grid-template-columns:1fr;gap:28px}.recruitment-timer-wrap{max-width:600px}}
+@media(max-width:500px){.recruitment-window{padding:24px 17px;gap:23px}.recruitment-copy h2{font-size:58px}.recruitment-timer-wrap{padding:18px 10px 15px}.recruitment-countdown{gap:4px}.recruitment-time-unit{padding:13px 2px 10px}.recruitment-time-unit strong{font-size:26px}.recruitment-time-unit span{font-size:6px;letter-spacing:.04em}.recruitment-window-meta{font-size:7px;line-height:1.6}}
+@media(prefers-reduced-motion:reduce){.recruitment-apply{transition:none}.recruitment-apply:hover{transform:none}}
