@@ -5,6 +5,7 @@
   const error = document.getElementById('conversation-error');
   const reference = document.getElementById('conversation-reference');
   const status = document.getElementById('conversation-status');
+  const closedNotice = document.getElementById('conversation-closed');
   const token = new URLSearchParams(location.hash.slice(1)).get('key') || '';
   let busy = false;
   let lastMessageId = 0;
@@ -34,14 +35,17 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not load this conversation.');
       reference.textContent = data.application.reference;
-      status.textContent = data.application.status.toUpperCase();
+      const chatEnded = Boolean(data.application.chatEndedAt);
+      status.textContent = chatEnded ? 'CHAT ENDED' : data.application.status.toUpperCase();
       render(data.messages, true);
-      form.hidden = false;
+      form.hidden = chatEnded;
+      closedNotice.hidden = !chatEnded;
       error.textContent = '';
     } catch (err) {
       status.textContent = 'UNAVAILABLE';
       log.replaceChildren(el('p', 'conversation-loading', err.message));
       form.hidden = true;
+      closedNotice.hidden = true;
     }
   }
   form.addEventListener('submit', async event => {

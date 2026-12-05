@@ -207,3 +207,65 @@
 @media (prefers-reduced-motion: reduce) {
   .mobile-nav-toggle span { transition: none !important; }
 }
+
+
+/* Closed applicant conversations are visibly read-only on both sides. */
+.owner-reply-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.owner-end-chat {
+  min-height: 38px;
+  margin-top: 9px;
+  padding: 0 13px;
+  border: 1px solid #b96a6a;
+  background: #fff;
+  color: #873737;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.owner-end-chat:hover {
+  border-color: #873737;
+  background: #873737;
+  color: #fff;
+}
+.owner-end-chat:disabled { opacity: .55; cursor: wait; }
+.owner-chat-closed,
+.conversation-closed {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid #d9dfda;
+  border-left: 3px solid #202820;
+  background: #f0f3f0;
+  color: #263029;
+  font-size: 11px;
+  line-height: 1.65;
+}
+.owner-chat-closed { margin: 14px 0 0; }
+.conversation-closed { margin: 16px 0 0; }
+.owner-chat-closed[hidden],
+.conversation-closed[hidden] { display: none !important; }
+
+@media (max-width: 700px) {
+  .owner-reply-actions { width: 100%; }
+  .owner-reply-actions .owner-end-chat,
+  .owner-reply-actions .owner-save {
+    flex: 1 1 0;
+    min-height: 46px;
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owner-end-chat { transition: none !important; }
+}
+
+.owner-chat-ended-badge {
+  color: #873737;
+  font-weight: 900;
+  letter-spacing: .1em;
+}

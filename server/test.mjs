@@ -72,7 +72,41 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
   assert.equal(ownerReply.status, 201);
   const updatedConversation = await (await fetch(`${api.base}/api/conversation`, { headers: auth })).json();
   assert.equal(updatedConversation.application.status, 'Under Review');
+  assert.equal(updatedConversation.application.chatEndedAt, null);
   assert.ok(updatedConversation.messages.some(m => m.sender === 'owner' && m.body.includes('review your application')));
+
+  const endChatRes = await fetch(`${api.base}/api/owner/applications/${created.id}/end`, { method: 'POST' });
+  assert.equal(endChatRes.status, 200);
+  const ended = await endChatRes.json();
+  assert.equal(ended.alreadyEnded, false);
+  assert.ok(ended.chatEndedAt);
+
+  const ownerAfterEnd = await (await fetch(`${api.base}/api/owner/applications/${created.id}`)).json();
+  assert.equal(ownerAfterEnd.application.chatEndedAt, ended.chatEndedAt);
+  assert.equal(ownerAfterEnd.messages.filter(m => m.sender === 'system' && m.body === 'Support Agent ended this chat').length, 1);
+
+  const applicantAfterEnd = await (await fetch(`${api.base}/api/conversation`, { headers: auth })).json();
+  assert.equal(applicantAfterEnd.application.chatEndedAt, ended.chatEndedAt);
+  assert.ok(applicantAfterEnd.messages.some(m => m.sender === 'system' && m.body === 'Support Agent ended this chat'));
+
+  const applicantBlocked = await fetch(`${api.base}/api/conversation/messages`, {
+    method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ body: 'Can I add one more thing?' })
+  });
+  assert.equal(applicantBlocked.status, 409);
+  assert.match((await applicantBlocked.json()).error, /Support Agent ended this chat/);
+
+  const ownerBlocked = await fetch(`${api.base}/api/owner/applications/${created.id}/messages`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ body: 'A reply after ending should not send.' })
+  });
+  assert.equal(ownerBlocked.status, 409);
+
+  const repeatedEnd = await fetch(`${api.base}/api/owner/applications/${created.id}/end`, { method: 'POST' });
+  assert.equal(repeatedEnd.status, 200);
+  assert.equal((await repeatedEnd.json()).alreadyEnded, true);
+  const finalDetail = await (await fetch(`${api.base}/api/owner/applications/${created.id}`)).json();
+  assert.equal(finalDetail.messages.filter(m => m.sender === 'system' && m.body === 'Support Agent ended this chat').length, 1);
 });
 
 test('owner endpoints reject non-allowlisted network addresses', async t => {

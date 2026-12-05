@@ -100,7 +100,8 @@ db.exec(`
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     applicant_last_seen_at TEXT,
-    owner_last_seen_at TEXT
+    owner_last_seen_at TEXT,
+    chat_ended_at TEXT
   );
   CREATE TABLE IF NOT EXISTS messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -114,6 +115,10 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS messages_application_idx ON messages(application_id, id);
   CREATE INDEX IF NOT EXISTS applications_activity_idx ON applications(archived, updated_at DESC);
 `);
+const applicationColumns = db.prepare('PRAGMA table_info(applications)').all();
+if (!applicationColumns.some(column => column.name === 'chat_ended_at')) {
+  db.exec('ALTER TABLE applications ADD COLUMN chat_ended_at TEXT');
+}
 
 const rateBuckets = new Map();
 function rateLimit(key, limit = 5, windowMs = 60 * 60 * 1000) {
@@ -134,7 +139,7 @@ setInterval(() => {
 function authApplication(req) {
   const token = parseBearer(req);
   if (!token) return null;
-  return db.prepare(`SELECT id, reference, role, answers_json, status, created_at, updated_at
+  return db.prepare(`SELECT id, reference, role, answers_json, status, created_at, updated_at, chat_ended_at
     FROM applications WHERE token_hash = ?`).get(tokenHash(token)) || null;
 }
 function publicApplication(row) {
@@ -146,6 +151,7 @@ function publicApplication(row) {
     status: row.status,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    chatEndedAt: row.chat_ended_at || null,
   };
 }
 function messagesFor(id) {
@@ -160,6 +166,7 @@ function applicationSummary(row) {
   return {
     id: row.id, reference: row.reference, role: row.role, applicant: first,
     status: row.status, archived: !!row.archived, unread,
+    chatEndedAt: row.chat_ended_at || null,
     createdAt: row.created_at, updatedAt: row.updated_at,
     lastMessage: last ? { sender: last.sender, body: last.body.slice(0, 120), createdAt: last.created_at } : null,
   };
@@ -181,8 +188,9 @@ const server = http.createServer(async (req, res) => {
         return json(res, 200, { applications: rows.map(applicationSummary) });
       }
       const messageMatch = /^\/api\/owner\/applications\/([A-Za-z0-9-]+)\/messages$/.exec(pathname);
-      const id = routeId(pathname) || messageMatch?.[1] || '';
-      if (id && req.method === 'GET' && !messageMatch) {
+      const endChatMatch = /^\/api\/owner\/applications\/([A-Za-z0-9-]+)\/end$/.exec(pathname);
+      const id = routeId(pathname) || messageMatch?.[1] || endChatMatch?.[1] || '';
+      if (id && req.method === 'GET' && !messageMatch && !endChatMatch) {
         const row = db.prepare('SELECT * FROM applications WHERE id = ?').get(id);
         if (!row) return json(res, 404, { error: 'Application not found.' });
         db.prepare(`UPDATE messages SET read_by_owner = 1 WHERE application_id = ? AND sender = 'applicant'`).run(id);
@@ -192,7 +200,7 @@ const server = http.createServer(async (req, res) => {
           messages: messagesFor(id),
         });
       }
-      if (id && req.method === 'PATCH' && !messageMatch) {
+      if (id && req.method === 'PATCH' && !messageMatch && !endChatMatch) {
         const input = await readJson(req);
         const status = ['New','Under Review','Shortlisted','Declined'].includes(input.status) ? input.status : null;
         if (!status) return json(res, 400, { error: 'Choose a valid application status.' });
@@ -204,12 +212,38 @@ const server = http.createServer(async (req, res) => {
           .run(status, note, archived, now(), id);
         return json(res, 200, { ok: true });
       }
+      if (id && req.method === 'POST' && endChatMatch) {
+        const existing = db.prepare('SELECT id, chat_ended_at FROM applications WHERE id = ?').get(id);
+        if (!existing) return json(res, 404, { error: 'Application not found.' });
+        if (existing.chat_ended_at) {
+          return json(res, 200, { ok: true, alreadyEnded: true, chatEndedAt: existing.chat_ended_at });
+        }
+
+        const endedAt = now();
+        db.exec('BEGIN IMMEDIATE');
+        try {
+          const current = db.prepare('SELECT chat_ended_at FROM applications WHERE id = ?').get(id);
+          if (current.chat_ended_at) {
+            db.exec('COMMIT');
+            return json(res, 200, { ok: true, alreadyEnded: true, chatEndedAt: current.chat_ended_at });
+          }
+          db.prepare('UPDATE applications SET chat_ended_at = ?, updated_at = ? WHERE id = ?').run(endedAt, endedAt, id);
+          db.prepare(`INSERT INTO messages (application_id, sender, body, created_at, read_by_owner, read_by_applicant)
+            VALUES (?, 'system', 'Support Agent ended this chat', ?, 1, 0)`).run(id, endedAt);
+          db.exec('COMMIT');
+        } catch (error) {
+          db.exec('ROLLBACK');
+          throw error;
+        }
+        return json(res, 200, { ok: true, alreadyEnded: false, chatEndedAt: endedAt });
+      }
       if (id && req.method === 'POST' && messageMatch) {
         const input = await readJson(req, 5000);
         const body = cleanString(input.body, 1500);
         if (body.length < 1) return json(res, 400, { error: 'Write a message before sending.' });
-        const exists = db.prepare('SELECT id FROM applications WHERE id = ?').get(id);
+        const exists = db.prepare('SELECT id, chat_ended_at FROM applications WHERE id = ?').get(id);
         if (!exists) return json(res, 404, { error: 'Application not found.' });
+        if (exists.chat_ended_at) return json(res, 409, { error: 'This chat has ended. Replies are disabled.' });
         db.prepare(`INSERT INTO messages (application_id, sender, body, created_at, read_by_owner, read_by_applicant)
           VALUES (?, 'owner', ?, ?, 1, 0)`).run(id, body, now());
         db.prepare('UPDATE applications SET updated_at = ? WHERE id = ?').run(now(), id);
@@ -262,6 +296,8 @@ const server = http.createServer(async (req, res) => {
       const input = await readJson(req, 5000);
       const body = cleanString(input.body, 1500);
       if (!body) return json(res, 400, { error: 'Write a message first.' });
+      const current = db.prepare('SELECT chat_ended_at FROM applications WHERE id = ?').get(row.id);
+      if (current?.chat_ended_at) return json(res, 409, { error: 'Support Agent ended this chat. You can no longer send messages.' });
       db.prepare(`INSERT INTO messages (application_id, sender, body, created_at, read_by_owner, read_by_applicant)
         VALUES (?, 'applicant', ?, ?, 0, 1)`).run(row.id, body, now());
       db.prepare('UPDATE applications SET updated_at = ? WHERE id = ?').run(now(), row.id);
