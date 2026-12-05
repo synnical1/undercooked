@@ -32,10 +32,13 @@ jobs:
           node --check assets/application-chat.js
           node --check assets/conversation.js
           node --check assets/owner.js
+          node --check assets/site-content.js
       - name: Run API and access-control tests
         run: node --test server/test.mjs
       - name: Validate release files
         run: |
+          test -s assets/native-v17.css
+          test -s assets/site-content.js
           test -s assets/native-v16.css
           test -s assets/mobile-nav.js
           test -s index.html
@@ -45,6 +48,13 @@ jobs:
           test -s about/index.html
           test -s merch/index.html
           test -s contact/index.html
+          test -s team/index.html
+          test -s matches/index.html
+          test -s media/index.html
+          test -s news/index.html
+          test -s partners/index.html
+          test -s achievements/index.html
+          test -s faq/index.html
           test -s deploy/native-esports.nginx.conf
           test -s deploy/systemd/native-esports-api.service
           bash -n deploy/remote-release.sh
@@ -60,6 +70,8 @@ jobs:
       DEPLOY_USER: ubuntu
       DEPLOY_SSH_PRIVATE_KEY: ${{ secrets.SYNNICAL_DEPLOY_SSH_KEY }}
       NATIVE_OWNER_ALLOWED_IPS: ${{ secrets.NATIVE_OWNER_ALLOWED_IPS }}
+      NATIVE_RESEND_API_KEY: ${{ secrets.NATIVE_RESEND_API_KEY }}
+      NATIVE_FROM_EMAIL: ${{ secrets.NATIVE_FROM_EMAIL }}
     steps:
       - uses: actions/checkout@v4
       - name: Check required deployment secrets
@@ -79,6 +91,8 @@ jobs:
             -C "$GITHUB_WORKSPACE" .
           printf '%s' "$NATIVE_OWNER_ALLOWED_IPS" > "$RUNNER_TEMP/native-owner-ips"
           chmod 600 "$RUNNER_TEMP/native-owner-ips"
+          printf '%s\n%s\n' "$NATIVE_RESEND_API_KEY" "$NATIVE_FROM_EMAIL" > "$RUNNER_TEMP/native-email-config"
+          chmod 600 "$RUNNER_TEMP/native-email-config"
           printf 'RELEASE=%s\n' "$release" >> "$GITHUB_ENV"
       - name: Upload release and owner allowlist securely
         run: |
@@ -88,6 +102,9 @@ jobs:
           scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o BatchMode=yes \
             "$RUNNER_TEMP/native-owner-ips" \
             "$DEPLOY_USER@$DEPLOY_HOST:/home/$DEPLOY_USER/native-owner-ips-${GITHUB_RUN_ID}"
+          scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o BatchMode=yes \
+            "$RUNNER_TEMP/native-email-config" \
+            "$DEPLOY_USER@$DEPLOY_HOST:/home/$DEPLOY_USER/native-email-config-${GITHUB_RUN_ID}"
           scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o BatchMode=yes \
             deploy/remote-release.sh \
             "$DEPLOY_USER@$DEPLOY_HOST:/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh"
@@ -101,6 +118,9 @@ jobs:
           curl --fail --silent --show-error --max-time 20 https://nativeesports.com/ >/dev/null
           curl --fail --silent --show-error --max-time 20 https://nativeesports.com/applications/ >/dev/null
           curl --fail --silent --show-error --max-time 20 https://nativeesports.com/merch/ >/dev/null
+          for route in team matches media news partners achievements faq; do
+            curl --fail --silent --show-error --max-time 20 "https://nativeesports.com/$route/" >/dev/null
+          done
           curl --fail --silent --show-error --max-time 20 https://nativeesports.com/api/health >/dev/null
           owner_code="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 20 https://nativeesports.com/api/owner/applications)"
           test "$owner_code" = 403
