@@ -175,6 +175,8 @@ test('owner endpoints reject non-allowlisted network addresses', async t => {
   t.after(api.close);
   const response = await fetch(`${api.base}/api/owner/applications`);
   assert.equal(response.status, 403);
+  const contentResponse = await fetch(`${api.base}/api/owner/content`);
+  assert.equal(contentResponse.status, 403);
 });
 
 test('owner allowlist accepts the configured IPv6 address through the trusted local proxy header', async t => {
