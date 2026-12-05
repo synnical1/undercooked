@@ -1194,12 +1194,12 @@
 ];
 
   const normalizeRosterName = value => String(value || '')
-    .replace(/^NV8E\\s+/i, '')
+    .replace(/^NV8E\s+/i, '')
     .normalize('NFKC')
     .toLocaleLowerCase()
-    .replace(/[^\\p{L}\\p{N}]/gu, '');
+    .replace(/[^\p{L}\p{N}]/gu, '');
 
-  const staffAssignments = new Map([["17 Mto.","Manager"],["2022 Retyy","Manager"],["Stizo","Manager"],["ZENシ","Manager"],["Astra 75!","News Team"],["bab neo","News Team"],["Copzy.","News Team"],["ALMA","News Team"],["Babricka sneezz","News Team"],["tOnyý 10!","News Team"],["Adelo13","News Team"],["17.isma","News Team"],["bangoo balencii","News Team"],["exqufnr","News Team"],["adamosiev22","News Team"],["darren81817ツ","News Team"],["313 LeMoon.","Analyst"],["yoichi ixovi 11","Analyst"],["bound yhyh","Analyst"],["alias","Analyst"],["LuxyPUSH","Analyst"],["XUWe-DesdS A","Analyst"],["200iq Sylar btw","Analyst"],["Tiktok_BoB2016","Content Creator"],["TEZZY VYX 当","Content Creator"],["why so salty","Content Creator"],["Adamtify","Content Creator"],["プ","Content Creator"],["ben shelton 10","Content Creator"],["RobMasterUUZ","Content Creator"],["8.o","Content Creator"],["이다인.","Content Creator"],["Baby gangx","Content Creator"],["seger.ve","Content Creator"],["bonsoir buckuu","Content Creator"],["200slFISH","Content Creator"],["louu","Content Creator"],["Adler Dequ","Content Creator"],["ADDME1234E","Content Creator"],["Oasis pêche","Content Creator"],["casino!","Video Editor"],["这是黑子的结局","Video Editor"],["Gold-28","Video Editor"]]);
+  const staffAssignments = new Map(([["17 Mto.","Manager"],["2022 Retyy","Manager"],["Stizo","Manager"],["ZENシ","Manager"],["Astra 75!","News Team"],["bab neo","News Team"],["Copzy.","News Team"],["ALMA","News Team"],["Babricka sneezz","News Team"],["tOnyý 10!","News Team"],["Adelo13","News Team"],["17.isma","News Team"],["bangoo balencii","News Team"],["exqufnr","News Team"],["adamosiev22","News Team"],["darren81817ツ","News Team"],["313 LeMoon.","Analyst"],["yoichi ixovi 11","Analyst"],["bound yhyh","Analyst"],["alias","Analyst"],["LuxyPUSH","Analyst"],["XUWe-DesdS A","Analyst"],["200iq Sylar btw","Analyst"],["Tiktok_BoB2016","Content Creator"],["TEZZY VYX 当","Content Creator"],["why so salty","Content Creator"],["Adamtify","Content Creator"],["プ","Content Creator"],["ben shelton 10","Content Creator"],["RobMasterUUZ","Content Creator"],["8.o","Content Creator"],["이다인.","Content Creator"],["Baby gangx","Content Creator"],["seger.ve","Content Creator"],["bonsoir buckuu","Content Creator"],["200slFISH","Content Creator"],["louu","Content Creator"],["Adler Dequ","Content Creator"],["ADDME1234E","Content Creator"],["Oasis pêche","Content Creator"],["casino!","Video Editor"],["这是黑子的结局","Video Editor"],["Gold-28","Video Editor"]]).map(([name, role]) => [normalizeRosterName(name), role]));
   const staffMarkers = { manager: 'MANAGEMENT', news: 'NEWS TEAM', analyst: 'ANALYST', creator: 'CONTENT CREATOR', editor: 'VIDEO EDITOR' };
   const departmentByRole = { 'Manager': 'manager', 'News Team': 'news', 'Analyst': 'analyst', 'Content Creator': 'creator', 'Video Editor': 'editor' };
   const assignDepartment = item => {
@@ -1254,7 +1254,7 @@
     card.append(copy);
 
     if (item.newest) card.append(make('span', 'roster-new-badge', 'NEWEST'));
-    card.append(make('span', 'roster-card-watermark', item.category === 'coach' ? 'STAFF' : 'NV8E'));
+    card.append(make('span', 'roster-card-watermark', item.category === 'player' ? 'NV8E' : 'STAFF'));
     return card;
   };
 
