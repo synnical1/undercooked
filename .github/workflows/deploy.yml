@@ -112,7 +112,7 @@ jobs:
         run: |
           ssh -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o BatchMode=yes \
             "$DEPLOY_USER@$DEPLOY_HOST" \
-            "sudo -n bash '/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh' '$RELEASE' '/home/$DEPLOY_USER/native-${RELEASE}.tar.gz' '/home/$DEPLOY_USER/native-owner-ips-${GITHUB_RUN_ID}' '$DEPLOY_USER/native-email-config-${GITHUB_RUN_ID}' && rm -f '/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh'"
+            "sudo -n bash '/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh' '$RELEASE' '/home/$DEPLOY_USER/native-${RELEASE}.tar.gz' '/home/$DEPLOY_USER/native-owner-ips-${GITHUB_RUN_ID}' '/home/$DEPLOY_USER/native-email-config-${GITHUB_RUN_ID}' && rm -f '/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh'"
       - name: Verify public HTTPS routes and private owner lock
         run: |
           curl --fail --silent --show-error --max-time 20 https://nativeesports.com/ >/dev/null
