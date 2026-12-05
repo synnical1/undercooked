@@ -5,7 +5,7 @@
   const toast = document.getElementById('owner-toast');
   const main = document.querySelector('.owner-main');
   const mobileBack = document.getElementById('owner-mobile-back');
-  const state = { filter: 'active', applications: [], selected: '', detail: null, archived: false };
+  const state = { filter: 'active', applications: [], selected: '', detail: null, page: 1, totalCount: 0, contentItems: [], selectedContent: '', view: 'applications' };
   const el = (tag, cls, value) => { const n = document.createElement(tag); if (cls) n.className = cls; if (value !== undefined) n.textContent = value; return n; };
   async function api(url, options = {}) {
     const response = await fetch(url, { ...options, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }, cache: 'no-store' });
@@ -16,7 +16,7 @@
   function showToast(message) { toast.textContent = message; toast.classList.add('is-visible'); setTimeout(() => toast.classList.remove('is-visible'), 2600); }
   function renderList() {
     list.replaceChildren();
-    if (!state.applications.length) { list.append(el('p', 'owner-loading', state.filter === 'active' ? 'No applications yet.' : 'No archived applications.')); return; }
+    if (!state.applications.length) { list.append(el('p', 'owner-loading', state.query || state.roleFilter !== 'all' || state.statusFilter !== 'all' || state.unreadOnly ? 'No applications match those filters.' : state.filter === 'active' ? 'No applications yet.' : 'No archived applications.')); return; }
     state.applications.forEach(app => {
       const button = el('button', `owner-app-item${app.id === state.selected ? ' is-selected' : ''}`);
       button.type = 'button';
@@ -36,10 +36,24 @@
     });
   }
   async function loadList() {
+    if (state.view !== 'applications') return;
     try {
-      const data = await api(`/api/owner/applications?archived=${state.filter === 'archived'}`);
+      const params = new URLSearchParams({
+        archived: String(state.filter === 'archived'),
+        q: document.getElementById('owner-search').value.trim(),
+        role: document.getElementById('owner-role-filter').value,
+        status: document.getElementById('owner-status-filter').value,
+        unread: String(document.getElementById('owner-unread-only').checked),
+        page: String(state.page)
+      });
+      const data = await api(`/api/owner/applications?${params.toString()}`);
       state.applications = data.applications || [];
-      document.getElementById('active-count').textContent = state.filter === 'active' ? state.applications.length : '—';
+      state.totalCount = Number(data.totalCount) || 0;
+      document.getElementById('active-count').textContent = state.filter === 'active' ? state.totalCount : '—';
+      const pageCount = Math.max(1, Math.ceil(state.totalCount / (Number(data.pageSize) || 100)));
+      document.getElementById('owner-page-label').textContent = `Page ${state.page} of ${pageCount} · ${state.totalCount} total`;
+      document.getElementById('owner-page-prev').disabled = state.page <= 1;
+      document.getElementById('owner-page-next').disabled = state.page >= pageCount;
       renderList();
       const selectedStillExists = state.selected && state.applications.some(x => x.id === state.selected);
       if (selectedStillExists) {
@@ -76,6 +90,11 @@
       const first = data.application.answers.find(x => /name|alias/i.test(x.question))?.answer || data.application.role;
       document.getElementById('detail-title').textContent = first;
       document.getElementById('detail-subtitle').textContent = `Submitted ${new Date(data.application.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}`;
+      const emailLink = document.getElementById('detail-email');
+      emailLink.hidden = !data.application.email;
+      emailLink.textContent = data.application.email || '';
+      emailLink.href = data.application.email ? `mailto:${data.application.email}` : '#';
+      document.getElementById('detail-role').textContent = data.application.role || '';
       document.getElementById('application-status').value = data.application.status;
       document.getElementById('private-note').value = data.application.privateNote || '';
       document.getElementById('archive-application').textContent = data.application.archived ? 'Unarchive' : 'Archive';
@@ -112,9 +131,26 @@
   }
   document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
     document.querySelectorAll('[data-filter]').forEach(x => x.classList.toggle('is-active', x === button));
-    state.filter = button.dataset.filter; state.selected = ''; main?.classList.remove('is-detail-open'); loadList();
+    state.filter = button.dataset.filter; state.page = 1; state.selected = ''; main?.classList.remove('is-detail-open'); loadList();
   }));
+  let searchTimer;
+  document.getElementById('owner-search').addEventListener('input', () => {
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(() => { state.page = 1; state.selected = ''; loadList(); }, 220);
+  });
+  ['owner-role-filter','owner-status-filter','owner-unread-only'].forEach(id => {
+    document.getElementById(id).addEventListener('change', () => { state.page = 1; state.selected = ''; loadList(); });
+  });
+  document.getElementById('owner-page-prev').addEventListener('click', () => { if (state.page > 1) { state.page -= 1; state.selected = ''; loadList(); } });
+  document.getElementById('owner-page-next').addEventListener('click', () => { if (state.page * 100 < state.totalCount) { state.page += 1; state.selected = ''; loadList(); } });
   document.getElementById('owner-refresh').addEventListener('click', loadList);
+  document.getElementById('owner-saved-reply').addEventListener('change', event => {
+    if (event.target.value) {
+      document.getElementById('owner-reply').value = event.target.value;
+      document.getElementById('owner-reply').focus();
+    }
+    event.target.value = '';
+  });
   mobileBack?.addEventListener('click', () => {
     main?.classList.remove('is-detail-open');
     list.querySelector('.owner-app-item.is-selected')?.focus({ preventScroll: true });
@@ -167,7 +203,102 @@
     } catch (error) { showToast(error.message); }
     finally { button.disabled = false; }
   });
+  
+  // Website Desk — all published site content remains owner-managed and IP-restricted.
+  const contentDesk = document.getElementById('owner-content-desk');
+  const contentType = document.getElementById('website-content-type');
+  const contentList = document.getElementById('website-content-list');
+  const contentForm = document.getElementById('website-content-form');
+  const contentFields = {
+    id: 'website-content-id', title: 'website-content-title', summary: 'website-content-summary',
+    body: 'website-content-body', tag: 'website-content-tag', url: 'website-content-url',
+    imageUrl: 'website-content-image', eventDate: 'website-content-date',
+    status: 'website-content-status', featured: 'website-content-featured'
+  };
+  function setContentForm(item = null) {
+    Object.entries(contentFields).forEach(([key,id]) => {
+      const field = document.getElementById(id);
+      if (key === 'featured') field.checked = Boolean(item?.featured);
+      else field.value = item?.[key] ?? (key === 'status' ? 'draft' : '');
+    });
+    document.getElementById('website-content-delete').hidden = !item;
+    document.getElementById('website-content-save').textContent = item ? 'Save changes' : 'Create content';
+    document.getElementById('website-content-status-message').textContent = '';
+  }
+  function renderContentList() {
+    contentList.replaceChildren();
+    document.getElementById('website-content-count').textContent = `${state.contentItems.length} ITEMS`;
+    if (!state.contentItems.length) {
+      contentList.append(el('p','owner-content-empty','No items in this category yet. Create a draft on the right, then publish it when it is ready.'));
+      return;
+    }
+    state.contentItems.forEach(item => {
+      const button=el('button',`owner-content-item${item.id === state.selectedContent ? ' is-selected' : ''}`);
+      button.type='button';
+      button.append(el('strong','',item.title));
+      button.append(el('span','',`${item.status.toUpperCase()} · ${item.type.toUpperCase()}`));
+      button.addEventListener('click',()=>{ state.selectedContent=item.id; setContentForm(item); renderContentList(); });
+      contentList.append(button);
+    });
+  }
+  async function loadWebsiteContent() {
+    try {
+      const data=await api(`/api/owner/content?type=${encodeURIComponent(contentType.value)}`);
+      state.contentItems=data.items || [];
+      if (state.selectedContent && !state.contentItems.some(item=>item.id===state.selectedContent)) state.selectedContent='';
+      const selected=state.contentItems.find(item=>item.id===state.selectedContent);
+      setContentForm(selected || null); renderContentList();
+    } catch(error) {
+      contentList.replaceChildren(el('p','owner-content-empty owner-error',error.message));
+    }
+  }
+  function openWebsiteDesk() {
+    state.view='content';
+    state.selected='';
+    workspace.hidden=true;
+    empty.hidden=true;
+    contentDesk.hidden=false;
+    main?.classList.add('is-detail-open','is-content-open');
+    loadWebsiteContent();
+  }
+  function closeWebsiteDesk() {
+    state.view='applications';
+    contentDesk.hidden=true;
+    main?.classList.remove('is-content-open','is-detail-open');
+    loadList();
+  }
+  document.getElementById('owner-website-toggle').addEventListener('click',openWebsiteDesk);
+  document.getElementById('owner-content-back').addEventListener('click',closeWebsiteDesk);
+  contentType.addEventListener('change',()=>{ state.selectedContent=''; loadWebsiteContent(); });
+  document.getElementById('website-content-new').addEventListener('click',()=>{ state.selectedContent=''; setContentForm(null); renderContentList(); document.getElementById('website-content-title').focus(); });
+  contentForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const payload={type:contentType.value};
+    Object.entries(contentFields).forEach(([key,id])=>{
+      const field=document.getElementById(id);
+      if(key!=='id') payload[key]=key==='featured'?field.checked:field.value.trim();
+    });
+    const id=payload.id; delete payload.id;
+    const save=document.getElementById('website-content-save');
+    save.disabled=true;
+    try {
+      const result=await api(id?`/api/owner/content/${encodeURIComponent(id)}`:'/api/owner/content',{method:id?'PATCH':'POST',body:JSON.stringify(payload)});
+      state.selectedContent=result.item.id;
+      await loadWebsiteContent();
+      showToast(payload.status==='published'?'Content published.':'Draft saved.');
+    } catch(error) {
+      document.getElementById('website-content-status-message').textContent=error.message;
+    } finally { save.disabled=false; }
+  });
+  document.getElementById('website-content-delete').addEventListener('click',async()=>{
+    const id=document.getElementById('website-content-id').value;
+    if(!id || !window.confirm('Permanently delete this website item?')) return;
+    try {
+      await api(`/api/owner/content/${encodeURIComponent(id)}`,{method:'DELETE'});
+      state.selectedContent=''; setContentForm(null); await loadWebsiteContent(); showToast('Website item deleted.');
+    } catch(error) { document.getElementById('website-content-status-message').textContent=error.message; }
+  });
   loadList();
-  const polling = setInterval(() => { if (!document.hidden) loadList(); }, 20000);
+  const polling = setInterval(() => { if (!document.hidden) { if (state.view === 'applications') loadList(); else loadWebsiteContent(); } }, 20000);
   window.addEventListener('pagehide', () => clearInterval(polling));
 })();
