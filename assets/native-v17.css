@@ -82,3 +82,18 @@
   .owner-main.is-content-open .owner-detail{display:block!important;padding:20px 16px 38px!important}
 }
 @media(prefers-reduced-motion:reduce){.content-card{transition:none}}
+
+/* Homepage editorial links into the wider organisation. */
+.native-hub{padding:78px 0 88px;background:#e9eeea;color:#17231a}
+.native-hub-top{display:grid;grid-template-columns:1fr .65fr;gap:10%;align-items:end;padding-bottom:25px;border-bottom:1px solid #cbd7ce}
+.native-hub-top h2{font-size:clamp(46px,6vw,76px);line-height:.93;letter-spacing:-.06em;margin:18px 0 0}
+.native-hub-top h2 em{font-style:normal;color:#174a34}
+.native-hub-top>p{max-width:440px;margin:0;color:#66736a;font-size:13px;line-height:1.85}
+.native-hub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}
+.native-hub-grid a{position:relative;display:flex;flex-direction:column;gap:12px;min-height:116px;padding:22px 38px 20px 0;border-bottom:1px solid #cbd7ce;transition:padding .2s ease,color .2s ease}
+.native-hub-grid a:hover{padding-left:8px;color:#174a34}
+.native-hub-grid a span{font-size:8px;font-weight:800;letter-spacing:.16em;color:#718077}
+.native-hub-grid a strong{font-size:20px;letter-spacing:-.035em}
+.native-hub-grid a b{position:absolute;right:4px;top:26px;font-size:18px;color:#174a34}
+@media(max-width:760px){.native-hub{padding:56px 0 64px}.native-hub-top{grid-template-columns:1fr;gap:18px}.native-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.native-hub-grid a{min-height:104px;padding:17px 28px 16px 0}.native-hub-grid a strong{font-size:17px}}
+@media(max-width:420px){.native-hub-grid{grid-template-columns:1fr}.native-hub-grid a{min-height:84px}}
