@@ -264,7 +264,10 @@ const server = http.createServer(async (req, res) => {
 
     const publicContentMatch = /^\/api\/content\/([a-z]+)$/.exec(pathname);
     if (req.method === 'GET' && publicContentMatch && CONTENT_TYPES.has(publicContentMatch[1])) {
-      const rows = db.prepare("SELECT * FROM site_content WHERE type = ? AND status = 'published' ORDER BY featured DESC, CASE WHEN event_date = '' THEN 1 ELSE 0 END, event_date ASC, updated_at DESC LIMIT 100").all(publicContentMatch[1]);
+      const orderBy = publicContentMatch[1] === 'match'
+        ? "featured DESC, CASE WHEN event_date = '' THEN 1 ELSE 0 END, event_date ASC, updated_at DESC"
+        : "featured DESC, updated_at DESC";
+      const rows = db.prepare(`SELECT * FROM site_content WHERE type = ? AND status = 'published' ORDER BY ${orderBy} LIMIT 100`).all(publicContentMatch[1]);
       return json(res, 200, { items: rows.map(contentRecord) });
     }
 
