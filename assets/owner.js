@@ -28,6 +28,7 @@
       const meta = el('div', 'owner-app-meta');
       meta.append(el('span', '', app.role === 'player' ? 'FORTNITE PLAYER' : app.role.toUpperCase()));
       meta.append(el('span', '', app.status.toUpperCase()));
+      if (app.chatEndedAt) meta.append(el('span', 'owner-chat-ended-badge', 'CHAT ENDED'));
       button.append(meta);
       button.append(el('p', 'owner-app-preview', app.lastMessage?.body || 'Application submitted'));
       button.addEventListener('click', () => selectApplication(app.id));
