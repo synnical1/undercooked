@@ -73,7 +73,7 @@
   let busy = false;
   let completed = false;
   try {
-    const draft = JSON.parse(sessionStorage.getItem('native-chat-draft') || 'null');
+    const draft = JSON.parse(sessionStorage.getItem('native-chat-draft-v2') || 'null');
     if (draft && routes[draft.role] && Array.isArray(draft.answers)) {
       role = draft.role;
       answers = draft.answers.slice(0, routes[role].questions.length);
@@ -81,7 +81,7 @@
     }
   } catch {}
   const persist = () => {
-    try { sessionStorage.setItem('native-chat-draft', JSON.stringify({ role, step, answers })); } catch {}
+    try { sessionStorage.setItem('native-chat-draft-v2', JSON.stringify({ role, step, answers })); } catch {}
   };
   const node = (tag, className, text) => {
     const el = document.createElement(tag);
@@ -147,7 +147,7 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Unable to submit your application.');
       completed = true;
-      try { sessionStorage.removeItem('native-chat-draft'); } catch {}
+      try { sessionStorage.removeItem('native-chat-draft-v2'); } catch {}
       bubble('you', answers.at(-1));
       bubble('native', `Thank you. Your application is now with the Native team. Your reference is ${data.reference}.`);
       form.hidden = true;
