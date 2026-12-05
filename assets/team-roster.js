@@ -23,7 +23,6 @@
   ];
 
   // Additional handles supplied for this fictional NV8E roster preview.
-  // Yunite Alpha Jav is intentionally preserved without an NV8E rename.
   const suppliedPlayers = [
   {
     "name": "NV8E 2077",
