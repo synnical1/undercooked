@@ -6,7 +6,6 @@
     { label: 'Home', href: '/' },
     { label: 'Team', href: '/team/' },
     { label: 'Matches', href: '/matches/' },
-    { label: 'Media', href: '/media/' },
     { label: 'News', href: '/news/' },
     { label: 'Partners', href: '/partners/' },
     { label: 'Applications', href: '/applications/' },
