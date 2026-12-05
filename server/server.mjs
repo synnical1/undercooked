@@ -190,7 +190,7 @@ const server = http.createServer(async (req, res) => {
       const messageMatch = /^\/api\/owner\/applications\/([A-Za-z0-9-]+)\/messages$/.exec(pathname);
       const endChatMatch = /^\/api\/owner\/applications\/([A-Za-z0-9-]+)\/end$/.exec(pathname);
       const id = routeId(pathname) || messageMatch?.[1] || endChatMatch?.[1] || '';
-      if (id && req.method === 'GET' && !messageMatch) {
+      if (id && req.method === 'GET' && !messageMatch && !endChatMatch) {
         const row = db.prepare('SELECT * FROM applications WHERE id = ?').get(id);
         if (!row) return json(res, 404, { error: 'Application not found.' });
         db.prepare(`UPDATE messages SET read_by_owner = 1 WHERE application_id = ? AND sender = 'applicant'`).run(id);
@@ -200,7 +200,7 @@ const server = http.createServer(async (req, res) => {
           messages: messagesFor(id),
         });
       }
-      if (id && req.method === 'PATCH' && !messageMatch) {
+      if (id && req.method === 'PATCH' && !messageMatch && !endChatMatch) {
         const input = await readJson(req);
         const status = ['New','Under Review','Shortlisted','Declined'].includes(input.status) ? input.status : null;
         if (!status) return json(res, 400, { error: 'Choose a valid application status.' });
