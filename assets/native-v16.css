@@ -1,0 +1,209 @@
+/* NATIVE V16 — accessible mobile navigation and owner inbox layouts. */
+.mobile-nav-toggle {
+  display: none;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #101411;
+  border-radius: 0;
+  background: #101411;
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-nav-toggle span {
+  position: absolute;
+  display: block;
+  width: 18px;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform .2s ease, opacity .16s ease;
+}
+.mobile-nav-toggle span:nth-child(1) { transform: translateY(-6px); }
+.mobile-nav-toggle span:nth-child(2) { transform: translateY(0); }
+.mobile-nav-toggle span:nth-child(3) { transform: translateY(6px); }
+.mobile-nav-toggle.is-open span:nth-child(1) { transform: rotate(45deg); }
+.mobile-nav-toggle.is-open span:nth-child(2) { opacity: 0; }
+.mobile-nav-toggle.is-open span:nth-child(3) { transform: rotate(-45deg); }
+
+.mobile-nav-panel { display: none; }
+.mobile-nav-panel[hidden] { display: none !important; }
+.mobile-nav-panel a { color: #151a16; text-decoration: none; }
+
+/* The earlier owner rules set the paragraph colour after the white-text rule.
+   Use a light reply surface so the message stays readable regardless of cascade order. */
+.owner-message--owner {
+  background: #eaf0eb !important;
+  border-color: #d8e2da !important;
+  color: #172019 !important;
+}
+.owner-message--owner .owner-message-speaker { color: #174a34 !important; }
+.owner-message--owner p { color: #202a23 !important; }
+.owner-message--owner time { color: #69756d !important; }
+
+.owner-mobile-back {
+  display: none;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  margin: 0 0 15px;
+  padding: 0 12px;
+  border: 1px solid #d4d9d4;
+  background: #fff;
+  color: #151a16;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+@media (max-width: 850px) {
+  .site-header,
+  .owner-header {
+    position: sticky !important;
+    top: 0;
+    z-index: 80 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 12px !important;
+    height: auto !important;
+    min-height: 70px !important;
+    padding: 12px 20px !important;
+    overflow: visible !important;
+    background: rgba(255,255,255,.97) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(1.12);
+    backdrop-filter: blur(16px) saturate(1.12);
+  }
+
+  .site-header .nav,
+  .site-header > .nav-apply {
+    display: none !important;
+  }
+
+  .mobile-nav-toggle { display: flex !important; }
+
+  .mobile-nav-panel:not([hidden]) {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 20px 18px;
+    border-top: 1px solid #e5e8e5;
+    border-bottom: 1px solid #d5dbd6;
+    background: rgba(255,255,255,.99);
+    box-shadow: 0 16px 30px rgba(0,0,0,.12);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+
+  .mobile-nav-panel a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 5px;
+    border-bottom: 1px solid #edf0ed;
+    color: #202620;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .mobile-nav-panel a[aria-current="page"] { color: #174a34; }
+  .mobile-nav-panel .mobile-nav-action {
+    justify-content: center;
+    min-height: 46px;
+    margin-top: 12px;
+    border: 1px solid #101411;
+    background: #101411;
+    color: #fff;
+  }
+
+  .owner-header { padding-inline: 16px !important; }
+  .owner-header-title {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    margin-left: auto !important;
+    margin-right: 2px;
+  }
+  .owner-header-title span { display: none !important; }
+  .owner-header-title strong { font-size: 12px; }
+  .owner-header .owner-exit { display: none !important; }
+}
+
+@media (max-width: 700px) {
+  /* On phones, show either the application list or its detail, not both stacked. */
+  .owner-main:not(.is-detail-open) .owner-detail { display: none !important; }
+  .owner-main.is-detail-open .owner-sidebar { display: none !important; }
+  .owner-main.is-detail-open .owner-detail {
+    display: block !important;
+    padding: 20px 16px 38px !important;
+  }
+  .owner-mobile-back { display: inline-flex; }
+  .owner-detail-head {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+    gap: 15px !important;
+  }
+  .owner-detail-actions {
+    width: 100%;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+  }
+  .owner-detail-actions select { min-height: 44px; flex: 1 1 160px; font-size: 12px; }
+  .owner-archive { min-height: 44px; }
+  .owner-columns { grid-template-columns: minmax(0,1fr) !important; gap: 18px !important; }
+  .owner-messages {
+    height: min(44dvh, 360px) !important;
+    min-height: 220px !important;
+    max-height: none !important;
+    padding: 14px 0 !important;
+  }
+  .owner-message { max-width: 94%; padding: 13px 14px; }
+  .owner-reply textarea {
+    min-height: 94px;
+    padding: 13px;
+    font-size: 16px;
+  }
+  .owner-reply > div {
+    align-items: stretch !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  .owner-reply .owner-save {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 0;
+  }
+  .owner-detail-actions select,
+  .owner-archive,
+  .owner-save { min-height: 44px; }
+  .owner-sidebar-head { padding: 24px 18px 18px; }
+  .owner-filters { padding-inline: 18px; }
+  .owner-list { max-height: calc(100dvh - 245px) !important; }
+  .owner-app-item { padding: 18px !important; }
+}
+
+@media (max-width: 480px) {
+  .site-header { padding-inline: 16px !important; min-height: 66px !important; }
+  .owner-header { padding-inline: 13px !important; min-height: 66px !important; }
+  .owner-header .brand { font-size: 17px !important; letter-spacing: .17em !important; }
+  .owner-header-title strong { font-size: 11px; }
+  .mobile-nav-panel:not([hidden]) { padding-inline: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav-toggle span { transition: none !important; }
+}
