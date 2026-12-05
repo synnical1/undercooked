@@ -1253,7 +1253,7 @@
     copy.append(make('h3', 'roster-card-name', item.name));
     const role = make('p', 'roster-card-role');
     role.append(make('span', 'roster-role-dot'));
-    role.append(document.createTextNode(item.role));
+    role.append(document.createTextNode(item.category === 'player' ? 'PLAYER' : item.role));
     copy.append(role);
     card.append(copy);
 
@@ -1276,7 +1276,7 @@
   let activeSection = 'all';
 
   const rebuildRoleOptions = () => {
-    const roles = [...new Set([...coaches, ...playerItems].map(item => item.role))]
+    const roles = [...new Set([...coaches, ...playerItems].map(item => item.category === 'player' ? 'Player' : item.role))]
       .sort((a, b) => a.localeCompare(b));
     roleFilter.replaceChildren(new Option('All roles', ''));
     roles.forEach(role => roleFilter.add(new Option(role, role.toLowerCase())));
@@ -1286,8 +1286,9 @@
     const query = searchInput.value.trim().toLowerCase();
     const selectedRole = roleFilter.value;
     const match = item => {
-      const matchesQuery = !query || (item.name + ' ' + item.role).toLowerCase().includes(query);
-      const matchesRole = !selectedRole || item.role.toLowerCase() === selectedRole;
+      const visibleRole = item.category === 'player' ? 'Player' : item.role;
+      const matchesQuery = !query || (item.name + ' ' + visibleRole).toLowerCase().includes(query);
+      const matchesRole = !selectedRole || visibleRole.toLowerCase() === selectedRole;
       return matchesQuery && matchesRole;
     };
 
