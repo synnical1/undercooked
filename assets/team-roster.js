@@ -26,13 +26,6 @@
   // Yunite Alpha Jav is intentionally preserved without an NV8E rename.
   const suppliedPlayers = [
   {
-    "name": "Yunite Alpha Jav",
-    "role": "Fragger",
-    "category": "player",
-    "newest": false,
-    "exception": true
-  },
-  {
     "name": "NV8E 2077",
     "role": "Anchor",
     "category": "player",
