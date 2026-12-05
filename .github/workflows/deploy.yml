@@ -28,6 +28,7 @@ jobs:
         run: |
           node --check server/server.mjs
           node --check assets/site.js
+          node --check assets/mobile-nav.js
           node --check assets/application-chat.js
           node --check assets/conversation.js
           node --check assets/owner.js
@@ -35,6 +36,8 @@ jobs:
         run: node --test server/test.mjs
       - name: Validate release files
         run: |
+          test -s assets/native-v16.css
+          test -s assets/mobile-nav.js
           test -s index.html
           test -s applications/index.html
           test -s conversation/index.html
