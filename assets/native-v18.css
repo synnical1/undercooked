@@ -38,8 +38,8 @@
 .roster-search input{width:100%;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#17231a;font-size:12px}
 .roster-search input::placeholder{color:#89948c}
 .roster-search kbd{padding:3px 6px;border:1px solid #dce4de;border-radius:4px;background:#fff;color:#7b877f;font-size:9px}
-.roster-filter-group{display:flex;align-items:center;gap:3px;padding:4px;border:1px solid #dfe6e0;border-radius:8px;background:#f3f6f3}
-.roster-filter{min-height:35px;padding:0 11px;border:0;border-radius:5px;background:transparent;color:#68746c;font-size:9px;font-weight:800;cursor:pointer;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.roster-filter-group{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:4px;border:1px solid #dfe6e0;border-radius:8px;background:#f3f6f3}
+.roster-filter{flex:0 0 auto;min-height:35px;padding:0 11px;border:0;border-radius:5px;background:transparent;color:#68746c;font-size:9px;font-weight:800;cursor:pointer;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
 .roster-filter:hover{color:#174a34}
 .roster-filter.is-active{background:#174a34;color:#fff;box-shadow:0 3px 8px rgba(23,74,52,.16)}
 .roster-role-select{display:flex;align-items:center;gap:8px;height:47px;padding:0 10px;border:1px solid #d7e1d9;border-radius:8px;background:#fff}
@@ -48,6 +48,6 @@
 .roster-results-line{display:flex;justify-content:space-between;gap:12px;padding:0 1px 10px;color:#7a867e;font-size:8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 .roster-no-results{grid-column:1/-1;padding:35px 22px;border:1px dashed #cbd8ce;border-radius:10px;background:#f6f8f6;color:#718076;font-size:12px;line-height:1.7}
 @media(max-width:1050px){.native-roster-grid--players{grid-template-columns:repeat(2,minmax(0,1fr))}.native-roster-tools{grid-template-columns:minmax(200px,1fr) auto}.roster-role-select{grid-column:1/-1;justify-self:start}}
-@media(max-width:700px){.native-roster-section{padding-top:24px}.native-roster-grid--coaches{grid-template-columns:1fr}.native-roster-grid--players{grid-template-columns:repeat(2,minmax(0,1fr))}.native-roster-card{min-height:195px;padding:17px}.native-roster-card-name{font-size:17px}.native-roster-tools{grid-template-columns:1fr;gap:9px}.roster-filter-group{justify-content:space-between}.roster-filter{flex:1}.roster-role-select{grid-column:auto;justify-self:stretch}.roster-role-select select{max-width:none;flex:1}.native-roster-heading{align-items:flex-start;flex-direction:column;gap:10px}.roster-preview-note{flex-wrap:wrap;margin-top:27px}}
+@media(max-width:700px){.native-roster-section{padding-top:24px}.native-roster-grid--coaches{grid-template-columns:1fr}.native-roster-grid--players{grid-template-columns:repeat(2,minmax(0,1fr))}.native-roster-card{min-height:195px;padding:17px}.native-roster-card-name{font-size:17px}.native-roster-tools{grid-template-columns:1fr;gap:9px}.roster-filter-group{justify-content:flex-start}.roster-filter{flex:0 0 auto}.roster-role-select{grid-column:auto;justify-self:stretch}.roster-role-select select{max-width:none;flex:1}.native-roster-heading{align-items:flex-start;flex-direction:column;gap:10px}.roster-preview-note{flex-wrap:wrap;margin-top:27px}}
 @media(max-width:430px){.native-roster-grid--players{grid-template-columns:1fr}.native-roster-card{min-height:188px}.roster-results-line{font-size:7px}.roster-search{height:45px}.roster-role-select{height:45px}}
 @media(prefers-reduced-motion:reduce){.native-roster-card,.native-roster-card::before,.native-roster-card::after,.roster-card-avatar,.roster-search,.roster-filter{transition:none!important}.native-roster-card:hover{transform:none}}
