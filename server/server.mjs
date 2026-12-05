@@ -216,7 +216,7 @@ setInterval(() => {
 function authApplication(req) {
   const token = parseBearer(req);
   if (!token) return null;
-  return db.prepare(`SELECT id, reference, role, answers_json, status, created_at, updated_at, chat_ended_at
+  return db.prepare(`SELECT id, reference, role, role_label, full_name, email, answers_json, status, created_at, updated_at, chat_ended_at
     FROM applications WHERE token_hash = ?`).get(tokenHash(token)) || null;
 }
 function publicApplication(row) {
