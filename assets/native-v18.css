@@ -1,0 +1,53 @@
+/* NATIVE V18 — interactive roster directory and card treatments. */
+.native-team-page{padding-bottom:100px}
+.native-team-page .page-head{padding-bottom:38px}
+.roster-preview-note{display:flex;align-items:center;gap:11px;margin-top:34px;padding-top:15px;border-top:1px solid #dfe6e0;color:#6d7a71;font-size:8px;font-weight:800;letter-spacing:.17em}
+.roster-live-dot{width:7px;height:7px;border-radius:50%;background:#3c9463;box-shadow:0 0 0 4px rgba(60,148,99,.12)}
+.roster-note-divider{color:#b4beb7}
+.native-roster-section{padding-top:32px}
+.native-roster-section[hidden]{display:none!important}
+.native-roster-heading{display:flex;justify-content:space-between;align-items:end;gap:20px;padding-bottom:20px;border-bottom:1px solid #dce4de}
+.native-roster-heading h2{margin:11px 0 0;font-size:clamp(38px,5vw,58px);line-height:.95;letter-spacing:-.065em}
+.native-roster-heading h2 em{font-style:normal;color:#174a34}
+.roster-section-count{color:#758178;font-size:8px;font-weight:800;letter-spacing:.16em;white-space:nowrap}
+.native-roster-grid{display:grid;gap:14px;padding-top:20px}
+.native-roster-grid--coaches{grid-template-columns:repeat(3,minmax(0,1fr))}
+.native-roster-grid--players{grid-template-columns:repeat(4,minmax(0,1fr))}
+.native-roster-card{position:relative;isolation:isolate;display:flex;min-width:0;min-height:216px;flex-direction:column;overflow:hidden;padding:20px;border:1px solid #294638;border-radius:14px;background:linear-gradient(145deg,#173a29 0%,#10271c 66%,#0b1e15 100%);color:#f7faf7;box-shadow:0 8px 24px rgba(13,40,28,.08);transition:transform .28s cubic-bezier(.2,.75,.25,1),border-color .28s ease,box-shadow .28s ease
+}
+.native-roster-card::before{position:absolute;z-index:-2;inset:-35% -15% auto auto;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(128,194,147,.2),transparent 68%);content:"";transition:transform .45s ease,opacity .3s ease}
+.native-roster-card::after{position:absolute;z-index:-1;inset:0;background:linear-gradient(115deg,transparent 22%,rgba(255,255,255,.065) 48%,transparent 74%);content:"";transform:translateX(-130%);transition:transform .6s cubic-bezier(.2,.75,.25,1)}
+.native-roster-card:hover{transform:translateY(-6px);border-color:#78a789;box-shadow:0 18px 38px rgba(13,40,28,.18),0 0 0 1px rgba(120,167,137,.16)}
+.native-roster-card:hover::before{transform:scale(1.3);opacity:1}
+.native-roster-card:hover::after{transform:translateX(130%)}
+.roster-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.roster-card-marker,.roster-card-number{font-size:8px;font-weight:800;letter-spacing:.16em;color:#a8c9b2}
+.roster-card-number{color:rgba(229,241,232,.45);font-variant-numeric:tabular-nums}
+.roster-card-avatar{display:grid;place-items:center;width:53px;height:53px;margin:28px 0 18px;border:1px solid rgba(168,201,178,.45);border-radius:13px;background:linear-gradient(145deg,rgba(122,175,139,.24),rgba(12,35,24,.6));color:#e4f4e8;font-size:18px;font-weight:800;letter-spacing:-.04em;box-shadow:inset 0 1px rgba(255,255,255,.08),0 0 20px rgba(95,153,112,.08);transition:transform .28s ease,box-shadow .28s ease}
+.native-roster-card:hover .roster-card-avatar{transform:rotate(-4deg) scale(1.06);box-shadow:0 0 26px rgba(115,183,133,.2)}
+.roster-card-copy{position:relative;z-index:1;margin-top:auto}
+.roster-card-name{overflow-wrap:anywhere;margin:0;color:#fff;font-size:clamp(16px,1.6vw,21px);line-height:1.12;letter-spacing:-.045em}
+.roster-card-role{display:flex;align-items:center;gap:8px;margin:10px 0 0;color:#b9cabe;font-size:10px;line-height:1.5}
+.roster-role-dot{width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:#88bb94;box-shadow:0 0 10px rgba(136,187,148,.8)}
+.roster-new-badge{position:absolute;top:48px;right:18px;padding:6px 8px;border:1px solid rgba(163,209,173,.34);border-radius:20px;background:rgba(124,184,137,.12);color:#c1e0c7;font-size:7px;font-weight:800;letter-spacing:.12em}
+.roster-card-watermark{position:absolute;right:9px;bottom:-19px;color:rgba(231,243,234,.035);font-size:70px;font-weight:900;letter-spacing:-.1em;pointer-events:none}
+.native-roster-tools{display:grid;grid-template-columns:minmax(220px,1fr) auto auto;align-items:center;gap:10px;padding:18px 0 13px}
+.roster-search{display:flex;align-items:center;gap:11px;min-width:0;height:47px;padding:0 14px;border:1px solid #d7e1d9;border-radius:8px;background:#f6f8f6;transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+.roster-search:focus-within{border-color:#538465;background:#fff;box-shadow:0 0 0 3px rgba(83,132,101,.11)}
+.roster-search>span{color:#174a34;font-size:25px;line-height:1}
+.roster-search input{width:100%;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#17231a;font-size:12px}
+.roster-search input::placeholder{color:#89948c}
+.roster-search kbd{padding:3px 6px;border:1px solid #dce4de;border-radius:4px;background:#fff;color:#7b877f;font-size:9px}
+.roster-filter-group{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:4px;border:1px solid #dfe6e0;border-radius:8px;background:#f3f6f3}
+.roster-filter{flex:0 0 auto;min-height:35px;padding:0 11px;border:0;border-radius:5px;background:transparent;color:#68746c;font-size:9px;font-weight:800;cursor:pointer;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.roster-filter:hover{color:#174a34}
+.roster-filter.is-active{background:#174a34;color:#fff;box-shadow:0 3px 8px rgba(23,74,52,.16)}
+.roster-role-select{display:flex;align-items:center;gap:8px;height:47px;padding:0 10px;border:1px solid #d7e1d9;border-radius:8px;background:#fff}
+.roster-role-select span{color:#79857d;font-size:7px;font-weight:800;letter-spacing:.13em}
+.roster-role-select select{max-width:140px;border:0;outline:0;background:transparent;color:#203026;font:inherit;font-size:10px;cursor:pointer}
+.roster-results-line{display:flex;justify-content:space-between;gap:12px;padding:0 1px 10px;color:#7a867e;font-size:8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.roster-no-results{grid-column:1/-1;padding:35px 22px;border:1px dashed #cbd8ce;border-radius:10px;background:#f6f8f6;color:#718076;font-size:12px;line-height:1.7}
+@media(max-width:1050px){.native-roster-grid--players{grid-template-columns:repeat(2,minmax(0,1fr))}.native-roster-tools{grid-template-columns:minmax(200px,1fr) auto}.roster-role-select{grid-column:1/-1;justify-self:start}}
+@media(max-width:700px){.native-roster-section{padding-top:24px}.native-roster-grid--coaches{grid-template-columns:1fr}.native-roster-grid--players{grid-template-columns:repeat(2,minmax(0,1fr))}.native-roster-card{min-height:195px;padding:17px}.native-roster-card-name{font-size:17px}.native-roster-tools{grid-template-columns:1fr;gap:9px}.roster-filter-group{justify-content:flex-start}.roster-filter{flex:0 0 auto}.roster-role-select{grid-column:auto;justify-self:stretch}.roster-role-select select{max-width:none;flex:1}.native-roster-heading{align-items:flex-start;flex-direction:column;gap:10px}.roster-preview-note{flex-wrap:wrap;margin-top:27px}}
+@media(max-width:430px){.native-roster-grid--players{grid-template-columns:1fr}.native-roster-card{min-height:188px}.roster-results-line{font-size:7px}.roster-search{height:45px}.roster-role-select{height:45px}}
+@media(prefers-reduced-motion:reduce){.native-roster-card,.native-roster-card::before,.native-roster-card::after,.roster-card-avatar,.roster-search,.roster-filter{transition:none!important}.native-roster-card:hover{transform:none}}

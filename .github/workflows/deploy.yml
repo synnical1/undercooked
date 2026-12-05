@@ -33,10 +33,13 @@ jobs:
           node --check assets/conversation.js
           node --check assets/owner.js
           node --check assets/site-content.js
+          node --check assets/team-roster.js
       - name: Run API and access-control tests
         run: node --test server/test.mjs
       - name: Validate release files
         run: |
+          test -s assets/native-v18.css
+          test -s assets/team-roster.js
           test -s assets/native-v17.css
           test -s assets/site-content.js
           test -s assets/native-v16.css
