@@ -1367,11 +1367,11 @@
         });
 
       published.sort((a, b) => String(b.eventDate).localeCompare(String(a.eventDate)));
-      playerItems = [...staticRoster, ...published];
+      playerItems = [...staticRoster.filter(item => item.category !== 'coach'), ...published];
     })
     .catch(() => {
       // Keep the complete local roster visible when the publishing API is unavailable.
-      playerItems = staticRoster.slice();
+      playerItems = staticRoster.filter(item => item.category !== 'coach');
     })
     .finally(() => {
       rebuildRoleOptions();
