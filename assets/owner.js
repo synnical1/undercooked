@@ -87,7 +87,7 @@
       const data = await api(`/api/owner/applications/${encodeURIComponent(id)}`);
       state.detail = data.application;
       empty.hidden = true; workspace.hidden = false;
-      document.getElementById('detail-reference').textContent = `${data.application.reference} / ${data.application.role.toUpperCase()}`;
+      document.getElementById('detail-reference').textContent = `${data.application.reference} / ${(data.application.roleLabel || data.application.role).toUpperCase()}`;
       const first = data.application.answers.find(x => /name|alias/i.test(x.question))?.answer || data.application.role;
       document.getElementById('detail-title').textContent = first;
       document.getElementById('detail-subtitle').textContent = `Submitted ${new Date(data.application.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}`;
@@ -95,7 +95,7 @@
       emailLink.hidden = !data.application.email;
       emailLink.textContent = data.application.email || '';
       emailLink.href = data.application.email ? `mailto:${data.application.email}` : '#';
-      document.getElementById('detail-role').textContent = data.application.role || '';
+      document.getElementById('detail-role').textContent = data.application.roleLabel || data.application.role || '';
       document.getElementById('application-status').value = data.application.status;
       document.getElementById('private-note').value = data.application.privateNote || '';
       document.getElementById('archive-application').textContent = data.application.archived ? 'Unarchive' : 'Archive';
