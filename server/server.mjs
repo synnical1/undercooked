@@ -311,7 +311,11 @@ const server = http.createServer(async (req, res) => {
         const page = Math.max(1, Math.min(10000, Number.parseInt(url.searchParams.get('page') || '1', 10) || 1));
         const where = ['a.archived = ?'];
         const params = [archived];
-        if (roleFilter && roleFilter !== 'all') { where.push('(a.role_label = ? OR a.role = ?)'); params.push(roleFilter, roleFilter); }
+        if (roleFilter && roleFilter !== 'all') {
+          const storedRole = roleFilter === 'Fortnite Player' ? 'player' : roleFilter === 'Sponsor / Partner' ? 'sponsor' : roleFilter === 'Manager' ? 'manager' : '';
+          where.push("(a.role_label = ? OR (a.role_label = '' AND a.role = ?))");
+          params.push(roleFilter, storedRole);
+        }
         if (statusFilter && statusFilter !== 'all') { where.push('a.status = ?'); params.push(statusFilter); }
         if (unreadOnly) where.push("EXISTS (SELECT 1 FROM messages um WHERE um.application_id = a.id AND um.sender = 'applicant' AND um.read_by_owner = 0)");
         if (query) {
