@@ -7,12 +7,7 @@
   const resultLabel = document.getElementById('roster-results');
   if (!coachGrid || !playerGrid || !searchInput || !roleFilter) return;
 
-  // The coaching names are deliberately title-based until real coach handles are supplied.
-  const coaches = [
-    { name: 'NV8E Head Coach', role: 'Head Coach', category: 'coach', marker: 'LEAD STAFF' },
-    { name: 'NV8E Tactical Coach', role: 'Tactical Coach', category: 'coach', marker: 'STRATEGY' },
-    { name: 'NV8E Performance Coach', role: 'Performance Coach', category: 'coach', marker: 'PERFORMANCE' }
-  ];
+  // Coaches are real roster handles, not generic title-only placeholders.
 
   // Fictional role assignments for the four newest roster additions.
   const newestPlayers = [
@@ -1199,9 +1194,9 @@
     .toLocaleLowerCase()
     .replace(/[^\p{L}\p{N}]/gu, '');
 
-  const staffAssignments = new Map(([["17 Mto.","Manager"],["2022 Retyy","Manager"],["Stizo","Manager"],["ZENシ","Manager"],["Astra 75!","News Team"],["bab neo","News Team"],["Copzy.","News Team"],["ALMA","News Team"],["Babricka sneezz","News Team"],["tOnyý 10!","News Team"],["Adelo13","News Team"],["17.isma","News Team"],["bangoo balencii","News Team"],["exqufnr","News Team"],["adamosiev22","News Team"],["darren81817ツ","News Team"],["313 LeMoon.","Analyst"],["yoichi ixovi 11","Analyst"],["bound yhyh","Analyst"],["alias","Analyst"],["LuxyPUSH","Analyst"],["XUWe-DesdS A","Analyst"],["200iq Sylar btw","Analyst"],["Tiktok_BoB2016","Content Creator"],["TEZZY VYX 当","Content Creator"],["why so salty","Content Creator"],["Adamtify","Content Creator"],["プ","Content Creator"],["ben shelton 10","Content Creator"],["RobMasterUUZ","Content Creator"],["8.o","Content Creator"],["이다인.","Content Creator"],["Baby gangx","Content Creator"],["seger.ve","Content Creator"],["bonsoir buckuu","Content Creator"],["200slFISH","Content Creator"],["louu","Content Creator"],["Adler Dequ","Content Creator"],["ADDME1234E","Content Creator"],["Oasis pêche","Content Creator"],["casino!","Video Editor"],["这是黑子的结局","Video Editor"],["Gold-28","Video Editor"]]).map(([name, role]) => [normalizeRosterName(name), role]));
-  const staffMarkers = { manager: 'MANAGEMENT', news: 'NEWS TEAM', analyst: 'ANALYST', creator: 'CONTENT CREATOR', editor: 'VIDEO EDITOR' };
-  const departmentByRole = { 'Manager': 'manager', 'News Team': 'news', 'Analyst': 'analyst', 'Content Creator': 'creator', 'Video Editor': 'editor' };
+  const staffAssignments = new Map(([["17 Mto.","Manager"],["2022 Retyy","Manager"],["Stizo","Manager"],["ZENシ","Manager"],["Astra 75!","News Team"],["bab neo","News Team"],["Copzy.","News Team"],["ALMA","News Team"],["Babricka sneezz","News Team"],["tOnyý 10!","News Team"],["Adelo13","News Team"],["17.isma","News Team"],["bangoo balencii","News Team"],["exqufnr","News Team"],["adamosiev22","News Team"],["darren81817ツ","News Team"],["313 LeMoon.","Analyst"],["yoichi ixovi 11","Analyst"],["bound yhyh","Analyst"],["alias","Analyst"],["LuxyPUSH","Analyst"],["XUWe-DesdS A","Analyst"],["200iq Sylar btw","Analyst"],["Tiktok_BoB2016","Content Creator"],["TEZZY VYX 当","Content Creator"],["why so salty","Content Creator"],["Adamtify","Content Creator"],["プ","Content Creator"],["ben shelton 10","Content Creator"],["RobMasterUUZ","Content Creator"],["8.o","Content Creator"],["이다인.","Content Creator"],["Baby gangx","Content Creator"],["seger.ve","Content Creator"],["bonsoir buckuu","Content Creator"],["200slFISH","Content Creator"],["louu","Content Creator"],["Adler Dequ","Content Creator"],["ADDME1234E","Content Creator"],["Oasis pêche","Content Creator"],["casino!","Video Editor"],["这是黑子的结局","Video Editor"],["Gold-28","Video Editor"],["NightcorePika","Coach"],["trkf spitä!","Coach"],["Barteкк","Coach"]]).map(([name, role]) => [normalizeRosterName(name), role]));
+  const staffMarkers = { coach: 'COACHING', manager: 'MANAGEMENT', news: 'NEWS TEAM', analyst: 'ANALYST', creator: 'CONTENT CREATOR', editor: 'VIDEO EDITOR' };
+  const departmentByRole = { 'Coach': 'coach', 'Manager': 'manager', 'News Team': 'news', 'Analyst': 'analyst', 'Content Creator': 'creator', 'Video Editor': 'editor' };
   const assignDepartment = item => {
     const role = staffAssignments.get(normalizeRosterName(item.name));
     if (!role) return item;
@@ -1209,6 +1204,7 @@
     return { ...item, category, role, marker: staffMarkers[category] };
   };
   const staticRoster = [...newestPlayers, ...suppliedPlayers, ...additionalPlayers].map(assignDepartment);
+  const coaches = staticRoster.filter(item => item.category === 'coach');
 
   const make = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -1235,15 +1231,23 @@
     const card = make('article', 'native-roster-card native-roster-card--' + item.category);
     card.dataset.role = item.role.toLowerCase();
     card.dataset.name = item.name.toLowerCase();
+    card.dataset.variant = String(index % 4);
 
     const top = make('div', 'roster-card-top');
     top.append(make('span', 'roster-card-marker', item.marker || (item.newest ? 'NEW ADDITION' : 'NATIVE PLAYER')));
     top.append(make('span', 'roster-card-number', String(index + 1).padStart(2, '0')));
     card.append(top);
 
+    const profile = make('div', 'roster-card-profile');
     const avatar = make('div', 'roster-card-avatar', initials(item.name));
     avatar.setAttribute('aria-hidden', 'true');
-    card.append(avatar);
+    profile.append(avatar);
+
+    const identity = make('div', 'roster-card-identity');
+    identity.append(make('span', 'roster-card-overline', 'NATIVE / NV8E'));
+    identity.append(make('span', 'roster-card-code', 'ROSTER ENTRY'));
+    profile.append(identity);
+    card.append(profile);
 
     const copy = make('div', 'roster-card-copy');
     copy.append(make('h3', 'roster-card-name', item.name));
@@ -1253,8 +1257,8 @@
     copy.append(role);
     card.append(copy);
 
-    if (item.newest) card.append(make('span', 'roster-new-badge', 'NEWEST'));
-    card.append(make('span', 'roster-card-watermark', item.category === 'player' ? 'NV8E' : 'STAFF'));
+    if (item.newest) card.append(make('span', 'roster-new-badge', 'NEW SIGNING'));
+    card.append(make('span', 'roster-card-watermark', item.category === 'player' ? 'NV8E' : item.category.toUpperCase()));
     return card;
   };
 
@@ -1268,7 +1272,7 @@
     items.forEach((item, index) => container.append(createCard(item, index)));
   };
 
-  let playerItems = staticRoster.slice();
+  let playerItems = staticRoster.filter(item => item.category !== 'coach');
   let activeSection = 'all';
 
   const rebuildRoleOptions = () => {
@@ -1305,7 +1309,7 @@
     const visibleTotal = visibleCoaches.length + visiblePlayers.length;
     resultLabel.textContent = visibleTotal + (visibleTotal === 1 ? ' matching profile' : ' matching profiles');
     const players = playerItems.filter(item => item.category === 'player').length;
-    const staff = playerItems.length - players;
+    const staff = playerItems.length - players + coaches.length;
     playerCount.textContent = players + ' PLAYERS / ' + staff + ' STAFF';
   };
 
