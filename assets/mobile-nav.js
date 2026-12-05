@@ -4,9 +4,16 @@
 
   const ownerLinks = [
     { label: 'Home', href: '/' },
-    { label: 'About', href: '/about/' },
+    { label: 'Team', href: '/team/' },
+    { label: 'Matches', href: '/matches/' },
+    { label: 'Media', href: '/media/' },
+    { label: 'News', href: '/news/' },
+    { label: 'Partners', href: '/partners/' },
     { label: 'Applications', href: '/applications/' },
+    { label: 'Achievements', href: '/achievements/' },
+    { label: 'About', href: '/about/' },
     { label: 'Merch', href: '/merch/' },
+    { label: 'FAQ', href: '/faq/' },
     { label: 'Contact', href: '/contact/' }
   ];
 
