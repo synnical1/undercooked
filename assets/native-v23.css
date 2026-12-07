@@ -882,3 +882,76 @@ input:focus,select:focus,textarea:focus{outline-color:#a98143}
   html{scroll-behavior:auto}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Status, timer and modal controls: use typography and breathing room, not stacks of boxes. */
+.match-filter{
+  min-height:34px!important;
+  padding:0 14px!important;
+  border:1px solid transparent!important;
+  border-radius:999px!important;
+  background:transparent!important;
+  color:#726b5b!important;
+  font-size:8px!important;
+  font-weight:850!important;
+  letter-spacing:.1em!important;
+  transition:background .2s ease,color .2s ease,border-color .2s ease!important;
+}
+.match-filter:hover{border-color:rgba(168,130,69,.35)!important;background:rgba(184,145,78,.07)!important;color:#6d5129!important}
+.match-filter.is-active{border-color:transparent!important;background:#e4d6b9!important;color:#4c371b!important;box-shadow:none!important}
+.match-filter-hint{color:#86785e!important;letter-spacing:.09em!important}
+.recruitment-window{
+  border:0!important;
+  border-top:1px solid rgba(218,190,139,.28)!important;
+  border-bottom:1px solid rgba(218,190,139,.28)!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.recruitment-timer-wrap{
+  padding:15px 0!important;
+  border:0!important;
+  border-left:1px solid rgba(218,190,139,.28)!important;
+  border-radius:0!important;
+  background:transparent!important;
+  backdrop-filter:none!important;
+}
+.recruitment-countdown{gap:0!important}
+.recruitment-time-unit{
+  padding:10px 6px!important;
+  border:0!important;
+  border-right:1px solid rgba(218,190,139,.18)!important;
+  border-radius:0!important;
+  background:transparent!important;
+}
+.recruitment-time-unit:last-child{border-right:0!important}
+.recruitment-time-unit strong{font-size:clamp(24px,2.8vw,37px)!important}
+.recruitment-time-unit span{font-size:7px!important;letter-spacing:.08em!important}
+.recruitment-apply{border-radius:999px!important;box-shadow:none!important}
+.roster-profile-dialog{
+  border:1px solid rgba(184,145,78,.4)!important;
+  border-radius:18px!important;
+}
+.roster-profile-close{width:34px!important;height:34px!important;border-radius:50%!important}
+.roster-profile-copy{border-radius:999px!important}
+.chat-option{border-radius:0!important}
+.chat-send,.chat-back,.chat-private-link,.chat-copy-link{border-radius:999px!important}
+.owner-content-form input,.owner-content-form select,.owner-content-form textarea,
+.owner-search-tools input,.owner-search-tools select{border-radius:8px!important}
+.owner-content-form-actions button{border-radius:999px!important}
+.owner-content-back,.owner-refresh,.owner-mobile-back{border-radius:999px!important}
+.owner-content-item{padding:15px 4px!important}
+.owner-content-item strong{letter-spacing:-.02em}
+.owner-content-form label{letter-spacing:.03em}
+
+/* Prevent the most common overlap points in the compact header and hero. */
+@media(min-width:851px) and (max-width:1120px){
+  .site-header{gap:12px!important;padding-inline:18px!important}
+  .site-header .nav{gap:10px!important}
+  .site-header .nav a{font-size:7px!important;letter-spacing:.08em!important}
+  .site-header .brand{font-size:17px!important}
+  .site-header .nav-apply{gap:9px;padding-inline:12px!important;font-size:7px!important}
+}
+@media(max-width:700px){
+  .recruitment-timer-wrap{border-left:0!important;border-top:1px solid rgba(218,190,139,.28)!important;padding:18px 0 0!important}
+  .recruitment-time-unit{padding:11px 3px!important}
+  .roster-profile-dialog{border-radius:16px!important}
+}
