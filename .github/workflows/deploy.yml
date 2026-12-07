@@ -40,6 +40,7 @@ jobs:
         run: node --test server/test.mjs
       - name: Validate release files
         run: |
+          test -s assets/native-v24.css
           test -s assets/native-v23.css
           test -s assets/native-v23.css
           grep -Fq 'FORTNITE ROSTER' assets/team-roster.js
@@ -135,6 +136,12 @@ jobs:
           curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' https://nativeesports.com/merch/ >/dev/null
           team_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/team/?release-check=20')"
           home_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/?release-check=20')"
+          printf '%s' "$home_html" | grep -Fq 'data-nav="merch"'
+          printf '%s' "$home_html" | grep -Fq 'native-v24.css'
+          printf '%s' "$home_html" | grep -Fq 'id="teamwear"'
+          ! printf '%s' "$home_html" | grep -Fq 'hero-tagline'
+          ! printf '%s' "$home_html" | grep -Fq 'class="route-action"'
+          test "$(printf '%s' "$home_html" | grep -bo 'id="teamwear"' | head -n1 | cut -d: -f1)" -lt "$(printf '%s' "$home_html" | grep -bo 'id="player-contract"' | head -n1 | cut -d: -f1)"
           ! printf '%s' "$home_html" | grep -Fq 'home-featured'
           ! printf '%s' "$home_html" | grep -Fq 'ROSTER SPOTLIGHT'
           printf '%s' "$home_html" | grep -Fq 'native-v23.css'
