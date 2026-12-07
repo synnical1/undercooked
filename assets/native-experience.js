@@ -49,23 +49,14 @@
     );
     targets.forEach(item => {
       item.classList.add('n21-spotlight');
-      if (item.classList.contains('native-roster-card')) item.classList.add('n21-tilt');
       item.addEventListener('pointermove', event => {
         const rect = item.getBoundingClientRect();
         const x = event.clientX - rect.left;
         const y = event.clientY - rect.top;
         item.style.setProperty('--n21-spot-x', x + 'px');
         item.style.setProperty('--n21-spot-y', y + 'px');
-        if (item.classList.contains('native-roster-card')) {
-          const tiltX = ((x / rect.width) - 0.5) * 3.6;
-          const tiltY = ((0.5 - y / rect.height)) * 3.6;
-          item.style.setProperty('--n21-tilt-x', tiltX.toFixed(2) + 'deg');
-          item.style.setProperty('--n21-tilt-y', tiltY.toFixed(2) + 'deg');
-        }
       });
       item.addEventListener('pointerleave', () => {
-        item.style.setProperty('--n21-tilt-x', '0deg');
-        item.style.setProperty('--n21-tilt-y', '0deg');
         item.style.setProperty('--n21-spot-x', '50%');
         item.style.setProperty('--n21-spot-y', '50%');
       });

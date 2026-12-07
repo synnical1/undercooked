@@ -1227,11 +1227,88 @@
       : clean.slice(0, 2).toUpperCase();
   };
 
-  const createCard = (item, index) => {
+  const featuredGrid = document.getElementById('featured-grid');
+  const featuredSection = document.querySelector('.native-featured-players');
+  const shuffleButton = document.getElementById('roster-shuffle');
+  const sortSelect = document.getElementById('roster-sort');
+  const profileDialog = document.getElementById('roster-profile-dialog');
+  const profileName = document.getElementById('roster-profile-name');
+  const profileMonogram = document.getElementById('roster-profile-monogram');
+  const profileDepartment = document.getElementById('roster-profile-department');
+  const profileDescription = document.getElementById('roster-profile-description');
+  const profileCopy = document.getElementById('roster-profile-copy');
+  const profileClose = document.querySelector('.roster-profile-close');
+
+  const departmentNames = {
+    player: 'PLAYER',
+    coach: 'COACH',
+    manager: 'MANAGER',
+    news: 'NEWS TEAM',
+    analyst: 'ANALYST',
+    creator: 'CONTENT CREATOR',
+    editor: 'VIDEO EDITOR'
+  };
+
+  const shuffleRoster = items => {
+    const shuffled = items.slice();
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const target = Math.floor(Math.random() * (index + 1));
+      [shuffled[index], shuffled[target]] = [shuffled[target], shuffled[index]];
+    }
+    return shuffled;
+  };
+
+  let selectedProfile = null;
+  let playerItems = shuffleRoster(staticRoster.filter(item => item.category !== 'coach'));
+  let activeSection = 'all';
+
+  const copyTag = async (name, button, originalLabel) => {
+    try {
+      await navigator.clipboard.writeText(name);
+      button.textContent = 'COPIED';
+    } catch {
+      button.textContent = 'COPY UNAVAILABLE';
+    }
+    window.setTimeout(() => { button.textContent = originalLabel; }, 1500);
+  };
+
+  const openProfile = item => {
+    selectedProfile = item;
+    const department = departmentNames[item.category] || 'NATIVE MEMBER';
+    const visibleRole = item.category === 'player' ? 'PLAYER' : item.role;
+    profileName.textContent = item.name;
+    profileMonogram.textContent = initials(item.name);
+    profileDepartment.textContent = department;
+    profileDescription.textContent = item.category === 'player'
+      ? 'Listed on the Native Esports Fortnite roster.'
+      : 'Listed in the Native Esports ' + visibleRole.toLowerCase() + ' department.';
+    profileCopy.textContent = 'COPY ' + (item.category === 'player' ? 'PLAYER' : 'MEMBER') + ' TAG';
+    if (typeof profileDialog.showModal === 'function') profileDialog.showModal();
+    else profileDialog.setAttribute('open', '');
+  };
+
+  const createCard = (item, index, variantOffset = 0) => {
     const card = make('article', 'native-roster-card native-roster-card--' + item.category);
-    card.dataset.role = item.role.toLowerCase();
+    const visibleRole = item.category === 'player' ? 'Player' : item.role;
+    card.dataset.role = visibleRole.toLowerCase();
     card.dataset.name = item.name.toLowerCase();
-    card.dataset.variant = String(index % 4);
+    card.dataset.category = item.category;
+    card.dataset.variant = String((index + variantOffset) % 4);
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-haspopup', 'dialog');
+    card.setAttribute('aria-label', 'Open profile for ' + item.name);
+
+    const open = () => openProfile(item);
+    card.addEventListener('click', event => {
+      if (event.target.closest('button')) return;
+      open();
+    });
+    card.addEventListener('keydown', event => {
+      if (event.target !== card || (event.key !== 'Enter' && event.key !== ' ')) return;
+      event.preventDefault();
+      open();
+    });
 
     const top = make('div', 'roster-card-top');
     top.append(make('span', 'roster-card-marker', item.marker || (item.category === 'player' ? 'PLAYER' : 'NATIVE STAFF')));
@@ -1245,7 +1322,7 @@
 
     const identity = make('div', 'roster-card-identity');
     identity.append(make('span', 'roster-card-overline', 'NATIVE / NV8E'));
-    identity.append(make('span', 'roster-card-code', 'ROSTER ENTRY'));
+    identity.append(make('span', 'roster-card-code', 'VIEW PROFILE ↗'));
     profile.append(identity);
     card.append(profile);
 
@@ -1260,15 +1337,9 @@
     const copyButton = make('button', 'roster-copy-button', 'COPY TAG');
     copyButton.type = 'button';
     copyButton.setAttribute('aria-label', 'Copy ' + item.name);
-    copyButton.addEventListener('click', async event => {
+    copyButton.addEventListener('click', event => {
       event.stopPropagation();
-      try {
-        await navigator.clipboard.writeText(item.name);
-        copyButton.textContent = 'COPIED';
-      } catch {
-        copyButton.textContent = 'COPY FAILED';
-      }
-      window.setTimeout(() => { copyButton.textContent = 'COPY TAG'; }, 1400);
+      copyTag(item.name, copyButton, 'COPY TAG');
     });
     card.append(copyButton);
 
@@ -1279,30 +1350,35 @@
   const renderCards = (container, items, emptyText) => {
     container.replaceChildren();
     if (!items.length) {
-      const empty = make('div', 'roster-no-results', emptyText);
-      container.append(empty);
+      container.append(make('div', 'roster-no-results', emptyText));
       return;
     }
     items.forEach((item, index) => container.append(createCard(item, index)));
   };
 
-  const shuffleRoster = items => {
-    const shuffled = items.slice();
-    for (let index = shuffled.length - 1; index > 0; index -= 1) {
-      const target = Math.floor(Math.random() * (index + 1));
-      [shuffled[index], shuffled[target]] = [shuffled[target], shuffled[index]];
-    }
-    return shuffled;
+  const renderFeatured = () => {
+    if (!featuredGrid) return;
+    featuredGrid.replaceChildren();
+    newestPlayers.forEach((item, index) => {
+      const card = createCard(item, index, 2);
+      card.classList.add('native-roster-card--featured');
+      featuredGrid.append(card);
+    });
   };
-
-  let playerItems = shuffleRoster(staticRoster.filter(item => item.category !== 'coach'));
-  let activeSection = 'all';
 
   const rebuildRoleOptions = () => {
     const roles = [...new Set([...coaches, ...playerItems].map(item => item.category === 'player' ? 'Player' : item.role))]
       .sort((a, b) => a.localeCompare(b));
     roleFilter.replaceChildren(new Option('All roles', ''));
     roles.forEach(role => roleFilter.add(new Option(role, role.toLowerCase())));
+  };
+
+  const orderedPlayers = () => {
+    const list = playerItems.slice();
+    const sort = sortSelect?.value || 'random';
+    if (sort === 'name-asc') list.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+    if (sort === 'name-desc') list.sort((a, b) => b.name.localeCompare(a.name, undefined, { sensitivity: 'base' }));
+    return list;
   };
 
   const applyFilters = () => {
@@ -1318,7 +1394,7 @@
     const showCoaches = activeSection === 'all' || activeSection === 'coaches';
     const showRoster = activeSection !== 'coaches';
     const visibleCoaches = showCoaches ? coaches.filter(match) : [];
-    const visiblePlayers = showRoster ? playerItems.filter(item => {
+    const visiblePlayers = showRoster ? orderedPlayers().filter(item => {
       if (activeSection === 'all') return true;
       if (activeSection === 'players') return item.category === 'player';
       return item.category === activeSection;
@@ -1326,6 +1402,7 @@
 
     document.querySelector('.native-coaches').hidden = !showCoaches;
     document.querySelector('.native-players').hidden = !showRoster;
+    if (featuredSection) featuredSection.hidden = !(activeSection === 'all' || activeSection === 'players') || Boolean(query) || Boolean(selectedRole && selectedRole !== 'player');
 
     if (showCoaches) renderCards(coachGrid, visibleCoaches, 'No coaches match that search. Try a different name or role.');
     if (showRoster) renderCards(playerGrid, visiblePlayers, 'No profiles match that search. Try a different name or role.');
@@ -1351,6 +1428,20 @@
 
   searchInput.addEventListener('input', applyFilters);
   roleFilter.addEventListener('change', applyFilters);
+  sortSelect?.addEventListener('change', applyFilters);
+  shuffleButton?.addEventListener('click', () => {
+    playerItems = shuffleRoster(playerItems);
+    if (sortSelect) sortSelect.value = 'random';
+    applyFilters();
+  });
+
+  profileClose?.addEventListener('click', () => profileDialog.close());
+  profileDialog?.addEventListener('click', event => {
+    if (event.target === profileDialog) profileDialog.close();
+  });
+  profileCopy?.addEventListener('click', () => {
+    if (selectedProfile) copyTag(selectedProfile.name, profileCopy, 'COPY ' + (selectedProfile.category === 'player' ? 'PLAYER' : 'MEMBER') + ' TAG');
+  });
 
   searchInput.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
@@ -1394,7 +1485,6 @@
       playerItems = shuffleRoster([...staticRoster.filter(item => item.category !== 'coach'), ...published]);
     })
     .catch(() => {
-      // Keep the complete local roster visible when the publishing API is unavailable.
       playerItems = shuffleRoster(staticRoster.filter(item => item.category !== 'coach'));
     })
     .finally(() => {
@@ -1402,6 +1492,10 @@
       applyFilters();
     });
 
+  const requestedSearch = new URLSearchParams(window.location.search).get('search');
+  if (requestedSearch) searchInput.value = requestedSearch;
+
+  renderFeatured();
   rebuildRoleOptions();
   applyFilters();
   loadPublishedPlayers();
