@@ -1227,8 +1227,6 @@
       : clean.slice(0, 2).toUpperCase();
   };
 
-  const featuredGrid = document.getElementById('featured-grid');
-  const featuredSection = document.querySelector('.native-featured-players');
   const shuffleButton = document.getElementById('roster-shuffle');
   const sortSelect = document.getElementById('roster-sort');
   const profileDialog = document.getElementById('roster-profile-dialog');
@@ -1356,16 +1354,6 @@
     items.forEach((item, index) => container.append(createCard(item, index)));
   };
 
-  const renderFeatured = () => {
-    if (!featuredGrid) return;
-    featuredGrid.replaceChildren();
-    newestPlayers.forEach((item, index) => {
-      const card = createCard(item, index, 2);
-      card.classList.add('native-roster-card--featured');
-      featuredGrid.append(card);
-    });
-  };
-
   const rebuildRoleOptions = () => {
     const roles = [...new Set([...coaches, ...playerItems].map(item => item.category === 'player' ? 'Player' : item.role))]
       .sort((a, b) => a.localeCompare(b));
@@ -1402,7 +1390,6 @@
 
     document.querySelector('.native-coaches').hidden = !showCoaches;
     document.querySelector('.native-players').hidden = !showRoster;
-    if (featuredSection) featuredSection.hidden = !(activeSection === 'all' || activeSection === 'players') || Boolean(query) || Boolean(selectedRole && selectedRole !== 'player');
 
     if (showCoaches) renderCards(coachGrid, visibleCoaches, 'No coaches match that search. Try a different name or role.');
     if (showRoster) renderCards(playerGrid, visiblePlayers, 'No profiles match that search. Try a different name or role.');
@@ -1495,7 +1482,6 @@
   const requestedSearch = new URLSearchParams(window.location.search).get('search');
   if (requestedSearch) searchInput.value = requestedSearch;
 
-  renderFeatured();
   rebuildRoleOptions();
   applyFilters();
   loadPublishedPlayers();
