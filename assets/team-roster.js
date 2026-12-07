@@ -1249,6 +1249,15 @@
     editor: 'VIDEO EDITOR'
   };
 
+  const shuffleRoster = items => {
+    const shuffled = items.slice();
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const target = Math.floor(Math.random() * (index + 1));
+      [shuffled[index], shuffled[target]] = [shuffled[target], shuffled[index]];
+    }
+    return shuffled;
+  };
+
   let selectedProfile = null;
   let playerItems = shuffleRoster(staticRoster.filter(item => item.category !== 'coach'));
   let activeSection = 'all';
