@@ -17,7 +17,7 @@
     { name: 'NV8E defonotspun', role: 'Mechanics Specialist', category: 'player', newest: true }
   ];
 
-  // Additional handles supplied for this fictional NV8E roster preview.
+  // Additional handles supplied for the NV8E roster.
   const suppliedPlayers = [
   {
     "name": "NV8E 2077",
@@ -1234,7 +1234,7 @@
     card.dataset.variant = String(index % 4);
 
     const top = make('div', 'roster-card-top');
-    top.append(make('span', 'roster-card-marker', item.marker || (item.newest ? 'NEW ADDITION' : 'NATIVE PLAYER')));
+    top.append(make('span', 'roster-card-marker', item.marker || (item.category === 'player' ? 'PLAYER' : 'NATIVE STAFF')));
     top.append(make('span', 'roster-card-number', String(index + 1).padStart(2, '0')));
     card.append(top);
 
@@ -1257,7 +1257,6 @@
     copy.append(role);
     card.append(copy);
 
-    if (item.newest) card.append(make('span', 'roster-new-badge', 'NEW SIGNING'));
     card.append(make('span', 'roster-card-watermark', item.category === 'player' ? 'NV8E' : item.category.toUpperCase()));
     return card;
   };
@@ -1272,7 +1271,16 @@
     items.forEach((item, index) => container.append(createCard(item, index)));
   };
 
-  let playerItems = staticRoster.filter(item => item.category !== 'coach');
+  const shuffleRoster = items => {
+    const shuffled = items.slice();
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const target = Math.floor(Math.random() * (index + 1));
+      [shuffled[index], shuffled[target]] = [shuffled[target], shuffled[index]];
+    }
+    return shuffled;
+  };
+
+  let playerItems = shuffleRoster(staticRoster.filter(item => item.category !== 'coach'));
   let activeSection = 'all';
 
   const rebuildRoleOptions = () => {
@@ -1368,11 +1376,11 @@
         });
 
       published.sort((a, b) => String(b.eventDate).localeCompare(String(a.eventDate)));
-      playerItems = [...staticRoster.filter(item => item.category !== 'coach'), ...published];
+      playerItems = shuffleRoster([...staticRoster.filter(item => item.category !== 'coach'), ...published]);
     })
     .catch(() => {
       // Keep the complete local roster visible when the publishing API is unavailable.
-      playerItems = staticRoster.filter(item => item.category !== 'coach');
+      playerItems = shuffleRoster(staticRoster.filter(item => item.category !== 'coach'));
     })
     .finally(() => {
       rebuildRoleOptions();
