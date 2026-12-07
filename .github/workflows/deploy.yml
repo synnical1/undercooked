@@ -130,9 +130,12 @@ jobs:
           curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' https://nativeesports.com/applications/ >/dev/null
           curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' https://nativeesports.com/merch/ >/dev/null
           team_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/team/?release-check=20')"
+          home_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/?release-check=20')"
+          ! printf '%s' "$home_html" | grep -Fq 'home-featured'
+          ! printf '%s' "$home_html" | grep -Fq 'ROSTER SPOTLIGHT'
           printf '%s' "$team_html" | grep -Fq 'team-roster.js?v=22-gold-profile-sort'
           printf '%s' "$team_html" | grep -Fq 'native-v22.css'
-          printf '%s' "$team_html" | grep -Fq 'id="featured-grid"'
+          ! printf '%s' "$team_html" | grep -Fq 'id="featured-grid"'
           printf '%s' "$team_html" | grep -Fq 'id="roster-profile-dialog"'
           printf '%s' "$team_html" | grep -Fq 'id="roster-shuffle"'
           ! printf '%s' "$team_html" | grep -Fq 'roster-preview-note'
