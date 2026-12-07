@@ -1483,6 +1483,9 @@
       applyFilters();
     });
 
+  const requestedSearch = new URLSearchParams(window.location.search).get('search');
+  if (requestedSearch) searchInput.value = requestedSearch;
+
   renderFeatured();
   rebuildRoleOptions();
   applyFilters();
