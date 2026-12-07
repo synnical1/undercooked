@@ -1,0 +1,230 @@
+/* NATIVE V24 — correct homepage hierarchy, quiet role rows, clear hero. */
+
+/* Hero: remove legacy meta layer and give the headline a clear, readable field. */
+.hero{
+  position:relative!important;
+  isolation:isolate!important;
+  height:clamp(520px,48vw,690px)!important;
+  min-height:520px!important;
+  overflow:hidden!important;
+  background:#050906!important;
+}
+.hero>img{
+  position:absolute!important;
+  inset:0;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  object-position:67% center!important;
+  transform:none!important;
+  filter:brightness(.78) saturate(.82) contrast(1.06)!important;
+  transition:filter .35s ease!important;
+}
+.hero:hover>img{transform:none!important;filter:brightness(.82) saturate(.88) contrast(1.06)!important}
+.hero::after{
+  display:block!important;
+  position:absolute!important;
+  z-index:2!important;
+  inset:0!important;
+  height:auto!important;
+  background:
+    linear-gradient(90deg,rgba(3,7,4,.94) 0%,rgba(3,7,4,.76) 34%,rgba(3,7,4,.37) 62%,rgba(3,7,4,.08) 100%),
+    linear-gradient(0deg,rgba(3,7,4,.55) 0%,transparent 43%)!important;
+  content:""!important;
+  pointer-events:none;
+}
+.hero-copy{display:none!important}
+.hero-statement{
+  z-index:4!important;
+  left:clamp(28px,7vw,104px)!important;
+  bottom:clamp(66px,8vw,104px)!important;
+  width:min(690px,70%)!important;
+  max-width:690px!important;
+}
+.hero-statement-kicker{
+  margin-bottom:20px!important;
+  color:#e0c995!important;
+  font-size:9px!important;
+  letter-spacing:.2em!important;
+}
+.hero-statement h1{
+  max-width:690px!important;
+  margin:0!important;
+  color:#fff!important;
+  font-size:clamp(66px,8vw,110px)!important;
+  line-height:.82!important;
+  letter-spacing:-.055em!important;
+  white-space:normal!important;
+}
+.hero-statement h1 em{
+  display:inline-block;
+  color:#d8bd88!important;
+  background:none!important;
+  -webkit-text-fill-color:initial!important;
+  animation:none!important;
+}
+.hero-statement p{
+  max-width:470px!important;
+  margin:19px 0 22px!important;
+  color:rgba(246,244,235,.88)!important;
+  font-size:14px!important;
+  line-height:1.75!important;
+}
+.hero-statement>a{
+  min-height:45px!important;
+  padding:0 18px!important;
+  border-radius:999px!important;
+  background:linear-gradient(110deg,#9b7843,#dfc995 52%,#b28c50)!important;
+  color:#15170f!important;
+  box-shadow:none!important;
+  animation:none!important;
+}
+.hero-statement>a:hover{box-shadow:0 7px 22px rgba(184,145,78,.2)!important;transform:translateY(-1px)}
+.hero-scroll{z-index:4!important;color:#f3f0e8!important}
+.hero-scroll i{background:#d6c092!important}
+
+/* Jersey merch is now the first section after the hero, not buried at the bottom. */
+.teamwear{
+  position:relative;
+  padding:clamp(60px,7vw,92px) 0!important;
+  background:#eae6dc!important;
+  border-bottom:1px solid rgba(31,47,33,.12);
+}
+.teamwear-grid{
+  grid-template-columns:minmax(250px,.62fr) minmax(0,1.38fr)!important;
+  gap:clamp(34px,6vw,88px)!important;
+}
+.teamwear-copy{align-self:center}
+.teamwear .kicker{color:#8b6c3c!important}
+.teamwear h2{
+  margin:14px 0 16px!important;
+  color:#172017!important;
+  font-size:clamp(54px,6vw,82px)!important;
+  line-height:.88!important;
+  letter-spacing:-.075em!important;
+}
+.teamwear h2 em{color:#9b7842!important}
+.teamwear p{max-width:350px!important;color:#666a5f!important}
+.teamwear-price{margin-top:20px!important;color:#23271e!important;font-size:27px!important}
+.teamwear .text-link{color:#76572f!important;border-color:#ac8954!important}
+.teamwear .model-showcase{
+  position:relative;
+  min-height:430px;
+  border-radius:0!important;
+  background:#d9d4c8!important;
+}
+.teamwear .model-showcase-kicker{color:#705832!important}
+.teamwear .model-showcase-bottom{
+  border-top:1px solid rgba(48,43,31,.18)!important;
+  background:rgba(241,238,228,.92)!important;
+  color:#27271f!important;
+}
+.teamwear .model-showcase-bottom strong{color:#806136!important}
+.hero-scroll{color:#fff!important}
+
+/* "Ways to be involved" is now a plain information directory.
+   The header's Apply to Join button is the only application CTA. */
+.section .route-row,
+.section .route-row:hover{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:54px minmax(160px,.72fr) minmax(0,1.5fr)!important;
+  align-items:center!important;
+  gap:clamp(14px,2vw,28px)!important;
+  min-height:94px!important;
+  padding:18px 0!important;
+  border:0!important;
+  border-bottom:1px solid rgba(40,55,40,.17)!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  transform:none!important;
+  cursor:default!important;
+}
+.section .route-row::before,
+.section .route-row::after,
+.section .route-row:hover::before,
+.section .route-row:hover::after{
+  display:none!important;
+  content:none!important;
+  transform:none!important;
+  opacity:0!important;
+}
+.section .route-no{
+  color:#967748!important;
+  transform:none!important;
+  transition:color .18s ease!important;
+}
+.section .route-title{
+  position:relative;
+  width:fit-content;
+  color:#172017!important;
+  font-size:clamp(20px,2.1vw,27px)!important;
+  letter-spacing:-.045em!important;
+  transform:none!important;
+  transition:color .18s ease!important;
+}
+.section .route-title::after{
+  position:absolute;
+  right:0;bottom:-5px;left:0;
+  height:1px;
+  background:linear-gradient(90deg,#9d7942,#dfc995);
+  content:"";
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform .22s ease;
+}
+.section .route-copy{
+  max-width:460px!important;
+  color:#727469!important;
+  font-size:12px!important;
+  line-height:1.7!important;
+}
+.section .route-row:hover{padding-left:0!important;padding-right:0!important}
+.section .route-row:hover .route-no{color:#72542b!important}
+.section .route-row:hover .route-title{color:#806137!important}
+.section .route-row:hover .route-title::after{transform:scaleX(1)}
+.section .section-head{margin-bottom:2px}
+
+/* Keep the layout aligned at common desktop, tablet and mobile widths. */
+@media(max-width:850px){
+  .hero{height:clamp(490px,67vw,600px)!important;min-height:490px!important}
+  .hero-statement{left:38px!important;bottom:66px!important;width:min(690px,82%)!important}
+  .hero-statement h1{font-size:clamp(64px,10vw,94px)!important}
+  .teamwear-grid{grid-template-columns:1fr!important;gap:28px!important}
+  .teamwear .model-showcase{min-height:430px}
+  .section .route-row,.section .route-row:hover{
+    grid-template-columns:36px minmax(140px,.7fr) minmax(0,1.3fr)!important;
+  }
+}
+@media(max-width:580px){
+  .hero{height:calc(100svh - 64px)!important;min-height:510px!important;max-height:680px!important}
+  .hero>img{object-position:70% center!important}
+  .hero::after{
+    background:
+      linear-gradient(90deg,rgba(3,7,4,.88),rgba(3,7,4,.58) 58%,rgba(3,7,4,.18)),
+      linear-gradient(0deg,rgba(3,7,4,.57),transparent 52%)!important;
+  }
+  .hero-statement{left:22px!important;right:20px!important;bottom:72px!important;width:auto!important;max-width:580px!important}
+  .hero-statement-kicker{font-size:7px!important;letter-spacing:.14em!important;margin-bottom:15px!important}
+  .hero-statement h1{font-size:clamp(54px,13vw,76px)!important;line-height:.86!important}
+  .hero-statement p{max-width:330px!important;font-size:12px!important;margin:15px 0 18px!important}
+  .hero-statement>a{min-height:42px!important;font-size:8px!important}
+  .hero-scroll{right:18px!important;bottom:15px!important;font-size:7px!important}
+  .teamwear{padding:54px 0 60px!important}
+  .teamwear h2{font-size:58px!important}
+  .teamwear .model-showcase{min-height:400px}
+  .section .route-row,.section .route-row:hover{
+    grid-template-columns:26px minmax(0,1fr)!important;
+    gap:7px 12px!important;
+    min-height:0!important;
+    padding:19px 0!important;
+  }
+  .section .route-no{grid-column:1;grid-row:1;font-size:9px!important}
+  .section .route-title{grid-column:2;grid-row:1;font-size:22px!important}
+  .section .route-copy{grid-column:2;grid-row:2;font-size:11px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .section .route-title::after{transition:none}
+  .hero>img,.hero-statement>a{transition:none!important}
+}
