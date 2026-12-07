@@ -1276,6 +1276,9 @@
     const visibleRole = item.category === 'player' ? 'PLAYER' : item.role;
     profileName.textContent = item.name;
     profileMonogram.textContent = initials(item.name);
+    document.querySelector('.roster-profile-kicker').textContent = item.category === 'player'
+      ? 'FORTNITE / PLAYER PROFILE'
+      : 'NATIVE / STAFF PROFILE';
     profileDepartment.textContent = department;
     profileDescription.textContent = item.category === 'player'
       ? 'Listed on the Native Esports Fortnite roster.'
@@ -1319,7 +1322,7 @@
     profile.append(avatar);
 
     const identity = make('div', 'roster-card-identity');
-    identity.append(make('span', 'roster-card-overline', 'NATIVE / NV8E'));
+    identity.append(make('span', 'roster-card-overline', item.category === 'player' ? 'FORTNITE ROSTER' : 'NATIVE STAFF'));
     identity.append(make('span', 'roster-card-code', 'VIEW PROFILE ↗'));
     profile.append(identity);
     card.append(profile);
@@ -1341,7 +1344,6 @@
     });
     card.append(copyButton);
 
-    card.append(make('span', 'roster-card-watermark', item.category === 'player' ? 'NV8E' : item.category.toUpperCase()));
     return card;
   };
 

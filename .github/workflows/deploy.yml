@@ -40,6 +40,10 @@ jobs:
         run: node --test server/test.mjs
       - name: Validate release files
         run: |
+          test -s assets/native-v23.css
+          test -s assets/native-v23.css
+          grep -Fq 'FORTNITE ROSTER' assets/team-roster.js
+          ! grep -Fq 'NATIVE / NV8E' assets/team-roster.js
           test -s assets/native-v22.css
           test -s assets/native-v20.css
           test -s assets/recruitment-countdown.js
@@ -133,8 +137,10 @@ jobs:
           home_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/?release-check=20')"
           ! printf '%s' "$home_html" | grep -Fq 'home-featured'
           ! printf '%s' "$home_html" | grep -Fq 'ROSTER SPOTLIGHT'
-          printf '%s' "$team_html" | grep -Fq 'team-roster.js?v=22-gold-profile-sort'
+          printf '%s' "$home_html" | grep -Fq 'native-v23.css'
+          printf '%s' "$team_html" | grep -Fq 'team-roster.js?v=23-editorial-player-identity'
           printf '%s' "$team_html" | grep -Fq 'native-v22.css'
+          printf '%s' "$team_html" | grep -Fq 'native-v23.css'
           ! printf '%s' "$team_html" | grep -Fq 'id="featured-grid"'
           printf '%s' "$team_html" | grep -Fq 'id="roster-profile-dialog"'
           printf '%s' "$team_html" | grep -Fq 'id="roster-shuffle"'
@@ -143,11 +149,13 @@ jobs:
           news_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/news/?release-check=20')"
           printf '%s' "$news_html" | grep -Fq 'id="player-recruitment"'
           printf '%s' "$news_html" | grep -Fq 'native-v22.css'
+          printf '%s' "$news_html" | grep -Fq 'native-v23.css'
           printf '%s' "$news_html" | grep -Fq '19 DEC 2026'
           matches_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/matches/?release-check=22')"
           printf '%s' "$matches_html" | grep -Fq 'data-match-filter="upcoming"'
           printf '%s' "$matches_html" | grep -Fq 'data-match-filter="live"'
           printf '%s' "$matches_html" | grep -Fq 'data-match-filter="results"'
+          printf '%s' "$matches_html" | grep -Fq 'native-v23.css'
           for route in team matches news partners achievements faq privacy; do
             curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://nativeesports.com/$route/?release-check=20" >/dev/null
           done
