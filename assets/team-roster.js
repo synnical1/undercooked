@@ -1257,6 +1257,21 @@
     copy.append(role);
     card.append(copy);
 
+    const copyButton = make('button', 'roster-copy-button', 'COPY TAG');
+    copyButton.type = 'button';
+    copyButton.setAttribute('aria-label', 'Copy ' + item.name);
+    copyButton.addEventListener('click', async event => {
+      event.stopPropagation();
+      try {
+        await navigator.clipboard.writeText(item.name);
+        copyButton.textContent = 'COPIED';
+      } catch {
+        copyButton.textContent = 'COPY FAILED';
+      }
+      window.setTimeout(() => { copyButton.textContent = 'COPY TAG'; }, 1400);
+    });
+    card.append(copyButton);
+
     card.append(make('span', 'roster-card-watermark', item.category === 'player' ? 'NV8E' : item.category.toUpperCase()));
     return card;
   };
