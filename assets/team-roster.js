@@ -9,7 +9,7 @@
 
   // Coaches are real roster handles, not generic title-only placeholders.
 
-  // Fictional role assignments for the four newest roster additions.
+  // Assigned competitive roles for the four latest roster additions.
   const newestPlayers = [
     { name: 'NV8E Synnical', role: 'In-Game Leader', category: 'player', newest: true },
     { name: 'NV8E Flicks', role: 'Fragger', category: 'player', newest: true },
