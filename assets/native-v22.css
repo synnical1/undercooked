@@ -595,3 +595,22 @@
   .match-filter-bar{align-items:flex-start;flex-direction:column;gap:10px}
   .match-filter-hint{text-align:left;font-size:7px}
 }
+
+/* Final layout details for the roster tools and interactive member tiles. */
+.native-roster-tools .roster-control-row{grid-column:1/-1;display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
+.native-team-page .native-roster-card{cursor:pointer}
+.native-team-page .native-roster-card:focus-visible{outline:2px solid #d7b877!important;outline-offset:4px!important;box-shadow:0 0 0 5px rgba(181,139,64,.12)!important}
+.native-team-page .native-roster-card--featured{min-height:212px}
+.native-team-page .native-roster-card--featured .roster-card-profile{margin-top:21px}
+.native-team-page .native-roster-card--featured .roster-card-code{font-size:8px}
+.native-team-page .native-roster-card--featured .roster-card-watermark{font-size:58px}
+.native-roster-tools .roster-sort-select:focus-within,
+.native-roster-tools .roster-role-select:focus-within{border-color:#ae8442;box-shadow:0 0 0 3px rgba(174,132,66,.11)}
+@media(max-width:1050px){
+  .native-roster-tools .roster-control-row{justify-content:flex-start}
+}
+@media(max-width:700px){
+  .native-roster-tools .roster-control-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .native-roster-tools .roster-control-row .roster-shuffle-button{grid-column:1/-1}
+  .native-roster-tools .roster-sort-select select{width:100%}
+}
