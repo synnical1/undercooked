@@ -6,6 +6,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      confirm_deploy:
+        description: "Explicitly approve deployment to the Native Esports production VPS"
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -79,7 +85,7 @@ jobs:
 
   deploy:
     name: Deploy to Oracle VPS
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_deploy == true
     needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 20
