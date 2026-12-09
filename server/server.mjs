@@ -722,10 +722,17 @@ const server = http.createServer(async (req, res) => {
         });
         let trackerUrl = null;
         try { trackerUrl = trackerAnswer ? new URL(trackerAnswer.answer) : null; } catch {}
+        const trackerHosts = isFortnitePlayer
+          ? ['tracker.gg']
+          : ['r6.tracker.network', 'tracker.gg'];
+        const trackerHostIsTrusted = Boolean(trackerUrl && trackerHosts.some(host =>
+          trackerUrl.hostname.toLowerCase() === host ||
+          trackerUrl.hostname.toLowerCase().endsWith('.' + host)
+        ));
         const validTrackerUrl = Boolean(
           trackerUrl &&
           ['http:', 'https:'].includes(trackerUrl.protocol) &&
-          trackerUrl.hostname.toLowerCase().includes('tracker') &&
+          trackerHostIsTrusted &&
           !trackerUrl.username &&
           !trackerUrl.password
         );

@@ -546,6 +546,8 @@ test('game applications enforce Tracker, tournament fields and Fortnite PR at th
   assert.equal(missingFortniteTracker.status, 400);
   const invalidFortniteTracker = await submit('player', 'invalid-fn-tracker@example.test', fortnite.map(x => x.question.toLowerCase().includes('tracker') ? { ...x, answer: 'https://example.test/profile' } : x));
   assert.equal(invalidFortniteTracker.status, 400);
+  const spoofedFortniteTracker = await submit('player', 'spoofed-fn-tracker@example.test', fortnite.map(x => x.question.toLowerCase().includes('tracker') ? { ...x, answer: 'https://tracker.gg.evil.test/fortnite/profile' } : x));
+  assert.equal(spoofedFortniteTracker.status, 400);
   const missingFortniteTournament = await submit('player', 'missing-fn-event@example.test', fortnite.filter(x => x.question !== 'Tournament name'));
   assert.equal(missingFortniteTournament.status, 400);
   const validFortnite = await submit('player', 'valid-fn@example.test', fortnite);
@@ -553,6 +555,8 @@ test('game applications enforce Tracker, tournament fields and Fortnite PR at th
 
   const missingSiegeTracker = await submit('siege-player', 'missing-r6-tracker@example.test', siege.filter(x => !x.question.toLowerCase().includes('tracker')));
   assert.equal(missingSiegeTracker.status, 400);
+  const spoofedSiegeTracker = await submit('siege-player', 'spoofed-r6-tracker@example.test', siege.map(x => x.question.toLowerCase().includes('tracker') ? { ...x, answer: 'https://r6.tracker.network.evil.test/profile/pc/player' } : x));
+  assert.equal(spoofedSiegeTracker.status, 400);
   const missingSiegePlacement = await submit('siege-player', 'missing-r6-placement@example.test', siege.filter(x => x.question !== 'Best tournament placement'));
   assert.equal(missingSiegePlacement.status, 400);
   const missingSiegeTournament = await submit('siege-player', 'missing-r6-event@example.test', siege.filter(x => x.question !== 'Tournament name'));
