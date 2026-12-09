@@ -1520,3 +1520,19 @@ button,a{touch-action:manipulation}
  .native-support-choice{display:grid}
 }
 @media(prefers-reduced-motion:reduce){.native-support-button{transition:none}}
+
+.nav-notification-enable{
+  flex:0 0 auto;min-height:28px;padding:0 9px;border:1px solid rgba(183,209,191,.4);
+  background:transparent;color:#dce9df;font-size:8px;font-weight:800;letter-spacing:.06em;cursor:pointer
+}
+.nav-notification-enable:hover{border-color:#b7d1bf;color:#fff}
+.nav-notification-enable:disabled{opacity:.65;cursor:default}
+.application-push-enable{
+  display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin:14px 0 0;
+  padding:0 16px;border:1px solid #174a34;border-radius:2px;background:#fff;color:#174a34;
+  font-size:9px;font-weight:850;letter-spacing:.07em;cursor:pointer
+}
+.application-push-enable:hover{background:#f1f5f2}
+.application-push-enable:disabled{opacity:.65;cursor:wait}
+.application-reply-notice button:not(:last-child){min-height:30px;padding:0 9px;border:1px solid rgba(183,209,191,.5);background:transparent;color:#fff;font-size:9px;cursor:pointer}
+@media(max-width:850px){.nav-notification-enable{display:none}}
