@@ -152,7 +152,7 @@
       const group = document.querySelector('[data-social-field="' + platform + '"]');
       if (group) group.hidden = !check.checked;
       const handle = group?.querySelector('input');
-      if (handle) handle.required = false;
+      if (handle) handle.required = check.checked;
     });
   });
 

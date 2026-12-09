@@ -271,9 +271,11 @@ try {
         record(await page.locator('[data-social-select]').count() === 6, viewport.name + ': social selector includes five platforms and Other');
         await page.locator('[data-social-select="other"]').check();
         record(await page.locator('[data-social-field="other"]').isVisible(), viewport.name + ': Other social profile field appears when selected');
+        record(await page.locator('[data-social-field="other"] input').evaluate(element => element.required), viewport.name + ': selected social profile handle is required');
         await page.locator('[data-social-field="other"] input').fill('https://example.test/native');
         await page.locator('[data-social-select="other"]').uncheck();
         record(await page.locator('[data-social-field="other"]').isHidden(), viewport.name + ': Other social profile field hides when deselected');
+        record(await page.locator('[data-social-field="other"] input').evaluate(element => !element.required), viewport.name + ': deselected social profile handle is optional');
         record(await page.locator('.social-handle-fields label:visible').count() === 0, viewport.name + ': unselected social profile inputs remain hidden');
         await page.getByRole('button', { name: 'Continue to application type' }).click();
         record(await page.locator('[data-role]').count() === 6, viewport.name + ': exactly six application routes appear');
