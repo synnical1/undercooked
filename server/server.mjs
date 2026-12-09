@@ -450,7 +450,7 @@ const server = http.createServer(async (req, res) => {
       db.exec('BEGIN IMMEDIATE');
       try {
         tx.run(id, reference, role, roleConfig.label, fullName, applicantEmail, JSON.stringify(answers), tokenHash(token), time, time);
-        insertMessage.run(id, 'system', 'Your application has been received. This is your private conversation with Native Esports. Keep your conversation link private.', time, 0, 1);
+        insertMessage.run(id, 'system', 'Your application has been received. This is your private conversation with Native Esports. Return through My Applications in the browser you used to apply.', time, 0, 1);
         db.exec('COMMIT');
       } catch (error) {
         db.exec('ROLLBACK');
