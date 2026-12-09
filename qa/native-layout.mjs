@@ -50,6 +50,28 @@ try {
       await page.waitForTimeout(80);
       record(response?.status() === 200, viewport.name + ': ' + route + ' responds');
       if (route !== '/owner/') {
+        if (route === '/') {
+          const homeCopy = await page.locator('.intro-copy p').innerText();
+          record(homeCopy.includes('Fortnite Player applications require a numeric Power Ranking'), viewport.name + ': homepage states PR is required for Fortnite');
+          record(!/Power Ranking is not a barrier|PR is optional|PR does not decide/i.test(homeCopy), viewport.name + ': homepage contains no optional-PR wording');
+        }
+        if (route === '/faq/') {
+          const faqCopy = (await page.locator('main').innerText()).toLowerCase();
+          record(faqCopy.includes('fortnite player applications require a numeric power ranking'), viewport.name + ': FAQ states Fortnite PR is mandatory');
+          record(!faqCopy.includes('power ranking is not a requirement') && !faqCopy.includes('content creators') && !faqCopy.includes('video editors'), viewport.name + ': FAQ has no obsolete PR or removed-role wording');
+        }
+        if (route === '/news/') {
+          const recruitmentCopy = (await page.locator('#player-recruitment').innerText()).toLowerCase();
+          record(recruitmentCopy.includes('pr required') && recruitmentCopy.includes('numeric power ranking'), viewport.name + ': recruitment panel states numeric PR requirement');
+          record(!recruitmentCopy.includes('no pr') && !recruitmentCopy.includes('all pr levels'), viewport.name + ': recruitment panel has no contradictory PR wording');
+        }
+        if (['/faq/','/news/','/team/','/achievements/','/privacy/'].includes(route)) {
+          record(await page.locator('.directory-cta').count() === 0, viewport.name + ': ' + route + ' has no duplicated bottom Apply panel');
+        }
+        if (route === '/applications/') {
+          record(await page.locator('.site-header .nav-apply').count() === 0, viewport.name + ': Applications page has no redundant Apply button');
+        }
+
         const primaryNav = await page.evaluate(() => {
           const nav = document.querySelector('.site-header .nav');
           const roster = nav?.querySelector('[data-nav="team"]');
