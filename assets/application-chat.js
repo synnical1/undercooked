@@ -9,6 +9,16 @@
   const identification = document.getElementById('applicant-identification');
   const identificationForm = document.getElementById('applicant-identification-form');
   const identificationError = document.getElementById('identification-error');
+
+  const recoveryOpen = document.getElementById('application-recovery-open');
+  const recoveryPanel = document.getElementById('application-recovery-panel');
+  const recoveryRequest = document.getElementById('application-recovery-request');
+  const recoveryVerify = document.getElementById('application-recovery-verify');
+  const recoveryEmail = document.getElementById('application-recovery-email');
+  const recoveryCode = document.getElementById('application-recovery-code');
+  const recoveryStatus = document.getElementById('application-recovery-status');
+  const recoveryResults = document.getElementById('application-recovery-results');
+
   if (!log || !options || !form || !input || !submitButton || !identificationForm) return;
 
   const fields = {
@@ -122,6 +132,62 @@
       const handle = group?.querySelector('input');
       if (handle) handle.required = false;
     });
+  });
+
+
+  recoveryOpen?.addEventListener('click', () => {
+    recoveryPanel.hidden = false;
+    if (!recoveryEmail.value) recoveryEmail.value = fields.email?.value.trim() || '';
+    recoveryPanel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    recoveryEmail.focus({ preventScroll: true });
+  });
+  recoveryRequest?.addEventListener('submit', async event => {
+    event.preventDefault();
+    recoveryStatus.textContent = 'Requesting a verification code…';
+    recoveryResults.replaceChildren();
+    try {
+      const response = await fetch('/api/applications/recovery/request', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ email: recoveryEmail.value.trim().toLowerCase() })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to request a recovery code.');
+      recoveryStatus.textContent = data.message + ' Check your inbox and enter the code below.';
+      recoveryVerify.hidden = false;
+      recoveryCode.focus();
+    } catch (error) {
+      recoveryStatus.textContent = error.message;
+    }
+  });
+  recoveryVerify?.addEventListener('submit', async event => {
+    event.preventDefault();
+    recoveryStatus.textContent = 'Verifying your code…';
+    recoveryResults.replaceChildren();
+    const button = recoveryVerify.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/applications/recovery/verify', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ email: recoveryEmail.value.trim().toLowerCase(), code: recoveryCode.value.trim() })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to restore application access.');
+      const recovered = Array.isArray(data.applications) ? data.applications : [];
+      recoveryStatus.textContent = recovered.length
+        ? 'Access restored. Select an application to continue.'
+        : 'No applications were found for that email address.';
+      recovered.forEach(item => {
+        const link = node('a', 'existing-application-link', 'View ' + item.role + ' — ' + item.reference);
+        link.href = '/conversation/?ref=' + encodeURIComponent(item.reference);
+        recoveryResults.append(link);
+      });
+    } catch (error) {
+      recoveryStatus.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
   });
 
   try {
@@ -244,6 +310,7 @@
       if (!response.ok) {
         const error = new Error(data.error || 'Unable to submit your application.');
         error.existingReference = data.existingReference || '';
+        error.requiresRecovery = Boolean(data.requiresRecovery);
         throw error;
       }
       completed = true;
@@ -270,7 +337,12 @@
       scrollLog();
     } catch (error) {
       status.textContent = error.message;
-      if (error.existingReference) {
+      if (error.existingReference && error.requiresRecovery) {
+        recoveryPanel.hidden = false;
+        recoveryEmail.value = identity.email;
+        recoveryStatus.textContent = 'Use email verification to restore access to your existing application.';
+        recoveryPanel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      } else if (error.existingReference) {
         const existing = node('a', 'existing-application-link', 'View your existing application');
         existing.href = '/conversation/?ref=' + encodeURIComponent(error.existingReference);
         status.append(existing);
