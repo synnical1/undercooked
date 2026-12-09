@@ -67,11 +67,11 @@ jobs:
           done
           cat /tmp/native-static.log
           exit 1
-      - name: Run cross-viewport browser tests three times
+      - name: Run cross-viewport browser tests five times
         shell: bash
         run: |
-          for pass in 1 2 3; do
-            echo "::group::Production browser QA pass ${pass}/3"
+          for pass in 1 2 3 4 5; do
+            echo "::group::Production browser QA pass ${pass}/5"
             node qa/native-layout.mjs
             echo "::endgroup::"
           done

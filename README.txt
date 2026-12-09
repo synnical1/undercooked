@@ -95,7 +95,7 @@ RUNTIME AND DEPLOYMENT
 - Push and pull-request events run verification only.
 - Production deployment is available only through a manually triggered workflow_dispatch on main with confirm_deploy=true.
 - The production VPS is not updated by work-branch pushes.
-- The deploy workflow verifies syntax, runs the API regression suite five times, runs the responsive browser matrix three times, and checks public HTTPS routes before deployment.
+- The deploy workflow verifies syntax, runs the API regression suite five times, runs the responsive browser matrix five times, and checks public HTTPS routes before deployment.
 - VAPID and email secrets are written to server-only environment files with restricted permissions.
 
 LOCAL TESTS
