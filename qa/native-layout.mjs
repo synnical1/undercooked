@@ -55,6 +55,11 @@ try {
           record(homeCopy.includes('Fortnite Player applications require a numeric Power Ranking'), viewport.name + ': homepage states PR is required for Fortnite');
           record(!/Power Ranking is not a barrier|PR is optional|PR does not decide/i.test(homeCopy), viewport.name + ': homepage contains no optional-PR wording');
         }
+        if (route === '/') {
+          const contractCopy = (await page.locator('#player-contract').innerText()).toLowerCase();
+          record(!/£500|£900|two-year contract|per week/.test(contractCopy), viewport.name + ': homepage makes no unconfirmed salary or contract-duration promise');
+          record(contractCopy.includes('written agreement'), viewport.name + ': contract terms are confirmed in writing');
+        }
         if (route === '/faq/') {
           const faqCopy = (await page.locator('main').innerText()).toLowerCase();
           record(faqCopy.includes('fortnite player applications require a numeric power ranking'), viewport.name + ': FAQ states Fortnite PR is mandatory');
@@ -64,6 +69,8 @@ try {
           const recruitmentCopy = (await page.locator('#player-recruitment').innerText()).toLowerCase();
           record(recruitmentCopy.includes('pr required') && recruitmentCopy.includes('numeric power ranking'), viewport.name + ': recruitment panel states numeric PR requirement');
           record(!recruitmentCopy.includes('no pr') && !recruitmentCopy.includes('all pr levels'), viewport.name + ': recruitment panel has no contradictory PR wording');
+          record(!/19 dec 2026|time left to apply|closes/.test(recruitmentCopy), viewport.name + ': recruitment panel has no unconfirmed closing deadline');
+          record(await page.locator('#recruitment-countdown').count() === 0, viewport.name + ': recruitment page has no unconfirmed countdown');
         }
         if (route === '/privacy/') {
           const privacyCopy = (await page.locator('main').innerText()).toLowerCase();
