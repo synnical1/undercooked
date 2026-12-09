@@ -1462,3 +1462,61 @@ button,a{touch-action:manipulation}
 .applications-page .chat-choice[hidden]{display:none!important}
 
 .application-network-block{margin:8px 0 0;color:#6a4a2d;font-size:11px;line-height:1.65;overflow-wrap:anywhere}
+
+.native-support-button{
+ position:fixed;right:24px;bottom:24px;z-index:180;
+ min-width:112px;min-height:44px;padding:0 18px;
+ border:1px solid #b7d1bf;border-radius:2px;
+ background:#0d2418;color:#fff;font-size:10px;font-weight:850;letter-spacing:.09em;
+ cursor:pointer;box-shadow:0 8px 24px rgba(10,28,18,.16);transition:background .16s ease;
+}
+.native-support-button:hover{background:#174a34}
+.native-support-overlay[hidden],.native-support-form[hidden],.native-support-affiliation[hidden],.native-support-choice[hidden]{display:none!important}
+.native-support-overlay{
+ position:fixed;inset:0;z-index:190;display:grid;place-items:center;
+ padding:18px;background:rgba(7,20,12,.62);backdrop-filter:blur(4px);
+}
+.native-support-dialog{
+ position:relative;width:min(620px,100%);max-height:92dvh;overflow:auto;
+ padding:clamp(22px,4vw,36px);background:#fff;color:#142119;
+ border-top:4px solid #174a34;box-shadow:0 24px 80px rgba(0,0,0,.25);
+}
+.native-support-close{
+ position:absolute;top:18px;right:18px;border:0;background:transparent;color:#174a34;
+ font-size:9px;font-weight:850;cursor:pointer;
+}
+.native-support-dialog>.kicker{color:#174a34;font-size:8px;letter-spacing:.16em;font-weight:900}
+.native-support-dialog h2{margin:12px 0 8px;color:#142119;font-size:clamp(29px,5vw,42px);letter-spacing:-.055em;line-height:1.02}
+.native-support-dialog h2 em{font-style:normal;color:#174a34}
+.native-support-intro{max-width:470px;color:#66736a;font-size:12px;line-height:1.7}
+.native-support-choice{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+.native-support-email,.native-support-start,.native-support-submit,.contact-support-open{
+ display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;
+ border:1px solid #174a34;border-radius:2px;background:#174a34;color:#fff;
+ font-size:9px;font-weight:850;letter-spacing:.07em;text-decoration:none;cursor:pointer;
+}
+.native-support-start{background:#fff;color:#174a34}
+.native-support-form{display:grid;gap:14px;margin-top:20px}
+.native-support-grid,.native-support-affiliation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.native-support-form label{display:grid;gap:6px;min-width:0;color:#29392f;font-size:10px;font-weight:800}
+.native-support-form label span{display:inline;color:#7a887e;font-size:9px;font-weight:500}
+.native-support-form input,.native-support-form select,.native-support-form textarea{
+ width:100%;min-width:0;min-height:42px;padding:10px 11px;border:1px solid #cbd8ce;
+ border-radius:2px;background:#fff;color:#142119;font:inherit;font-size:12px;font-weight:400;
+}
+.native-support-form textarea{min-height:95px;resize:vertical;line-height:1.6}
+.native-support-form input:focus,.native-support-form select:focus,.native-support-form textarea:focus{outline:2px solid rgba(23,74,52,.12);border-color:#174a34}
+.native-support-affiliation{padding:12px 0;border-top:1px solid #dfe8e1;border-bottom:1px solid #dfe8e1}
+.native-support-status{min-height:16px;margin:0;color:#9a3535;font-size:10px;line-height:1.5}
+.native-support-submit{justify-self:start}
+.native-support-submit:disabled{opacity:.55;cursor:wait}
+.native-support-footnote{margin:18px 0 0;color:#78857c;font-size:9px;line-height:1.6}
+.contact-support-open{margin-top:18px}
+@media(max-width:600px){
+ .native-support-button{right:14px;bottom:14px;min-height:42px;min-width:100px}
+ .native-support-overlay{padding:10px}
+ .native-support-dialog{max-height:94dvh;padding:20px}
+ .native-support-grid,.native-support-affiliation{grid-template-columns:1fr}
+ .native-support-choice{display:grid}
+}
+@media(prefers-reduced-motion:reduce){.native-support-button{transition:none}}
