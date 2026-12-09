@@ -298,7 +298,23 @@
     });
     save.addEventListener('click', () => close(analytics.input.checked, marketing.input.checked));
     overlay.addEventListener('keydown', event => {
-      if (event.key === 'Escape') event.preventDefault();
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = [...panel.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled])')]
+        .filter(element => !element.hidden && element.getClientRects().length > 0);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     });
     accept.focus();
   }
@@ -388,8 +404,25 @@
         submit.disabled = false;
       }
     });
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && !supportOverlay.hidden) closeSupport();
+    supportOverlay.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !supportOverlay.hidden) {
+        event.preventDefault();
+        closeSupport();
+        return;
+      }
+      if (event.key !== 'Tab' || supportOverlay.hidden) return;
+      const focusable = [...dialog.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled])')]
+        .filter(element => !element.hidden && element.getClientRects().length > 0);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     });
   }
 
