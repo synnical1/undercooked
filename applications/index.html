@@ -148,6 +148,12 @@
 
       <form id="chat-reply" class="chat-reply" hidden>
         <label class="visually-hidden" for="chat-input">Your reply</label>
+        <label class="visually-hidden" for="chat-choice">Select your verification preference</label>
+        <select id="chat-choice" class="chat-choice" hidden>
+          <option value="">Choose an option</option>
+          <option value="Yes — I agree to public-stat verification">Yes, I agree to automated public-stat verification</option>
+          <option value="No — manual verification please">No, I prefer manual verification</option>
+        </select>
         <textarea id="chat-input" rows="2" maxlength="2500" placeholder="Type your answer…" required></textarea>
         <div class="chat-reply-bottom">
           <span id="chat-hint">Enter to send · Shift + Enter for a new line</span>
