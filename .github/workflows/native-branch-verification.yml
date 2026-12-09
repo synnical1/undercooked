@@ -56,7 +56,7 @@ jobs:
         run: |
           python3 -m http.server 4177 --bind 127.0.0.1 >/tmp/native-static.log 2>&1 &
           echo $! > /tmp/native-static.pid
-          for attempt in {1..30}; do
+          for _ in {1..30}; do
             if curl -fsS http://127.0.0.1:4177/ >/dev/null; then exit 0; fi
             sleep 1
           done
