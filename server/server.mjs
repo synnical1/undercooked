@@ -188,6 +188,7 @@ db.exec(`
     status TEXT NOT NULL DEFAULT 'New' CHECK(status IN ('New','Under Review','Shortlisted','Declined')),
     private_note TEXT NOT NULL DEFAULT '',
     archived INTEGER NOT NULL DEFAULT 0,
+    priority INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     applicant_last_seen_at TEXT,
@@ -235,6 +236,7 @@ if (!applicationColumns.some(column => column.name === 'chat_ended_at')) db.exec
 if (!applicationColumns.some(column => column.name === 'role_label')) db.exec("ALTER TABLE applications ADD COLUMN role_label TEXT NOT NULL DEFAULT ''");
 if (!applicationColumns.some(column => column.name === 'full_name')) db.exec("ALTER TABLE applications ADD COLUMN full_name TEXT NOT NULL DEFAULT ''");
 if (!applicationColumns.some(column => column.name === 'email')) db.exec("ALTER TABLE applications ADD COLUMN email TEXT NOT NULL DEFAULT ''");
+if (!applicationColumns.some(column => column.name === 'priority')) db.exec('ALTER TABLE applications ADD COLUMN priority INTEGER NOT NULL DEFAULT 0');
 
 const rateBuckets = new Map();
 function rateLimit(key, limit = 5, windowMs = 60 * 60 * 1000) {
@@ -288,6 +290,7 @@ function publicApplication(row) {
     email: row.email || '',
     answers: JSON.parse(row.answers_json),
     status: row.status,
+    priority: Boolean(row.priority),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     chatEndedAt: row.chat_ended_at || null,
@@ -307,7 +310,7 @@ function applicationSummary(row) {
   return {
     id: row.id, reference: row.reference, role: roleLabel, roleKey: row.role,
     applicant: first, fullName: first, email: row.email || '',
-    status: row.status, archived: !!row.archived, unread,
+    status: row.status, archived: !!row.archived, priority: Boolean(row.priority), unread,
     chatEndedAt: row.chat_ended_at || null,
     createdAt: row.created_at, updatedAt: row.updated_at,
     lastMessage: last ? { sender: last.sender, body: last.body.slice(0, 120), createdAt: last.created_at } : null,
@@ -388,7 +391,7 @@ const server = http.createServer(async (req, res) => {
         const clause = where.join(' AND ');
         const totalCount = db.prepare(`SELECT COUNT(*) AS total FROM applications a WHERE ${clause}`).get(...params).total;
         const pageSize = 100;
-        const rows = db.prepare(`SELECT a.* FROM applications a WHERE ${clause} ORDER BY a.updated_at DESC LIMIT ? OFFSET ?`).all(...params,pageSize,(page-1)*pageSize);
+        const rows = db.prepare(`SELECT a.* FROM applications a WHERE ${clause} ORDER BY a.priority DESC, a.updated_at DESC LIMIT ? OFFSET ?`).all(...params,pageSize,(page-1)*pageSize);
         return json(res, 200, { applications: rows.map(applicationSummary), totalCount, page, pageSize });
       }
       const messageMatch = /^\/api\/owner\/applications\/([A-Za-z0-9-]+)\/messages$/.exec(pathname);
@@ -462,6 +465,66 @@ const server = http.createServer(async (req, res) => {
         return json(res, 201, { ok: true });
       }
       return json(res, 404, { error: 'Owner endpoint not found.' });
+    }
+
+    if (pathname === '/api/support' && req.method === 'POST') {
+      const input = await readJson(req, 12000);
+      const firstName = cleanString(input.firstName, 60);
+      const lastName = cleanString(input.lastName, 60);
+      const fullName = (firstName + ' ' + lastName).trim();
+      const applicantEmail = cleanString(input.email, 254).toLowerCase();
+      const phone = cleanString(input.phone, 40);
+      const subject = cleanString(input.subject, 120);
+      const body = cleanString(input.message, 2500);
+      const affiliated = input.affiliated === 'yes';
+      const affiliationPosition = cleanString(input.affiliationPosition, 80);
+      const affiliationGame = cleanString(input.affiliationGame, 80);
+      if (!firstName || !lastName || !fullName || !emailValid(applicantEmail) || subject.length < 3 || body.length < 8) {
+        return json(res, 400, { error: 'Complete your name, valid email, subject and message before starting the chat.' });
+      }
+      if (affiliated && (!affiliationPosition || !affiliationGame)) {
+        return json(res, 400, { error: 'Add your Native position and department so the team can prioritise your enquiry.' });
+      }
+      const ip = clientIp(req);
+      if (!rateLimit(`support-start:${ip}`, 5, 20 * 60 * 1000)) {
+        return json(res, 429, { error: 'Too many support chats have been started from this network. Please try again later or email Native Support.' });
+      }
+      const id = crypto.randomUUID();
+      const reference = `NAT-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
+      const token = randomToken();
+      const time = now();
+      const answers = [
+        { question: 'Enquiry subject', answer: subject },
+        { question: 'Message', answer: body },
+        { question: 'Phone number', answer: phone || 'Not provided' },
+        { question: 'Currently affiliated with Native Esports', answer: affiliated ? 'Yes' : 'No' },
+        ...(affiliated ? [
+          { question: 'Native position', answer: affiliationPosition },
+          { question: 'Game or department', answer: affiliationGame }
+        ] : [])
+      ];
+      const insert = db.prepare(`INSERT INTO applications
+        (id, reference, role, role_label, full_name, email, answers_json, token_hash, status, priority, created_at, updated_at)
+        VALUES (?, ?, 'manager', 'Website Support', ?, ?, ?, ?, 'New', ?, ?, ?)`);
+      const initial = db.prepare(`INSERT INTO messages (application_id, sender, body, created_at, read_by_owner, read_by_applicant)
+        VALUES (?, 'system', ?, ?, 0, 1)`);
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        insert.run(id, reference, fullName, applicantEmail, JSON.stringify(answers), tokenHash(token), affiliated ? 1 : 0, time, time);
+        initial.run(id, 'Your support chat has started. A member of the Native Support Team will reply here.', time);
+        db.exec('COMMIT');
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+      const combinedTokens = [...sessionTokens(req), token].slice(-30);
+      res.setHeader('Set-Cookie', `native_apps=${combinedTokens.join('.')}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`);
+      const conversationPath = `/conversation/?ref=${encodeURIComponent(reference)}`;
+      void sendEmail(applicantEmail, 'Native Esports support chat started',
+        `Hi ${fullName}, your Native Support conversation has started. Return to nativeesports.com in this browser and open My Applications to continue the chat. Reference: ${reference}.`);
+      void sendEmail(email, `New Native support conversation — ${reference}`,
+        `New website support chat from ${fullName} (${applicantEmail}). Priority: ${affiliated ? 'YES — currently affiliated' : 'standard'}. Subject: ${subject}. Reference: ${reference}.`);
+      return json(res, 201, { ok: true, reference, priority: affiliated, conversationPath });
     }
 
     if (pathname === '/api/applications/recovery/request' && req.method === 'POST') {
