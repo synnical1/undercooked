@@ -348,6 +348,21 @@
       const link = node('a', 'chat-private-link', 'View your application');
       link.href = data.conversationPath;
       confirmation.append(link);
+      const pushButton = node('button', 'application-push-enable', 'Enable reply notifications');
+      pushButton.type = 'button';
+      pushButton.addEventListener('click', async () => {
+        pushButton.disabled = true;
+        pushButton.textContent = 'Enabling notifications…';
+        try {
+          if (!window.NativePush?.enableApplicant) throw new Error('Notification setup is unavailable in this browser.');
+          await window.NativePush.enableApplicant();
+          pushButton.textContent = 'Reply notifications enabled';
+        } catch (error) {
+          pushButton.disabled = false;
+          pushButton.textContent = error.message;
+        }
+      });
+      confirmation.append(pushButton);
       log.append(confirmation);
       scrollLog();
     } catch (error) {
