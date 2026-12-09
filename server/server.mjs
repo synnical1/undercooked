@@ -708,6 +708,20 @@ const server = http.createServer(async (req, res) => {
       }
       const answers = input.answers.map(item => ({ question: cleanString(item?.question, 180), answer: cleanString(item?.answer, 2500) }));
       if (answers.some(a => !a.question || !a.answer)) return json(res, 400, { error: 'Please answer every question.' });
+      if (role === 'player' || role === 'siege-player') {
+        const gameName = role === 'player' ? 'Fortnite' : 'Rainbow Six Siege';
+        const verification = answers.find(item =>
+          item.question.toLowerCase().includes('automated verification') &&
+          item.question.toLowerCase().includes(gameName.toLowerCase())
+        );
+        const allowedPreferences = [
+          'Yes — I consent if automated verification becomes available',
+          'No — manual verification please'
+        ];
+        if (!verification || !allowedPreferences.includes(verification.answer)) {
+          return json(res, 400, { error: 'Choose either automated public-stat verification consent or manual verification.' });
+        }
+      }
       const id = crypto.randomUUID();
       const reference = `NAT-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
       const token = randomToken();
