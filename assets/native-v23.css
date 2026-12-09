@@ -2025,3 +2025,43 @@ body.application-body>.footer{display:block!important}
   .model-showcase-bottom span{min-width:0!important;max-width:calc(100% - 62px)!important;line-height:1.35!important;overflow-wrap:anywhere!important}
   .model-showcase-bottom strong{flex:0 0 auto!important;white-space:nowrap!important}
 }
+
+
+/* V26 — give the overlaid hero message real vertical space on narrow screens. */
+@media(max-width:850px){
+  .hero{
+    position:relative!important;width:100%!important;height:min(70svh,590px)!important;
+    min-height:420px!important;aspect-ratio:auto!important;overflow:hidden!important;
+  }
+  .hero>img{
+    position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+    object-fit:cover!important;object-position:62% center!important;
+  }
+  .hero-statement{
+    left:clamp(18px,4vw,26px)!important;bottom:28px!important;
+    max-width:calc(100% - 36px)!important;
+  }
+  .hero-statement h1{font-size:clamp(48px,9vw,72px)!important;line-height:.98!important}
+  .hero-statement p{max-width:330px!important;font-size:12px!important}
+}
+@media(max-width:650px){
+  .hero{
+    height:min(72svh,540px)!important;min-height:390px!important;aspect-ratio:auto!important;
+  }
+  .hero>img{object-position:62% center!important}
+  .hero-statement{left:18px!important;bottom:24px!important;max-width:calc(100% - 36px)!important}
+  .hero-statement h1{font-size:clamp(46px,12vw,60px)!important;line-height:.98!important}
+  .hero-statement p{max-width:300px!important;font-size:11px!important}
+}
+.model-showcase-bottom{
+  box-sizing:border-box!important;min-height:54px!important;height:auto!important;
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  justify-content:space-between!important;gap:8px 12px!important;
+  padding:12px 14px!important;line-height:1.35!important;
+  background:rgba(238,244,239,.98)!important;
+}
+.model-showcase-bottom>span{
+  flex:1 1 130px!important;min-width:0!important;max-width:calc(100% - 62px)!important;
+  line-height:1.35!important;overflow-wrap:anywhere!important;
+}
+.model-showcase-bottom>strong{flex:0 0 auto!important;white-space:nowrap!important}

@@ -118,7 +118,8 @@ try {
             return collisions;
           })(),
           clippedText: (() => {
-            const candidates = [...document.querySelectorAll('h1,h2,h3,p,label,button,a')].filter(el => visible(el) && (el.innerText || '').trim());
+            const candidates = [...document.querySelectorAll('h1,h2,h3,p,label,button,a,.model-showcase-kicker,.model-showcase-bottom>span,.model-showcase-bottom>strong')]
+              .filter(el => visible(el) && (el.innerText || '').trim() && !(el.matches('a') && el.querySelector('img')));
             return candidates.filter(el => {
               const style = getComputedStyle(el);
               return (style.overflowX === 'hidden' && el.scrollWidth > el.clientWidth + 2) ||
@@ -162,6 +163,14 @@ try {
         record(hierarchy.merchNav, viewport.name + ': Merch appears in primary navigation');
         record(hierarchy.playerApplyLinks === 0, viewport.name + ': no duplicate player application CTA in contract section');
         record(hierarchy.routeRows === 5 && !hierarchy.creatorEditorLabels, viewport.name + ': homepage shows only five current involvement routes');
+        const captionFits = await page.evaluate(() => {
+          const caption = document.querySelector('.model-showcase-bottom');
+          const showcase = caption?.closest('.model-showcase');
+          if (!caption || !showcase) return false;
+          const a = caption.getBoundingClientRect(), b = showcase.getBoundingClientRect();
+          return a.top >= b.top - 1 && a.bottom <= b.bottom + 1 && a.left >= b.left - 1 && a.right <= b.right + 1;
+        });
+        record(captionFits, viewport.name + ': jersey caption stays inside its image panel');
         record(hierarchy.routeTags.every(tag => tag === 'DIV') && hierarchy.routeActions === 0, viewport.name + ': involvement rows are informational, not links');
         record(hierarchy.routeCursors.every(cursor => cursor === 'default') && hierarchy.routeBeforeDisplay.every(display => display === 'none'), viewport.name + ': involvement rows have no button-style hover panel');
       }
