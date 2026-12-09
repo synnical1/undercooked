@@ -1,0 +1,41 @@
+name: Native branch verification
+
+on:
+  push:
+    branches:
+      - "work/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Static checks and repeated API regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax-check edited JavaScript
+        run: |
+          node --check server/server.mjs
+          node --check server/test.mjs
+          node --check assets/application-chat.js
+          node --check assets/conversation.js
+          node --check assets/site.js
+      - name: Run API regression suite five times
+        shell: bash
+        run: |
+          for pass in 1 2 3 4 5; do
+            echo "::group::Regression pass ${pass}/5"
+            node --test server/test.mjs
+            echo "::endgroup::"
+          done
