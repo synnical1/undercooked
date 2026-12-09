@@ -154,6 +154,9 @@ try {
         }));
         record(counts.fortnite === 5 && counts.siege === 6, viewport.name + ': roster split is five Fortnite and six Siege', JSON.stringify(counts));
         record(counts.dual, viewport.name + ': all roster cards display Dual Player');
+        await page.locator('#roster-role-filter').selectOption('coach');
+        record(await page.locator('#coach-grid .native-roster-card--staff').count() === 3, viewport.name + ': coach role filter returns exactly three coaches');
+        await page.locator('#roster-role-filter').selectOption('');
         await page.locator('#fortnite-player-grid .native-roster-card--player').first().click();
         const profileRows = await page.locator('#roster-profile-games .roster-profile-game').count();
         record(profileRows === 2, viewport.name + ': player profile shows both game affiliations');
