@@ -784,7 +784,7 @@ const server = http.createServer(async (req, res) => {
       const subscription = db.prepare('SELECT id, kind FROM push_subscriptions WHERE endpoint = ?').get(endpoint);
       if (!subscription) return json(res, 200, { ok: true });
       if (subscription.kind === 'applicant') {
-        if (!application || !db.prepare('SELECT id FROM push_subscription_applications WHERE subscription_id = ? AND application_id = ?').get(subscription.id, application.id)) {
+        if (!application || !db.prepare('SELECT subscription_id FROM push_subscription_applications WHERE subscription_id = ? AND application_id = ?').get(subscription.id, application.id)) {
           return json(res, 403, { error: 'This notification subscription does not belong to your application.' });
         }
         db.prepare('DELETE FROM push_subscription_applications WHERE subscription_id = ? AND application_id = ?').run(subscription.id, application.id);
