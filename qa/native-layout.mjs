@@ -286,18 +286,26 @@ try {
         const counts = await page.evaluate(() => ({
           fortnite: document.querySelectorAll('#fortnite-player-grid .native-roster-card--player').length,
           siege: document.querySelectorAll('#siege-player-grid .native-roster-card--player').length,
-          dual: [...document.querySelectorAll('.native-roster-card--player .roster-card-marker')].every(el => el.textContent.trim() === 'DUAL PLAYER')
+          fortniteLabels: [...document.querySelectorAll('#fortnite-player-grid .roster-card-marker')].every(el => el.textContent.trim() === 'PLAYER'),
+          siegeDualLabels: [...document.querySelectorAll('#siege-player-grid .roster-card-marker')].every(el => el.textContent.trim() === 'DUAL PLAYER')
         }));
         record(counts.fortnite === 5 && counts.siege === 6, viewport.name + ': roster split is five Fortnite and six Siege', JSON.stringify(counts));
         const currentRosterSiegeLogo = await page.locator('.native-game-heading-logo--siege').getAttribute('src');
         record(currentRosterSiegeLogo?.includes('R6_Siege_Logo_V2_header.png'), viewport.name + ': roster uses current Ubisoft Rainbow Six Siege wordmark');
-        record(counts.dual, viewport.name + ': all roster cards display Dual Player');
+        record(counts.fortniteLabels, viewport.name + ': Fortnite cards display Player');
+        record(counts.siegeDualLabels, viewport.name + ': Siege cards display Dual Player');
         await page.locator('#roster-role-filter').selectOption('coach');
         record(await page.locator('#coach-grid .native-roster-card--staff').count() === 3, viewport.name + ': coach role filter returns exactly three coaches');
         await page.locator('#roster-role-filter').selectOption('');
         await page.locator('#fortnite-player-grid .native-roster-card--player').first().click();
         const profileRows = await page.locator('#roster-profile-games .roster-profile-game').count();
-        record(profileRows === 2, viewport.name + ': player profile shows both game affiliations');
+        record(profileRows === 2, viewport.name + ': Fortnite player profile shows both game affiliations');
+        record((await page.locator('#roster-profile-department').innerText()).trim() === 'PLAYER', viewport.name + ': Fortnite profile uses the Player label');
+        record((await page.locator('#roster-profile-games').innerText()).includes('Contracted Player for Fortnite'), viewport.name + ': profile states Fortnite contract status explicitly');
+        record((await page.locator('#roster-profile-games').innerText()).includes('Player for Siege'), viewport.name + ': profile states Siege player status explicitly');
+        await page.locator('.roster-profile-close').click().catch(() => {});
+        await page.locator('#siege-player-grid .native-roster-card--player').first().click();
+        record((await page.locator('#roster-profile-department').innerText()).trim() === 'DUAL PLAYER', viewport.name + ': Siege profile uses the Dual Player label');
         await page.locator('.roster-profile-close').click().catch(() => {});
       }
     }
