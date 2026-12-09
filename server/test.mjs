@@ -501,26 +501,30 @@ test('game applications require an explicit valid public-stat verification prefe
     { question: 'Game username', answer: 'VerificationPlayer' },
     { question: 'Public tracker profile', answer: 'https://tracker.gg/example/profile' }
   ];
-  const submit = (role, preference, email, includeQuestion = true) => fetch(api.base + '/api/applications', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      role,
-      fullName: 'Verification Player',
-      email,
-      phone: '07123456789',
-      answers: baseAnswers.concat(includeQuestion ? [{
-        question: role === 'player'
-          ? 'Would you consent to automated verification of your publicly available Fortnite statistics if a supported verification service is enabled?'
-          : 'Would you consent to automated verification of your publicly available Rainbow Six Siege statistics if a supported verification service is enabled?',
-        answer: preference
-      }] : [])
-    })
-  });
+  const submit = (role, preference, email, includeQuestion = true, duplicateQuestion = false) => {
+    const question = role === 'player'
+      ? 'Would you consent to automated verification of your publicly available Fortnite statistics if a supported verification service is enabled?'
+      : 'Would you consent to automated verification of your publicly available Rainbow Six Siege statistics if a supported verification service is enabled?';
+    const consentAnswers = includeQuestion ? [{ question, answer: preference }] : [];
+    if (duplicateQuestion) consentAnswers.push({ question, answer: 'No — manual verification please' });
+    return fetch(api.base + '/api/applications', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        role,
+        fullName: 'Verification Player',
+        email,
+        phone: '07123456789',
+        answers: baseAnswers.concat(consentAnswers)
+      })
+    });
+  };
   const missing = await submit('player', '', 'missing-consent@example.test', false);
   assert.equal(missing.status, 400);
   const invalid = await submit('player', 'Yes, anything is fine', 'invalid-consent@example.test');
   assert.equal(invalid.status, 400);
+  const duplicate = await submit('player', 'Yes — I consent if automated verification becomes available', 'duplicate-consent@example.test', true, true);
+  assert.equal(duplicate.status, 400);
   const manualFortnite = await submit('player', 'No — manual verification please', 'manual-fortnite@example.test');
   assert.equal(manualFortnite.status, 201);
   const manualSiege = await submit('siege-player', 'No — manual verification please', 'manual-siege@example.test');
