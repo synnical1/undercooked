@@ -259,6 +259,12 @@ try {
         await page.locator('#app-phone').fill('07123456789');
         await page.locator('#app-discord').fill('layout-test');
         record(await page.locator('#app-phone').evaluate(element => element.required), viewport.name + ': application phone number is mandatory');
+        record(await page.locator('[data-social-select]').count() === 6, viewport.name + ': social selector includes five platforms and Other');
+        await page.locator('[data-social-select="other"]').check();
+        record(await page.locator('[data-social-field="other"]').isVisible(), viewport.name + ': Other social profile field appears when selected');
+        await page.locator('[data-social-field="other"] input').fill('https://example.test/native');
+        await page.locator('[data-social-select="other"]').uncheck();
+        record(await page.locator('[data-social-field="other"]').isHidden(), viewport.name + ': Other social profile field hides when deselected');
         await page.getByRole('button', { name: 'Continue to application type' }).click();
         record(await page.locator('[data-role]').count() === 6, viewport.name + ': exactly six application routes appear');
         await page.locator('[data-role="player"]').click();
