@@ -133,6 +133,22 @@ try {
     }
 
     await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+    await page.locator('.native-support-button').click();
+    record(await page.locator('.native-support-dialog').isVisible(), viewport.name + ': site-wide Support dialog opens');
+    await page.locator('.native-support-start').click();
+    record(await page.locator('.native-support-form').isVisible(), viewport.name + ': live chat form opens');
+    await page.locator('[name="firstName"]').fill('Support');
+    await page.locator('[name="lastName"]').fill('Test');
+    await page.locator('[name="email"]').fill('support-test@example.test');
+    await page.locator('[name="affiliated"]').selectOption('yes');
+    record(await page.locator('.native-support-affiliation').isVisible(), viewport.name + ': affiliation fields appear for Native members');
+    record(await page.locator('[name="affiliationPosition"]').isRequired(), viewport.name + ': affiliated applicant position is required');
+    await page.locator('[name="affiliationPosition"]').fill('Player');
+    await page.locator('[name="affiliationGame"]').selectOption('Rainbow Six Siege');
+    await page.locator('[name="subject"]').fill('Test enquiry');
+    await page.locator('[name="message"]').fill('This is a support form layout check.');
+    await page.locator('.native-support-close').click();
+
     await page.locator('[data-cookie-open]').click();
     record(await page.locator('.cookie-consent-dialog').isVisible(), viewport.name + ': cookie settings can be reopened');
     await page.getByRole('button', { name: 'Manage Preferences' }).click();
