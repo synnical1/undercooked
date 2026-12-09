@@ -95,6 +95,17 @@ try {
       record(state.controlsOutOfBounds.length === 0, viewport.name + ': ' + route + ' controls stay inside viewport', JSON.stringify(state.controlsOutOfBounds));
       record(state.headingOverlaps.length === 0, viewport.name + ': ' + route + ' headings do not collide', JSON.stringify(state.headingOverlaps));
       record(!state.visibleArrows, viewport.name + ': ' + route + ' contains no decorative arrow glyphs');
+      if (route === '/applications/' || route === '/conversation/') {
+        record(await page.locator('.native-support-button').count() === 0, viewport.name + ': support launcher does not overlap chat interfaces');
+      }
+      if (route === '/' && viewport.width <= 850) {
+        const menuButton = page.locator('.mobile-nav-toggle');
+        record(await menuButton.isVisible(), viewport.name + ': mobile navigation toggle is visible');
+        await menuButton.click();
+        record(await page.locator('.mobile-nav-panel').isVisible(), viewport.name + ': mobile navigation opens');
+        record(await page.locator('.mobile-nav-panel a').filter({ hasText: 'Roster' }).count() === 1, viewport.name + ': mobile navigation uses Roster label');
+        await menuButton.click();
+      }
 
       if (route === '/applications/') {
         const trapped = state.appOverflow.filter(item => ['auto', 'scroll'].includes(item.overflowY));
