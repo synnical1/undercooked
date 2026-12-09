@@ -62,4 +62,39 @@
       });
     });
   }
+
+  // Applicant sessions are restored through an HttpOnly cookie; no private token is placed in the URL.
+  fetch('/api/applications/session', { credentials: 'same-origin', cache: 'no-store' })
+    .then(response => response.ok ? response.json() : null)
+    .then(data => {
+      const applications = Array.isArray(data?.applications) ? data.applications : [];
+      if (!applications.length) return;
+      const latest = applications[0];
+      const destination = '/conversation/?ref=' + encodeURIComponent(latest.reference);
+      const link = document.createElement('a');
+      link.href = destination;
+      link.textContent = 'My Applications';
+      link.className = 'nav-my-applications';
+      link.dataset.nav = 'my-applications';
+      document.querySelector('.site-header .nav')?.append(link);
+      const unread = applications.reduce((sum, item) => sum + (Number(item.unread) || 0), 0);
+      if (unread > 0 && !location.pathname.includes('/conversation')) {
+        const notice = document.createElement('aside');
+        notice.className = 'application-reply-notice';
+        notice.setAttribute('role', 'status');
+        const message = document.createElement('span');
+        message.textContent = unread === 1 ? 'You have a new reply from the Native Support Team.' : 'You have ' + unread + ' new replies from the Native Support Team.';
+        const open = document.createElement('a');
+        open.href = destination;
+        open.textContent = 'View application';
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.setAttribute('aria-label', 'Dismiss notification');
+        close.textContent = 'Dismiss';
+        close.addEventListener('click', () => notice.remove());
+        notice.append(message, open, close);
+        document.body.append(notice);
+      }
+    })
+    .catch(() => {});
 })();
