@@ -88,7 +88,7 @@
       state.detail = data.application;
       empty.hidden = true; workspace.hidden = false;
       document.getElementById('detail-reference').textContent = `${data.application.reference} / ${(data.application.roleLabel || data.application.role).toUpperCase()}`;
-      const first = data.application.answers.find(x => /name|alias/i.test(x.question))?.answer || data.application.role;
+      const first = data.application.fullName || data.application.answers.find(x => /name|alias/i.test(x.question))?.answer || data.application.role;
       document.getElementById('detail-title').textContent = first;
       document.getElementById('detail-subtitle').textContent = `Submitted ${new Date(data.application.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}`;
       const emailLink = document.getElementById('detail-email');
@@ -123,7 +123,7 @@
     const root = document.getElementById('owner-messages'); root.replaceChildren();
     messages.forEach(message => {
       const item = el('article', `owner-message owner-message--${message.sender}`);
-      item.append(el('span', 'owner-message-speaker', message.sender === 'owner' ? 'NATIVE ESPORTS' : message.sender === 'applicant' ? 'APPLICANT' : 'SYSTEM'));
+      item.append(el('span', 'owner-message-speaker', message.sender === 'owner' ? 'SUPPORT TEAM' : message.sender === 'applicant' ? 'APPLICANT' : 'SYSTEM'));
       item.append(el('p', '', message.body));
       item.append(el('time', '', new Date(message.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })));
       root.append(item);
