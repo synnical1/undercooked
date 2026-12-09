@@ -220,7 +220,7 @@ test('Rainbow Six Siege applications use the same secure browser session without
   assert.equal(response.status, 201);
   const created = await response.json();
   assert.equal(created.accessToken, undefined);
-  assert.match(created.conversationPath, /^\\/conversation\\/\\?ref=/);
+  assert.match(created.conversationPath, /^\/conversation\/\?ref=/);
   const cookie = (response.headers.get('set-cookie') || '').split(';')[0];
   assert.match(cookie, /^native_apps=/);
   const session = await (await fetch(`${api.base}/api/applications/session`, { headers: { Cookie: cookie } })).json();
