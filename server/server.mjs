@@ -527,7 +527,7 @@ const server = http.createServer(async (req, res) => {
       const role = roleConfig?.storedRole || '';
       const fullName = cleanString(input.fullName, 120);
       const applicantEmail = cleanString(input.email, 254).toLowerCase();
-      if (!role || !fullName || !emailValid(applicantEmail) || !Array.isArray(input.answers) || input.answers.length < 3 || input.answers.length > 14) {
+      if (!role || !fullName || !emailValid(applicantEmail) || !Array.isArray(input.answers) || input.answers.length < 3 || input.answers.length > 18) {
         return json(res, 400, { error: 'Add your full name, a valid email address and complete the application.' });
       }
       const duplicate = db.prepare('SELECT reference, token_hash FROM applications WHERE lower(email) = ? AND role_label = ? ORDER BY created_at DESC LIMIT 1').get(applicantEmail, roleConfig.label);
