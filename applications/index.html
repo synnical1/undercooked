@@ -63,7 +63,7 @@
             <label>First name<input id="app-first-name" name="firstName" type="text" autocomplete="given-name" maxlength="60" required></label>
             <label>Last name<input id="app-last-name" name="lastName" type="text" autocomplete="family-name" maxlength="60" required></label>
             <label>Email address<input id="app-email" name="email" type="email" autocomplete="email" maxlength="254" required></label>
-            <label>Phone number <span class="field-optional">Optional</span><input id="app-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
+            <label>Phone number<input id="app-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" pattern="[+()0-9 .-]{7,40}" required></label>
             <label class="identity-wide">Discord username<input id="app-discord" name="discord" type="text" autocomplete="off" maxlength="80" placeholder="Your Discord username" required></label>
           </div>
           <fieldset class="social-fieldset">
