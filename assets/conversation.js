@@ -73,7 +73,7 @@
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
     try {
-      const response = await fetch('/api/conversation/messages', {
+      const response = await fetch('/api/conversation/messages' + (referenceParam ? '?ref=' + encodeURIComponent(referenceParam) : ''), {
         method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, credentials: 'same-origin',
         body: JSON.stringify({ body })
       });
