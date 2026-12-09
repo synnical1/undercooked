@@ -7,28 +7,31 @@
     <div class="native-roster-heading"><div><div class="kicker">01 / THE STAFF</div><h2 id="coaches-heading">Coaches<em>.</em></h2></div><span class="roster-section-count">03 ROSTERED COACHES</span></div>
     <div id="coach-grid" class="native-roster-grid native-roster-grid--coaches" aria-live="polite"></div>
   </section>
-  <section class="wrap native-roster-section native-players" aria-labelledby="players-heading">
-    <div class="native-roster-heading"><div><div class="kicker">02 / THE LINEUP</div><h2 id="players-heading">Roster <em>directory.</em></h2></div><span id="player-count" class="roster-section-count">LOADING ROSTER</span></div>
+  <section class="wrap native-roster-section native-player-controls" aria-labelledby="players-heading">
+    <div class="native-roster-heading"><div><div class="kicker">02 / THE LINEUP</div><h2 id="players-heading">Competitive <em>divisions.</em></h2></div><span id="player-count" class="roster-section-count">05 FORTNITE / 06 SIEGE</span></div>
     <div class="native-roster-tools">
-      <label class="roster-search" for="roster-search"><span aria-hidden="true">⌕</span><input id="roster-search" type="search" placeholder="Search names or departments..." autocomplete="off"><kbd>/</kbd></label>
-      <div class="roster-filter-group" role="group" aria-label="Filter roster section">
-        <button type="button" class="roster-filter is-active" data-roster-filter="all" aria-pressed="true">Everyone</button>
-        <button type="button" class="roster-filter" data-roster-filter="players" aria-pressed="false">Players</button>
-        <button type="button" class="roster-filter" data-roster-filter="manager" aria-pressed="false">Managers</button>
-        <button type="button" class="roster-filter" data-roster-filter="coaches" aria-pressed="false">Coaches</button>
-        <button type="button" class="roster-filter" data-roster-filter="news" aria-pressed="false">News</button>
-        <button type="button" class="roster-filter" data-roster-filter="analyst" aria-pressed="false">Analysts</button>
-        <button type="button" class="roster-filter" data-roster-filter="creator" aria-pressed="false">Creators</button>
-        <button type="button" class="roster-filter" data-roster-filter="editor" aria-pressed="false">Editors</button>
-      </div>
-      <div class="roster-control-row">
-        <label class="roster-role-select"><span>ROLE</span><select id="roster-role-filter" aria-label="Filter by role"><option value="">All roles</option></select></label>
-        <label class="roster-sort-select"><span>SORT</span><select id="roster-sort" aria-label="Sort roster"><option value="random">Random order</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option></select></label>
-        <button id="roster-shuffle" class="roster-shuffle-button" type="button"><span aria-hidden="true">⤨</span> Shuffle</button>
-      </div>
+      <label class="roster-search" for="roster-search"><span aria-hidden="true">⌕</span><input id="roster-search" type="search" placeholder="Search player or staff name..." autocomplete="off"><kbd>/</kbd></label>
+      <label class="roster-role-select"><span>FILTER</span><select id="roster-role-filter" aria-label="Filter by role"><option value="">All roles</option></select></label>
     </div>
-    <div class="roster-results-line"><span id="roster-results">Showing the latest additions</span><span>SEARCH / FILTER / DISCOVER</span></div>
-    <div id="player-grid" class="native-roster-grid native-roster-grid--players" aria-live="polite"></div>
+    <div class="roster-results-line"><span id="roster-results">11 dual-game players</span><span>FORTNITE / RAINBOW SIX SIEGE</span></div>
+  </section>
+  <section class="wrap native-roster-section native-game-division native-game-division--fortnite" aria-labelledby="fortnite-heading">
+    <div class="native-roster-heading native-game-heading">
+      <div class="native-game-title"><img class="native-game-heading-logo" src="https://upload.wikimedia.org/wikipedia/commons/0/06/Fortnite_logo_padded.svg" alt="Fortnite" loading="lazy"><div class="kicker">03 / COMPETITIVE DIVISION</div><h2 id="fortnite-heading">Fortnite <em>Roster.</em></h2></div>
+      <span class="roster-section-count">05 PLAYERS</span>
+    </div>
+    <div id="fortnite-player-grid" class="native-roster-grid native-roster-grid--players" aria-live="polite"></div>
+  </section>
+  <section class="wrap native-roster-section native-game-division native-game-division--siege" aria-labelledby="siege-heading">
+    <div class="native-roster-heading native-game-heading">
+      <div class="native-game-title"><img class="native-game-heading-logo native-game-heading-logo--siege" src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Rainbow_Six_Siege_X_logo.svg" alt="Rainbow Six Siege X" loading="lazy"><div class="kicker">04 / COMPETITIVE DIVISION</div><h2 id="siege-heading">Rainbow Six <em>Siege.</em></h2></div>
+      <span class="roster-section-count">06 PLAYERS</span>
+    </div>
+    <div id="siege-player-grid" class="native-roster-grid native-roster-grid--players" aria-live="polite"></div>
+  </section>
+  <section class="wrap native-roster-section native-staff-directory" aria-labelledby="staff-heading">
+    <div class="native-roster-heading"><div><div class="kicker">05 / THE ORGANISATION</div><h2 id="staff-heading">Staff <em>directory.</em></h2></div><span class="roster-section-count">MANAGEMENT / ANALYSIS / NEWS</span></div>
+    <div id="staff-grid" class="native-roster-grid native-roster-grid--players" aria-live="polite"></div>
   </section>
   <section class="wrap directory-cta"><div><div class="kicker">NATIVE ESPORTS / ROSTER</div><h2>Earn your place.</h2><p>Put yourself forward to represent Native in Fortnite and Rainbow Six Siege. Applications are reviewed by the team.</p></div><a href="../applications/?role=player">Apply as a player</a></section>
   <dialog id="roster-profile-dialog" class="roster-profile-dialog" aria-labelledby="roster-profile-name">
@@ -37,9 +40,10 @@
     <div class="roster-profile-monogram" id="roster-profile-monogram">NV</div>
     <p class="roster-profile-department" id="roster-profile-department">PLAYER</p>
     <h2 id="roster-profile-name">NV8E Member</h2>
-    <p class="roster-profile-description" id="roster-profile-description">Member of Native Esports.</p>
-    <button id="roster-profile-copy" class="roster-profile-copy" type="button">COPY PLAYER TAG</button>
+    <p class="roster-profile-description" id="roster-profile-description">Dual-game roster member of Native Esports.</p>
+    <div class="roster-profile-games" id="roster-profile-games"></div>
+
   </dialog>
 </main>
-<footer class="footer"><div class="footer-main"><div class="footer-brand">NATIVE<br><span>ESPORTS</span></div><nav class="footer-links"><a href="../about/">About</a><a href="../team/">Roster</a><a href="../matches/">Matches</a><a href="../news/">News</a><a href="../partners/">Partners</a><a href="../achievements/">Achievements</a><a href="../applications/">Applications</a><a href="../merch/">Merch</a><a href="../faq/">FAQ</a><a href="../contact/">Contact</a> <a href="../privacy/">Privacy</a></nav><a class="footer-email" href="mailto:nativeesports.com@gmail.com">nativeesports.com@gmail.com</a></div><div class="footer-bottom"><span>© 2026 Native Esports</span><span>Fortnite Esports Organisation</span></div></footer>
+<footer class="footer"><div class="footer-main"><div class="footer-brand">NATIVE<br><span>ESPORTS</span></div><nav class="footer-links"><a href="../about/">About</a><a href="../team/">Roster</a><a href="../matches/">Matches</a><a href="../news/">News</a><a href="../partners/">Partners</a><a href="../achievements/">Achievements</a><a href="../applications/">Applications</a><a href="../merch/">Merch</a><a href="../faq/">FAQ</a><a href="../contact/">Contact</a> <a href="../privacy/">Privacy</a></nav><a class="footer-email" href="mailto:nativeesports.com@gmail.com">nativeesports.com@gmail.com</a></div><div class="footer-bottom"><span>© 2026 Native Esports</span><span>Fortnite &amp; Rainbow Six Siege Esports</span></div></footer>
 <script src="../assets/site.js" defer></script><script src="../assets/native-v11.js" defer></script><script src="../assets/native-v13.js" defer></script><script src="../assets/team-roster.js?v=23-editorial-player-identity" defer></script><script src="../assets/mobile-nav.js" defer></script><script src="../assets/native-experience.js?v=22-sharp-gold" defer></script></body></html>
