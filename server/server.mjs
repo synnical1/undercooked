@@ -13,11 +13,10 @@ const RESEND_API_KEY = process.env.NATIVE_RESEND_API_KEY || '';
 const FROM_EMAIL = process.env.NATIVE_FROM_EMAIL || '';
 const ROLE_CONFIG = {
   player: { storedRole: 'player', label: 'Fortnite Player' },
+  'siege-player': { storedRole: 'player', label: 'Rainbow Six Siege Player' },
   manager: { storedRole: 'manager', label: 'Manager' },
   coach: { storedRole: 'manager', label: 'Coach' },
   analyst: { storedRole: 'manager', label: 'Analyst' },
-  creator: { storedRole: 'manager', label: 'Content Creator' },
-  editor: { storedRole: 'manager', label: 'Video Editor' },
   sponsor: { storedRole: 'sponsor', label: 'Sponsor / Partner' },
 };
 const CONTENT_TYPES = new Set(['player', 'match', 'clip', 'news', 'partner', 'achievement']);
@@ -417,6 +416,8 @@ const server = http.createServer(async (req, res) => {
       if (!role || !fullName || !emailValid(applicantEmail) || !Array.isArray(input.answers) || input.answers.length < 3 || input.answers.length > 14) {
         return json(res, 400, { error: 'Add your full name, a valid email address and complete the application.' });
       }
+      const duplicate = db.prepare('SELECT reference FROM applications WHERE lower(email) = ? AND role_label = ? ORDER BY created_at DESC LIMIT 1').get(applicantEmail, roleConfig.label);
+      if (duplicate) return json(res, 409, { error: 'You have already submitted an application for this role.', existingReference: duplicate.reference });
       const answers = input.answers.map(item => ({ question: cleanString(item?.question, 180), answer: cleanString(item?.answer, 2500) }));
       if (answers.some(a => !a.question || !a.answer)) return json(res, 400, { error: 'Please answer every question.' });
       const id = crypto.randomUUID();
