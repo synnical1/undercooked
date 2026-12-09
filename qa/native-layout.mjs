@@ -50,9 +50,19 @@ try {
       await page.waitForTimeout(80);
       record(response?.status() === 200, viewport.name + ': ' + route + ' responds');
       if (route !== '/owner/') {
-        const primaryNav = page.locator('.site-header .nav');
-        record(await primaryNav.locator('[data-nav="team"]').innerText() === 'Roster', viewport.name + ': ' + route + ' uses Roster in primary navigation');
-        record(await primaryNav.locator('[data-nav="merch"]').innerText() === 'Merch', viewport.name + ': ' + route + ' exposes Merch in primary navigation');
+        const primaryNav = await page.evaluate(() => {
+          const nav = document.querySelector('.site-header .nav');
+          const roster = nav?.querySelector('[data-nav="team"]');
+          const merch = nav?.querySelector('[data-nav="merch"]');
+          return {
+            rosterText: roster?.textContent?.trim() || '',
+            rosterPath: roster ? new URL(roster.href).pathname : '',
+            merchText: merch?.textContent?.trim() || '',
+            merchPath: merch ? new URL(merch.href).pathname : ''
+          };
+        });
+        record(primaryNav.rosterText === 'Roster' && primaryNav.rosterPath.endsWith('/team/'), viewport.name + ': ' + route + ' uses Roster in primary navigation', JSON.stringify(primaryNav));
+        record(primaryNav.merchText === 'Merch' && primaryNav.merchPath.endsWith('/merch/'), viewport.name + ': ' + route + ' exposes Merch in primary navigation', JSON.stringify(primaryNav));
       }
 
       const state = await page.evaluate(() => {
