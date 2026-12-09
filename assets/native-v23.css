@@ -1452,3 +1452,11 @@ button,a{touch-action:manipulation}
 .application-game-logo--siege{width:145px;max-height:50px}
 .applications-page .chat-option--game .chat-option-copy{gap:8px}
 @media(max-width:600px){.application-game-logo--siege{width:132px}}
+
+.applications-page .chat-choice{
+  display:block;width:100%;min-height:48px;margin:8px 0 12px;padding:11px 14px;
+  border:1px solid #cbd8ce;border-radius:2px;background:#fff;color:#142119;
+  font:inherit;font-size:12px;line-height:1.45;accent-color:#174a34;
+}
+.applications-page .chat-choice:focus{border-color:#174a34;outline:2px solid rgba(23,74,52,.12);outline-offset:1px}
+.applications-page .chat-choice[hidden]{display:none!important}
