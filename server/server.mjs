@@ -710,7 +710,7 @@ const server = http.createServer(async (req, res) => {
       if (answers.some(a => !a.question || !a.answer)) return json(res, 400, { error: 'Please answer every question.' });
       if (role === 'player' || role === 'siege-player') {
         const gameName = role === 'player' ? 'Fortnite' : 'Rainbow Six Siege';
-        const verification = answers.find(item =>
+        const verificationAnswers = answers.filter(item =>
           item.question.toLowerCase().includes('automated verification') &&
           item.question.toLowerCase().includes(gameName.toLowerCase())
         );
@@ -718,7 +718,7 @@ const server = http.createServer(async (req, res) => {
           'Yes — I consent if automated verification becomes available',
           'No — manual verification please'
         ];
-        if (!verification || !allowedPreferences.includes(verification.answer)) {
+        if (verificationAnswers.length !== 1 || !allowedPreferences.includes(verificationAnswers[0].answer)) {
           return json(res, 400, { error: 'Choose either automated public-stat verification consent or manual verification.' });
         }
       }
