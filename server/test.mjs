@@ -26,7 +26,7 @@ async function startServer(port, ownerIps, extraEnv = {}) {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   if (!ready) { child.kill('SIGTERM'); throw new Error(`API did not start: ${stderr}`); }
-  return { child, base, dir, close: async () => { child.kill('SIGTERM'); await new Promise(resolve => { child.once('exit', resolve); setTimeout(resolve, 1500).unref(); }); await rm(dir, { recursive: true, force: true }); } };
+  return { child, base, dir, getStderr: () => stderr, close: async () => { child.kill('SIGTERM'); await new Promise(resolve => { child.once('exit', resolve); setTimeout(resolve, 1500).unref(); }); await rm(dir, { recursive: true, force: true }); } };
 }
 
 test('application submission, applicant chat and owner inbox work end-to-end', async t => {
@@ -457,7 +457,8 @@ test('Web Push subscriptions are private, session-bound and can cover multiple a
     headers: { 'Content-Type': 'application/json', Cookie: cookie },
     body: JSON.stringify({ endpoint: subscription.endpoint })
   });
-  assert.equal(removeApplicant.status, 200);
+  const removeBody = await removeApplicant.json();
+  assert.equal(removeApplicant.status, 200, JSON.stringify({ response: removeBody, serverLog: api.getStderr() }));
 
   const sessionResponse = await fetch(api.base + '/api/applications/session', { headers: { Cookie: cookie } });
   const session = await sessionResponse.json();
