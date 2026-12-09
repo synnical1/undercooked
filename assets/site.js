@@ -63,6 +63,45 @@
     });
   }
 
+
+  // Explicit, user-initiated Web Push opt-in. VAPID material is server-only.
+  function vapidBytes(value) {
+    const padding = '='.repeat((4 - value.length % 4) % 4);
+    const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = atob(base64);
+    return Uint8Array.from(raw, character => character.charCodeAt(0));
+  }
+  async function enableNativePush(kind) {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      throw new Error('This browser does not support background notifications.');
+    }
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') throw new Error('Allow notifications in your browser settings to receive replies.');
+    const keyResponse = await fetch('/api/push/public-key', { cache: 'no-store' });
+    const keyData = await keyResponse.json();
+    if (!keyResponse.ok || !keyData.publicKey) throw new Error(keyData.error || 'Native browser notifications are not configured yet.');
+    const registration = await navigator.serviceWorker.register('/service-worker.js', { scope: '/' });
+    await navigator.serviceWorker.ready;
+    const existing = await registration.pushManager.getSubscription();
+    const subscription = existing || await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: vapidBytes(keyData.publicKey)
+    });
+    const response = await fetch('/api/push/' + kind, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ subscription: subscription.toJSON() })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Unable to enable browser notifications.');
+    return data;
+  }
+  window.NativePush = Object.freeze({
+    enableApplicant: () => enableNativePush('applicant'),
+    enableOwner: () => enableNativePush('owner')
+  });
+
   // Applicant sessions are restored through an HttpOnly cookie; no private token is placed in the URL.
   fetch('/api/applications/session', { credentials: 'same-origin', cache: 'no-store' })
     .then(response => response.ok ? response.json() : null)
@@ -76,7 +115,29 @@
       link.textContent = 'My Applications';
       link.className = 'nav-my-applications';
       link.dataset.nav = 'my-applications';
-      document.querySelector('.site-header .nav')?.append(link);
+      const navigation = document.querySelector('.site-header .nav');
+      navigation?.append(link);
+      const alertButton = document.createElement('button');
+      alertButton.type = 'button';
+      alertButton.className = 'nav-notification-enable';
+      alertButton.textContent = 'Enable alerts';
+      alertButton.setAttribute('aria-label', 'Enable Native application reply notifications');
+      alertButton.addEventListener('click', async () => {
+        alertButton.disabled = true;
+        const oldLabel = alertButton.textContent;
+        alertButton.textContent = 'Enabling…';
+        try {
+          await window.NativePush.enableApplicant();
+          alertButton.textContent = 'Alerts enabled';
+        } catch (error) {
+          alertButton.textContent = error.message;
+          alertButton.title = error.message;
+          alertButton.disabled = false;
+          return;
+        }
+        alertButton.disabled = false;
+      });
+      navigation?.append(alertButton);
       const unread = applications.reduce((sum, item) => sum + (Number(item.unread) || 0), 0);
       if (unread > 0 && !location.pathname.includes('/conversation')) {
         const notice = document.createElement('aside');
@@ -92,7 +153,20 @@
         close.setAttribute('aria-label', 'Dismiss notification');
         close.textContent = 'Dismiss';
         close.addEventListener('click', () => notice.remove());
-        notice.append(message, open, close);
+        const enable = document.createElement('button');
+        enable.type = 'button';
+        enable.textContent = 'Enable notifications';
+        enable.addEventListener('click', async () => {
+          enable.disabled = true;
+          try {
+            await window.NativePush.enableApplicant();
+            enable.textContent = 'Notifications enabled';
+          } catch (error) {
+            enable.disabled = false;
+            enable.textContent = error.message;
+          }
+        });
+        notice.append(message, open, enable, close);
         document.body.append(notice);
       }
     })
