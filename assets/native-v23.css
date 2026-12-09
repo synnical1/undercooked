@@ -1985,3 +1985,7 @@ body.application-body>.footer{display:block!important}
   *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
   .motion-ready [data-reveal]{opacity:1!important;transform:none!important}
 }
+
+
+/* Preserve the publishers' actual game wordmarks without recolouring or stylising them. */
+.native-game-heading-logo,.roster-game-logo,.roster-card-game-logo,.roster-profile-game-logo,.application-game-logo{filter:none!important}

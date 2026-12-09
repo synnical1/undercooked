@@ -217,6 +217,8 @@ try {
         record(await page.locator('#chat-choice').isVisible(), viewport.name + ': Fortnite verification preference appears');
         record(await page.locator('#chat-choice-consent').isVisible(), viewport.name + ': Fortnite verification uses an agreement checkbox');
         record(await page.locator('#chat-choice-manual').isVisible(), viewport.name + ': Fortnite offers manual verification');
+        const currentSiegeLogo = await page.locator('.application-game-logo--siege').getAttribute('src');
+        record(currentSiegeLogo?.includes('R6_Siege_Logo_V2_header.png'), viewport.name + ': application uses current Ubisoft Rainbow Six Siege wordmark');
         await page.locator('#chat-choice-consent').check();
         record(await page.locator('#chat-choice-manual').getAttribute('aria-pressed') === 'false', viewport.name + ': agreeing selects automated verification preference');
         await page.locator('#chat-choice-manual').click();
@@ -271,6 +273,8 @@ try {
           dual: [...document.querySelectorAll('.native-roster-card--player .roster-card-marker')].every(el => el.textContent.trim() === 'DUAL PLAYER')
         }));
         record(counts.fortnite === 5 && counts.siege === 6, viewport.name + ': roster split is five Fortnite and six Siege', JSON.stringify(counts));
+        const currentRosterSiegeLogo = await page.locator('.native-game-heading-logo--siege').getAttribute('src');
+        record(currentRosterSiegeLogo?.includes('R6_Siege_Logo_V2_header.png'), viewport.name + ': roster uses current Ubisoft Rainbow Six Siege wordmark');
         record(counts.dual, viewport.name + ': all roster cards display Dual Player');
         await page.locator('#roster-role-filter').selectOption('coach');
         record(await page.locator('#coach-grid .native-roster-card--staff').count() === 3, viewport.name + ': coach role filter returns exactly three coaches');
