@@ -112,6 +112,30 @@ function contentInput(input, defaults = {}) {
   return { type, title, slug, summary, body, tag, url, imageUrl, eventDate, status, featured };
 }
 function randomToken() { return crypto.randomBytes(32).toString('base64url'); }
+
+function loadApplicationIpSecret() {
+  const configured = process.env.NATIVE_APP_IP_HASH_SECRET;
+  if (configured && configured.length >= 32) return Buffer.from(configured, 'utf8');
+  const keyPath = path.join(path.dirname(DB_PATH), 'application-ip-hash.key');
+  try {
+    return fs.readFileSync(keyPath);
+  } catch {}
+  const generated = crypto.randomBytes(32);
+  try {
+    fs.writeFileSync(keyPath, generated, { mode: 0o600, flag: 'wx' });
+    return generated;
+  } catch (error) {
+    if (error.code === 'EEXIST') return fs.readFileSync(keyPath);
+    throw error;
+  }
+}
+const APPLICATION_IP_HASH_SECRET = loadApplicationIpSecret();
+function applicationIpHash(ip) {
+  const normalized = normalizeIp(ip);
+  return normalized
+    ? crypto.createHmac('sha256', APPLICATION_IP_HASH_SECRET).update(normalized).digest('hex')
+    : '';
+}
 function tokenHash(token) { return crypto.createHash('sha256').update(token).digest('hex'); }
 function parseBearer(req) {
   const match = /^Bearer\s+([A-Za-z0-9_-]{40,100})$/i.exec(req.headers.authorization || '');
@@ -186,6 +210,13 @@ db.exec(`
     expires_at TEXT NOT NULL,
     attempts INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS application_network_roles (
+    ip_hash TEXT NOT NULL,
+    role_label TEXT NOT NULL,
+    application_id TEXT NOT NULL UNIQUE REFERENCES applications(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (ip_hash, role_label)
   );
   CREATE INDEX IF NOT EXISTS messages_application_idx ON messages(application_id, id);
   CREATE INDEX IF NOT EXISTS applications_activity_idx ON applications(archived, updated_at DESC);
@@ -539,6 +570,18 @@ const server = http.createServer(async (req, res) => {
           requiresRecovery: !currentSessionCanAccess
         });
       }
+      const ipHash = applicationIpHash(ip);
+      const networkDuplicate = ipHash
+        ? db.prepare(`SELECT a.reference FROM application_network_roles n
+            JOIN applications a ON a.id = n.application_id
+            WHERE n.ip_hash = ? AND n.role_label = ? LIMIT 1`).get(ipHash, roleConfig.label)
+        : null;
+      if (networkDuplicate) {
+        return json(res, 409, {
+          error: 'An application for this role has already been submitted from this network.',
+          sharedNetworkBlock: true
+        });
+      }
       const answers = input.answers.map(item => ({ question: cleanString(item?.question, 180), answer: cleanString(item?.answer, 2500) }));
       if (answers.some(a => !a.question || !a.answer)) return json(res, 400, { error: 'Please answer every question.' });
       const id = crypto.randomUUID();
@@ -549,10 +592,13 @@ const server = http.createServer(async (req, res) => {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
       const insertMessage = db.prepare(`INSERT INTO messages (application_id, sender, body, created_at, read_by_owner, read_by_applicant)
         VALUES (?, ?, ?, ?, ?, ?)`);
+      const insertNetworkGuard = db.prepare(`INSERT INTO application_network_roles (ip_hash, role_label, application_id, created_at)
+        VALUES (?, ?, ?, ?)`);
       db.exec('BEGIN IMMEDIATE');
       try {
         tx.run(id, reference, role, roleConfig.label, fullName, applicantEmail, JSON.stringify(answers), tokenHash(token), time, time);
         insertMessage.run(id, 'system', 'Your application has been received. This is your private conversation with Native Esports. Return through My Applications in the browser you used to apply.', time, 0, 1);
+        if (ipHash) insertNetworkGuard.run(ipHash, roleConfig.label, id, time);
         db.exec('COMMIT');
       } catch (error) {
         db.exec('ROLLBACK');
