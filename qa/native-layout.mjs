@@ -168,7 +168,8 @@ try {
       if (route === '/applications/' || route === '/conversation/') {
         record(await page.locator('.native-support-button').count() === 1, viewport.name + ': Support remains available in site navigation');
         const supportBox = await page.locator('.native-support-button').boundingBox();
-        const chatBox = await page.locator('.chat-panel').boundingBox();
+        const chatSelector = route === '/applications/' ? '.chat-panel' : '.conversation-shell';
+        const chatBox = await page.locator(chatSelector).boundingBox();
         const supportClear = !supportBox || !chatBox || supportBox.x + supportBox.width <= chatBox.x ||
           chatBox.x + chatBox.width <= supportBox.x || supportBox.y + supportBox.height <= chatBox.y ||
           chatBox.y + chatBox.height <= supportBox.y;
