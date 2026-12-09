@@ -41,6 +41,7 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
     { question: 'Why do you want to represent Native?', answer: 'I want to compete and improve.' },
     { question: 'What are your ambitions as a competitor?', answer: 'Qualify for events.' },
     { question: 'How can we contact you?', answer: 'player#0001' },
+    { question: 'Would you consent to automated verification of your publicly available Fortnite statistics if a supported verification service is enabled?', answer: 'Yes — I consent if automated verification becomes available' }
   ];
   const createdRes = await fetch(`${api.base}/api/applications`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'player', fullName: 'Alex Example', email: 'alex@example.test', phone: '07123456789', answers }) });
   assert.equal(createdRes.status, 201);
@@ -55,7 +56,7 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
   assert.equal(conversationRes.status, 200);
   const conversation = await conversationRes.json();
   assert.equal(conversation.application.role, 'player');
-  assert.equal(conversation.application.answers.length, 8);
+  assert.equal(conversation.application.answers.length, 9);
   assert.equal(conversation.application.fullName, 'Alex Example');
   assert.equal(conversation.application.email, 'alex@example.test');
 
@@ -223,7 +224,8 @@ test('Rainbow Six Siege applications use the same secure browser session without
     { question: 'Ubisoft username', answer: 'SiegePlayer' },
     { question: 'Rainbow Six Siege Tracker profile link', answer: 'https://r6.tracker.network/profile/pc/SiegePlayer' },
     { question: 'Best tournament placement', answer: '2nd' },
-    { question: 'Tournament name', answer: 'Community Cup' }
+    { question: 'Tournament name', answer: 'Community Cup' },
+    { question: 'Would you consent to automated verification of your publicly available Rainbow Six Siege statistics if a supported verification service is enabled?', answer: 'No — manual verification please' }
   ];
   const response = await fetch(`${api.base}/api/applications`, {
     method: 'POST',
@@ -271,7 +273,8 @@ test('email recovery restores all application access and invalidates the old bro
   const answers = [
     { question: 'What is your Epic username?', answer: 'RecoveryPlayer' },
     { question: 'Tracker profile', answer: 'https://tracker.gg/fortnite/profile/epic/recoveryplayer/overview' },
-    { question: 'Power Ranking', answer: '1200' }
+    { question: 'Power Ranking', answer: '1200' },
+    { question: 'Would you consent to automated verification of your publicly available Fortnite statistics if a supported verification service is enabled?', answer: 'Yes — I consent if automated verification becomes available' }
   ];
   const createdRes = await fetch(api.base + '/api/applications', {
     method: 'POST',
@@ -386,7 +389,8 @@ test('Web Push subscriptions are private, session-bound and can cover multiple a
   const firstAnswers = [
     { question: 'Epic username', answer: 'PushPlayer' },
     { question: 'Tracker profile', answer: 'https://tracker.gg/fortnite/profile/epic/pushplayer/overview' },
-    { question: 'Power Ranking', answer: '900' }
+    { question: 'Power Ranking', answer: '900' },
+    { question: 'Would you consent to automated verification of your publicly available Fortnite statistics if a supported verification service is enabled?', answer: 'Yes — I consent if automated verification becomes available' }
   ];
   const firstResponse = await fetch(api.base + '/api/applications', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -474,7 +478,8 @@ test('applications require a valid contact phone number', async t => {
   const answers = [
     { question: 'Epic username', answer: 'PhoneRequired' },
     { question: 'Tracker profile', answer: 'https://tracker.gg/fortnite/profile/epic/phonerequired/overview' },
-    { question: 'Power Ranking', answer: '100' }
+    { question: 'Power Ranking', answer: '100' },
+    { question: 'Would you consent to automated verification of your publicly available Fortnite statistics if a supported verification service is enabled?', answer: 'No — manual verification please' }
   ];
   const submit = (phone, email) => fetch(api.base + '/api/applications', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -486,4 +491,38 @@ test('applications require a valid contact phone number', async t => {
   assert.equal(invalid.status, 400);
   const valid = await submit('+44 7700 900123', 'valid-phone@example.test');
   assert.equal(valid.status, 201);
+});
+
+
+test('game applications require an explicit valid public-stat verification preference', async t => {
+  const api = await startServer(43188, '127.0.0.1');
+  t.after(api.close);
+  const baseAnswers = [
+    { question: 'Game username', answer: 'VerificationPlayer' },
+    { question: 'Public tracker profile', answer: 'https://tracker.gg/example/profile' }
+  ];
+  const submit = (role, preference, email, includeQuestion = true) => fetch(api.base + '/api/applications', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      role,
+      fullName: 'Verification Player',
+      email,
+      phone: '07123456789',
+      answers: baseAnswers.concat(includeQuestion ? [{
+        question: role === 'player'
+          ? 'Would you consent to automated verification of your publicly available Fortnite statistics if a supported verification service is enabled?'
+          : 'Would you consent to automated verification of your publicly available Rainbow Six Siege statistics if a supported verification service is enabled?',
+        answer: preference
+      }] : [])
+    })
+  });
+  const missing = await submit('player', '', 'missing-consent@example.test', false);
+  assert.equal(missing.status, 400);
+  const invalid = await submit('player', 'Yes, anything is fine', 'invalid-consent@example.test');
+  assert.equal(invalid.status, 400);
+  const manualFortnite = await submit('player', 'No — manual verification please', 'manual-fortnite@example.test');
+  assert.equal(manualFortnite.status, 201);
+  const manualSiege = await submit('siege-player', 'No — manual verification please', 'manual-siege@example.test');
+  assert.equal(manualSiege.status, 201);
 });
