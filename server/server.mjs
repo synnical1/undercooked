@@ -708,8 +708,8 @@ const server = http.createServer(async (req, res) => {
       }
       const answers = input.answers.map(item => ({ question: cleanString(item?.question, 180), answer: cleanString(item?.answer, 2500) }));
       if (answers.some(a => !a.question || !a.answer)) return json(res, 400, { error: 'Please answer every question.' });
-      if (role === 'player' || role === 'siege-player') {
-        const gameName = role === 'player' ? 'Fortnite' : 'Rainbow Six Siege';
+      if (roleConfig.label === 'Fortnite Player' || roleConfig.label === 'Rainbow Six Siege Player') {
+        const gameName = roleConfig.label === 'Fortnite Player' ? 'Fortnite' : 'Rainbow Six Siege';
         const verificationAnswers = answers.filter(item =>
           item.question.toLowerCase().includes('automated verification') &&
           item.question.toLowerCase().includes(gameName.toLowerCase())
