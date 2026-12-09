@@ -27,6 +27,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check server/server.mjs
+          node --check service-worker.js
           node --check assets/site.js
           node --check assets/mobile-nav.js
           node --check assets/application-chat.js
@@ -36,6 +37,8 @@ jobs:
           node --check assets/team-roster.js
           node --check assets/native-experience.js
           node --check assets/recruitment-countdown.js
+      - name: Install API runtime dependencies
+        run: npm install --no-save web-push@4.0.0
       - name: Run API and access-control tests
         run: node --test server/test.mjs
       - name: Validate release files
