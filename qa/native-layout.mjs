@@ -102,6 +102,29 @@ try {
           viewportWidth: innerWidth,
           controlsOutOfBounds: outOfBounds,
           headingOverlaps: overlaps,
+          textOverlaps: (() => {
+            const candidates = [...document.querySelectorAll('h1,h2,h3,p,label,button,a')].filter(el => visible(el) && (el.innerText || '').trim());
+            const topLevel = candidates.filter(el => !candidates.some(other => other !== el && other.contains(el)));
+            const collisions = [];
+            for (let i = 0; i < topLevel.length; i++) {
+              for (let j = i + 1; j < topLevel.length; j++) {
+                const a = topLevel[i], b = topLevel[j];
+                const ar = a.getBoundingClientRect(), br = b.getBoundingClientRect();
+                const x = Math.min(ar.right, br.right) - Math.max(ar.left, br.left);
+                const y = Math.min(ar.bottom, br.bottom) - Math.max(ar.top, br.top);
+                if (x > 3 && y > 3) collisions.push((a.innerText || '').trim().slice(0, 36) + ' / ' + (b.innerText || '').trim().slice(0, 36));
+              }
+            }
+            return collisions;
+          })(),
+          clippedText: (() => {
+            const candidates = [...document.querySelectorAll('h1,h2,h3,p,label,button,a')].filter(el => visible(el) && (el.innerText || '').trim());
+            return candidates.filter(el => {
+              const style = getComputedStyle(el);
+              return (style.overflowX === 'hidden' && el.scrollWidth > el.clientWidth + 2) ||
+                     (style.overflowY === 'hidden' && el.scrollHeight > el.clientHeight + 2);
+            }).map(el => (el.innerText || '').trim().slice(0, 48));
+          })(),
           visibleArrows: /[↗↘➜➝→➤]/u.test(document.body.innerText),
           appOverflow
         };
@@ -110,6 +133,8 @@ try {
       record(state.scrollWidth <= state.viewportWidth + 1, viewport.name + ': ' + route + ' has no horizontal page overflow', JSON.stringify({ scrollWidth: state.scrollWidth, viewportWidth: state.viewportWidth }));
       record(state.controlsOutOfBounds.length === 0, viewport.name + ': ' + route + ' controls stay inside viewport', JSON.stringify(state.controlsOutOfBounds));
       record(state.headingOverlaps.length === 0, viewport.name + ': ' + route + ' headings do not collide', JSON.stringify(state.headingOverlaps));
+      record(state.textOverlaps.length === 0, viewport.name + ': ' + route + ' visible text blocks do not overlap', JSON.stringify(state.textOverlaps));
+      record(state.clippedText.length === 0, viewport.name + ': ' + route + ' visible text is not clipped', JSON.stringify(state.clippedText));
       record(!state.visibleArrows, viewport.name + ': ' + route + ' contains no decorative arrow glyphs');
       if (route === '/') {
         const hierarchy = await page.evaluate(() => {
