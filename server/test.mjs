@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
+import { randomBytes } from 'node:crypto';
+import webPush from 'web-push';
 import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -368,4 +370,97 @@ test('affiliated website support creates a priority Support Team conversation in
   assert.equal(ownerData.applications.length, 1);
   assert.equal(ownerData.applications[0].priority, true);
   assert.equal(ownerData.applications[0].role, 'Website Support');
+});
+
+
+test('Web Push subscriptions are private, session-bound and can cover multiple applications', async t => {
+  const vapid = webPush.generateVAPIDKeys();
+  const api = await startServer(43186, '127.0.0.1', {
+    NATIVE_VAPID_PUBLIC_KEY: vapid.publicKey,
+    NATIVE_VAPID_PRIVATE_KEY: vapid.privateKey,
+    NATIVE_VAPID_SUBJECT: 'mailto:test@example.test'
+  });
+  t.after(api.close);
+
+  const firstAnswers = [
+    { question: 'Epic username', answer: 'PushPlayer' },
+    { question: 'Tracker profile', answer: 'https://tracker.gg/fortnite/profile/epic/pushplayer/overview' },
+    { question: 'Power Ranking', answer: '900' }
+  ];
+  const firstResponse = await fetch(api.base + '/api/applications', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ role: 'player', fullName: 'Push Example', email: 'push@example.test', answers: firstAnswers })
+  });
+  assert.equal(firstResponse.status, 201);
+  const firstCreated = await firstResponse.json();
+  let cookie = (firstResponse.headers.get('set-cookie') || '').split(';')[0];
+
+  const secondAnswers = [
+    { question: 'Game or department', answer: 'Both' },
+    { question: 'Management experience', answer: 'Two years' },
+    { question: 'Availability', answer: 'Weekends' }
+  ];
+  const secondResponse = await fetch(api.base + '/api/applications', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie },
+    body: JSON.stringify({ role: 'manager', fullName: 'Push Example', email: 'push@example.test', answers: secondAnswers })
+  });
+  assert.equal(secondResponse.status, 201);
+  const secondCreated = await secondResponse.json();
+  cookie = (secondResponse.headers.get('set-cookie') || '').split(';')[0];
+
+  const keyResponse = await fetch(api.base + '/api/push/public-key');
+  assert.equal(keyResponse.status, 200);
+  assert.equal((await keyResponse.json()).publicKey, vapid.publicKey);
+
+  const subscription = {
+    endpoint: 'https://push.example.test/subscription/applicant-1',
+    keys: {
+      p256dh: randomBytes(65).toString('base64url'),
+      auth: randomBytes(16).toString('base64url')
+    }
+  };
+  const applicantResponse = await fetch(api.base + '/api/push/applicant', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: cookie },
+    body: JSON.stringify({ subscription })
+  });
+  assert.equal(applicantResponse.status, 201);
+  assert.equal((await applicantResponse.json()).linkedApplications, 2);
+
+  const ownerSubscription = {
+    endpoint: 'https://push.example.test/subscription/owner-1',
+    keys: {
+      p256dh: randomBytes(65).toString('base64url'),
+      auth: randomBytes(16).toString('base64url')
+    }
+  };
+  const ownerResponse = await fetch(api.base + '/api/push/owner', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Real-IP': '127.0.0.1' },
+    body: JSON.stringify({ subscription: ownerSubscription })
+  });
+  assert.equal(ownerResponse.status, 201);
+
+  const invalidOwner = await fetch(api.base + '/api/push/owner', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Real-IP': '203.0.113.99' },
+    body: JSON.stringify({ subscription: {
+      endpoint: 'https://push.example.test/subscription/owner-2',
+      keys: ownerSubscription.keys
+    } })
+  });
+  assert.equal(invalidOwner.status, 403);
+
+  const removeApplicant = await fetch(api.base + '/api/push/unsubscribe', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: cookie },
+    body: JSON.stringify({ endpoint: subscription.endpoint })
+  });
+  assert.equal(removeApplicant.status, 200);
+
+  const sessionResponse = await fetch(api.base + '/api/applications/session', { headers: { Cookie: cookie } });
+  const session = await sessionResponse.json();
+  assert.equal(session.applications.length, 2);
+  assert.equal(session.applications[0].reference, secondCreated.reference);
+  assert.ok(session.applications.some(item => item.reference === firstCreated.reference));
 });
