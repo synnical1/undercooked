@@ -87,6 +87,27 @@
           <p id="identification-error" class="application-form-error" role="status" aria-live="polite"></p>
           <button type="submit" class="chat-send identity-continue">Continue to application type</button>
         </form>
+
+        <div class="application-recovery-entry">
+          <button type="button" id="application-recovery-open" class="application-recovery-open">Find an existing application</button>
+        </div>
+        <section id="application-recovery-panel" class="application-recovery-panel" hidden aria-labelledby="application-recovery-title">
+          <div class="application-step-heading">
+            <span class="kicker">APPLICATION RECOVERY</span>
+            <h2 id="application-recovery-title">Find your application.</h2>
+            <p>Enter the email address you used when applying. We'll send a one-time code to restore access to your applications.</p>
+          </div>
+          <form id="application-recovery-request" class="application-recovery-form">
+            <label>Email address<input id="application-recovery-email" type="email" autocomplete="email" required maxlength="254"></label>
+            <button type="submit" class="chat-send">Send verification code</button>
+          </form>
+          <form id="application-recovery-verify" class="application-recovery-form" hidden>
+            <label>Six-digit verification code<input id="application-recovery-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label>
+            <button type="submit" class="chat-send">Restore access</button>
+          </form>
+          <p id="application-recovery-status" class="application-form-error" role="status" aria-live="polite"></p>
+          <div id="application-recovery-results" class="application-recovery-results"></div>
+        </section>
       </section>
 
       <div id="chat-options" class="chat-options" hidden>
