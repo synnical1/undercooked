@@ -273,7 +273,7 @@ function authApplication(req) {
   const requestUrl = new URL(req.url, 'http://native.local');
   const wantedReference = cleanString(requestUrl.searchParams.get('ref') || '', 40);
   for (const token of tokens) {
-    const row = db.prepare(`SELECT id, reference, role, role_label, full_name, email, answers_json, status, created_at, updated_at, chat_ended_at
+    const row = db.prepare(`SELECT id, reference, role, role_label, full_name, email, answers_json, status, priority, created_at, updated_at, chat_ended_at
       FROM applications WHERE token_hash = ?`).get(tokenHash(token));
     if (row && (!wantedReference || row.reference === wantedReference)) return row;
   }
