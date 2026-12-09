@@ -1295,3 +1295,64 @@ button,a{touch-action:manipulation}
  .applications-page .chat-options{grid-template-columns:1fr!important}
 }
 @media(prefers-reduced-motion:reduce){.social-platform{transition:none}}
+
+
+/* V26 — cookie controls, application session links and reply notices. */
+.nav-my-applications{
+  flex:0 0 auto!important;
+  color:#dce9df!important;
+  font-size:8px!important;font-weight:850!important;letter-spacing:.1em!important;
+  text-transform:uppercase;white-space:nowrap;
+  border-bottom:1px solid rgba(183,209,191,.42);
+}
+.nav-my-applications:hover{color:#fff!important;border-color:#fff!important}
+.application-reply-notice{
+  position:fixed;z-index:160;right:24px;bottom:24px;
+  display:flex;align-items:center;gap:16px;max-width:min(560px,calc(100vw - 32px));
+  padding:14px 16px;background:#0d2418;color:#fff;
+  border-left:3px solid #b7d1bf;box-shadow:0 12px 38px rgba(10,28,18,.22);
+  font-size:12px;line-height:1.5;
+}
+.application-reply-notice a{flex:0 0 auto;color:#dce9df;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.application-reply-notice button{flex:0 0 auto;border:0;background:transparent;color:#b7d1bf;font-size:10px;cursor:pointer}
+.existing-application-link{display:inline-block;margin:8px 0 0;color:#174a34;font-size:11px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.cookie-consent-overlay{
+  position:fixed;inset:0;z-index:3000;display:grid;place-items:center;
+  padding:22px;background:rgba(7,20,12,.62);backdrop-filter:blur(5px);
+}
+.cookie-consent-dialog{
+  width:min(510px,100%);max-height:min(90dvh,720px);overflow:auto;
+  padding:clamp(22px,4vw,34px);background:#fff;color:#142119;
+  border-top:4px solid #174a34;box-shadow:0 24px 80px rgba(0,0,0,.25);
+}
+.cookie-consent-top{display:grid;gap:12px}
+.cookie-consent-brand{color:#174a34;font-size:8px;font-weight:900;letter-spacing:.18em}
+.cookie-consent-top h2{margin:0;color:#142119;font-size:clamp(25px,4vw,34px);letter-spacing:-.045em;line-height:1.05}
+.cookie-consent-top p{margin:0;color:#5f6c63;font-size:12px;line-height:1.75}
+.cookie-consent-category{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  margin-top:16px;padding:14px 0;border-top:1px solid #dfe8e1;
+}
+.cookie-consent-category-copy,.cookie-consent-category>div{display:grid;gap:4px;min-width:0}
+.cookie-consent-category strong{color:#203329;font-size:11px}
+.cookie-consent-category span{color:#69776d;font-size:10px;line-height:1.5}
+.cookie-consent-always{flex:0 0 auto;color:#174a34!important;font-size:9px!important;font-weight:850}
+.cookie-consent-toggle input{width:16px;height:16px;flex:0 0 auto;accent-color:#174a34}
+.cookie-consent-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.cookie-consent-actions button{
+  min-height:42px;padding:0 14px;border:1px solid #174a34;border-radius:2px;
+  font-size:9px;font-weight:850;letter-spacing:.06em;cursor:pointer;
+}
+.cookie-consent-accept,.cookie-consent-save{background:#174a34;color:#fff}
+.cookie-consent-decline,.cookie-consent-manage{background:#fff;color:#174a34}
+.cookie-consent-actions button:hover{background:#24583d;color:#fff}
+.cookie-consent-actions button:focus-visible{outline:2px solid #174a34;outline-offset:3px}
+.cookie-consent-note{margin:15px 0 0;color:#7a887e;font-size:9px;line-height:1.6}
+@media(max-width:600px){
+ .cookie-consent-overlay{padding:12px}
+ .cookie-consent-dialog{max-height:92dvh;padding:20px}
+ .cookie-consent-actions{display:grid;grid-template-columns:1fr 1fr}
+ .cookie-consent-actions .cookie-consent-manage,.cookie-consent-actions .cookie-consent-save{grid-column:1/-1}
+ .application-reply-notice{right:12px;bottom:12px;align-items:flex-start;flex-direction:column;gap:7px}
+}
+@media(prefers-reduced-motion:reduce){.cookie-consent-overlay{backdrop-filter:none}}
