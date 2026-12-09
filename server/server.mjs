@@ -11,6 +11,7 @@ const allowedIps = new Set((process.env.OWNER_ALLOWED_IPS || '').split(',').map(
 const email = 'nativeesports.com@gmail.com';
 const RESEND_API_KEY = process.env.NATIVE_RESEND_API_KEY || '';
 const FROM_EMAIL = process.env.NATIVE_FROM_EMAIL || '';
+const RESEND_API_URL = process.env.NATIVE_RESEND_API_URL || 'https://api.resend.com/emails';
 const ROLE_CONFIG = {
   player: { storedRole: 'player', label: 'Fortnite Player' },
   'siege-player': { storedRole: 'player', label: 'Rainbow Six Siege Player' },
@@ -73,7 +74,7 @@ function emailEscape(value) {
 async function sendEmail(to, subject, textBody, htmlBody = '') {
   if (!RESEND_API_KEY || !FROM_EMAIL || !emailValid(to) || !emailValid(FROM_EMAIL)) return false;
   try {
-    const response = await fetch('https://api.resend.com/emails', {
+    const response = await fetch(RESEND_API_URL, {
       method: 'POST',
       headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from: FROM_EMAIL, to: [to], subject, text: textBody, ...(htmlBody ? { html: htmlBody } : {}) }),
@@ -473,7 +474,7 @@ const server = http.createServer(async (req, res) => {
       const input = await readJson(req, 2048);
       const applicantEmail = cleanString(input.email, 254).toLowerCase();
       const code = cleanString(input.code, 6);
-      if (!emailValid(applicantEmail) || !/^\\d{6}$/.test(code)) {
+      if (!emailValid(applicantEmail) || !/^\d{6}$/.test(code)) {
         return json(res, 400, { error: 'Enter the email address and six-digit code.' });
       }
       if (!rateLimit(`recovery-verify-ip:${clientIp(req)}`, 12, 15 * 60 * 1000)) {
