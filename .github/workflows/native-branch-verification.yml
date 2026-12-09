@@ -34,6 +34,9 @@ jobs:
           node --check assets/site-content.js
           node --check assets/team-roster.js
           node --check qa/native-layout.mjs
+          node --check assets/owner.js
+          node --check service-worker.js
+          bash -n deploy/remote-release.sh
       - name: Install API and browser test dependencies
         run: npm install --no-save web-push@4.0.0 playwright@1.55.0
       - name: Run API regression suite five times
