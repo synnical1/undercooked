@@ -232,7 +232,7 @@ test('Rainbow Six Siege applications use the same secure browser session without
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ role: 'siege-player', fullName: 'Sam Example', email: 'sam@example.test', phone: '07123456789', answers })
   });
-  assert.equal(response.status, 201);
+  assert.equal(response.status, 201, JSON.stringify(await response.clone().json()));
   const created = await response.json();
   assert.equal(created.accessToken, undefined);
   assert.match(created.conversationPath, /^\/conversation\/\?ref=/);
@@ -501,15 +501,17 @@ test('game applications require an explicit valid public-stat verification prefe
     { question: 'Game username', answer: 'VerificationPlayer' },
     { question: 'Public tracker profile', answer: 'https://tracker.gg/example/profile' }
   ];
+  let requestNumber = 0;
   const submit = (role, preference, email, includeQuestion = true, duplicateQuestion = false) => {
     const question = role === 'player'
       ? 'Would you consent to automated verification of your publicly available Fortnite statistics if a supported verification service is enabled?'
       : 'Would you consent to automated verification of your publicly available Rainbow Six Siege statistics if a supported verification service is enabled?';
     const consentAnswers = includeQuestion ? [{ question, answer: preference }] : [];
     if (duplicateQuestion) consentAnswers.push({ question, answer: 'No — manual verification please' });
+    const testIp = '203.0.113.' + String(10 + requestNumber++);
     return fetch(api.base + '/api/applications', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Real-IP': testIp },
       body: JSON.stringify({
         role,
         fullName: 'Verification Player',
