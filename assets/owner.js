@@ -8,57 +8,58 @@
   const state = { filter: 'active', applications: [], selected: '', detail: null, page: 1, totalCount: 0, query: '', roleFilter: 'all', statusFilter: 'all', unreadOnly: false, contentItems: [], selectedContent: '', view: 'applications' };
 
   const ownerNotificationButton = document.getElementById('owner-enable-notifications');
+  async function enableOwnerWebPush() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      throw new Error('This browser does not support background notifications.');
+    }
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') throw new Error('Allow notifications in your browser settings to receive owner alerts.');
+    const response = await fetch('/api/push/public-key', { cache: 'no-store' });
+    const data = await response.json();
+    if (!response.ok || !data.publicKey) throw new Error(data.error || 'Native push notifications are not configured.');
+    const padding = '='.repeat((4 - data.publicKey.length % 4) % 4);
+    const raw = atob((data.publicKey + padding).replace(/-/g, '+').replace(/_/g, '/'));
+    const applicationServerKey = Uint8Array.from(raw, character => character.charCodeAt(0));
+    const registration = await navigator.serviceWorker.register('/service-worker.js', { scope: '/' });
+    await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription() || await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey
+    });
+    const saved = await fetch('/api/push/owner', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ subscription: subscription.toJSON() })
+    });
+    const result = await saved.json();
+    if (!saved.ok) throw new Error(result.error || 'Unable to save owner notifications.');
+    return result;
+  }
+  ownerNotificationButton?.addEventListener('click', async () => {
+    ownerNotificationButton.disabled = true;
+    ownerNotificationButton.textContent = 'Enabling…';
+    try {
+      await enableOwnerWebPush();
+      ownerNotificationButton.textContent = 'Push alerts enabled';
+      ownerNotificationButton.title = 'New applicant and support replies can now notify this browser.';
+    } catch (error) {
+      ownerNotificationButton.textContent = 'Enable push alerts';
+      ownerNotificationButton.title = error.message;
+      showToast(error.message);
+    } finally {
+      ownerNotificationButton.disabled = false;
+    }
+  });
+  const requestedApplicationId = new URLSearchParams(location.search).get('app');
   const previousUnreadCounts = new Map();
   let notificationSnapshotReady = false;
   function updateOwnerNotifications(applications) {
     const next = new Map();
-    for (const app of applications) {
-      const unread = Number(app.unread) || 0;
-      next.set(app.id, unread);
-      const previous = previousUnreadCounts.get(app.id) || 0;
-      if (notificationSnapshotReady && unread > previous && 'Notification' in window && Notification.permission === 'granted') {
-        const title = app.role === 'Website Support' ? 'New Native Support message' : 'New application reply';
-        const notification = new Notification(title, {
-          body: (app.applicant || 'An applicant') + ' — ' + app.role,
-          tag: 'native-' + app.reference,
-          data: { id: app.id, reference: app.reference }
-        });
-        notification.onclick = () => {
-          window.focus();
-          selectApplication(app.id);
-          notification.close();
-        };
-      }
-    }
+    for (const app of applications) next.set(app.id, Number(app.unread) || 0);
     previousUnreadCounts.clear();
     for (const [id, unread] of next) previousUnreadCounts.set(id, unread);
     notificationSnapshotReady = true;
-  }
-  ownerNotificationButton?.addEventListener('click', async () => {
-    if (!('Notification' in window)) {
-      ownerNotificationButton.textContent = 'Notifications unavailable';
-      ownerNotificationButton.disabled = true;
-      return;
-    }
-    if (Notification.permission === 'granted') {
-      ownerNotificationButton.textContent = 'Desktop alerts enabled';
-      return;
-    }
-    if (Notification.permission === 'denied') {
-      ownerNotificationButton.textContent = 'Allow alerts in browser settings';
-      return;
-    }
-    try {
-      const permission = await Notification.requestPermission();
-      ownerNotificationButton.textContent = permission === 'granted'
-        ? 'Desktop alerts enabled'
-        : permission === 'denied' ? 'Allow alerts in browser settings' : 'Enable desktop alerts';
-    } catch {
-      ownerNotificationButton.textContent = 'Notifications unavailable';
-    }
-  });
-  if (ownerNotificationButton && 'Notification' in window && Notification.permission === 'granted') {
-    ownerNotificationButton.textContent = 'Desktop alerts enabled';
   }
 
   const el = (tag, cls, value) => { const n = document.createElement(tag); if (cls) n.className = cls; if (value !== undefined) n.textContent = value; return n; };
@@ -113,6 +114,11 @@
       document.getElementById('owner-page-prev').disabled = state.page <= 1;
       document.getElementById('owner-page-next').disabled = state.page >= pageCount;
       renderList();
+      const requested = requestedApplicationId && state.applications.find(item => item.id === requestedApplicationId);
+      if (requested && state.selected !== requested.id) {
+        await selectApplication(requested.id);
+        return;
+      }
       const selectedStillExists = state.selected && state.applications.some(x => x.id === state.selected);
       if (selectedStillExists) {
         await loadDetail(state.selected);
