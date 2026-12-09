@@ -114,7 +114,7 @@
     if(!items.length){container.append(make('div','roster-no-results',emptyText));return;}
     items.forEach((item,index)=>container.append(staff?createStaffCard(item,index):createPlayerCard(item,index)));
   }
-  const roles=[...new Set(['Dual Player',...data.staff.map(item=>item.role)])].sort();
+  const roles=[...new Set(['Dual Player',...data.coaches.map(item=>item.role),...data.staff.map(item=>item.role)])].sort();
   roleFilter.replaceChildren(new Option('All roles',''));
   roles.forEach(role=>roleFilter.add(new Option(role,role.toLowerCase())));
 
