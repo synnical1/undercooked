@@ -42,7 +42,7 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
     { question: 'What are your ambitions as a competitor?', answer: 'Qualify for events.' },
     { question: 'How can we contact you?', answer: 'player#0001' },
   ];
-  const createdRes = await fetch(`${api.base}/api/applications`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'player', fullName: 'Alex Example', email: 'alex@example.test', answers }) });
+  const createdRes = await fetch(`${api.base}/api/applications`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'player', fullName: 'Alex Example', email: 'alex@example.test', phone: '07123456789', answers }) });
   assert.equal(createdRes.status, 201);
   const created = await createdRes.json();
   assert.match(created.reference, /^NAT-/);
@@ -67,14 +67,14 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
   const duplicateRes = await fetch(`${api.base}/api/applications`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: cookie },
-    body: JSON.stringify({ role: 'player', fullName: 'Alex Example', email: 'alex@example.test', answers })
+    body: JSON.stringify({ role: 'player', fullName: 'Alex Example', email: 'alex@example.test', phone: '07123456789', answers })
   });
   assert.equal(duplicateRes.status, 409);
   assert.equal((await duplicateRes.json()).existingReference, created.reference);
   const sharedNetworkRes = await fetch(`${api.base}/api/applications`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ role: 'player', fullName: 'Different Applicant', email: 'different@example.test', answers })
+    body: JSON.stringify({ role: 'player', fullName: 'Different Applicant', email: 'different@example.test', phone: '07123456789', answers })
   });
   assert.equal(sharedNetworkRes.status, 409);
   const sharedNetworkData = await sharedNetworkRes.json();
@@ -153,7 +153,7 @@ test('application validation, additional staff roles and owner-managed public co
   t.after(api.close);
   const invalid = await fetch(`${api.base}/api/applications`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ role: 'player', fullName: 'Alex', email: 'not-an-email', answers: [
+    body: JSON.stringify({ role: 'player', fullName: 'Alex', email: 'not-an-email', phone: '07123456789', answers: [
       { question: 'What is your full name?', answer: 'Alex' },
       { question: 'What is your email address?', answer: 'not-an-email' },
       { question: 'Why Native?', answer: 'To compete.' }
@@ -168,7 +168,7 @@ test('application validation, additional staff roles and owner-managed public co
   ];
   const coachRes = await fetch(`${api.base}/api/applications`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ role: 'coach', fullName: 'Taylor Coach', email: 'coach@example.test', answers: coachAnswers })
+    body: JSON.stringify({ role: 'coach', fullName: 'Taylor Coach', email: 'coach@example.test', phone: '07123456789', answers: coachAnswers })
   });
   assert.equal(coachRes.status, 201);
   const coach = await coachRes.json();
@@ -228,7 +228,7 @@ test('Rainbow Six Siege applications use the same secure browser session without
   const response = await fetch(`${api.base}/api/applications`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ role: 'siege-player', fullName: 'Sam Example', email: 'sam@example.test', answers })
+    body: JSON.stringify({ role: 'siege-player', fullName: 'Sam Example', email: 'sam@example.test', phone: '07123456789', answers })
   });
   assert.equal(response.status, 201);
   const created = await response.json();
@@ -276,7 +276,7 @@ test('email recovery restores all application access and invalidates the old bro
   const createdRes = await fetch(api.base + '/api/applications', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ role: 'player', fullName: 'Recovery Example', email: 'recover@example.test', answers })
+    body: JSON.stringify({ role: 'player', fullName: 'Recovery Example', email: 'recover@example.test', phone: '07123456789', answers })
   });
   assert.equal(createdRes.status, 201);
   const created = await createdRes.json();
@@ -390,7 +390,7 @@ test('Web Push subscriptions are private, session-bound and can cover multiple a
   ];
   const firstResponse = await fetch(api.base + '/api/applications', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ role: 'player', fullName: 'Push Example', email: 'push@example.test', answers: firstAnswers })
+    body: JSON.stringify({ role: 'player', fullName: 'Push Example', email: 'push@example.test', phone: '07123456789', answers: firstAnswers })
   });
   assert.equal(firstResponse.status, 201);
   const firstCreated = await firstResponse.json();
@@ -403,7 +403,7 @@ test('Web Push subscriptions are private, session-bound and can cover multiple a
   ];
   const secondResponse = await fetch(api.base + '/api/applications', {
     method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie },
-    body: JSON.stringify({ role: 'manager', fullName: 'Push Example', email: 'push@example.test', answers: secondAnswers })
+    body: JSON.stringify({ role: 'manager', fullName: 'Push Example', email: 'push@example.test', phone: '07123456789', answers: secondAnswers })
   });
   assert.equal(secondResponse.status, 201);
   const secondCreated = await secondResponse.json();
@@ -465,4 +465,25 @@ test('Web Push subscriptions are private, session-bound and can cover multiple a
   assert.equal(session.applications.length, 2);
   assert.equal(session.applications[0].reference, secondCreated.reference);
   assert.ok(session.applications.some(item => item.reference === firstCreated.reference));
+});
+
+
+test('applications require a valid contact phone number', async t => {
+  const api = await startServer(43187, '127.0.0.1');
+  t.after(api.close);
+  const answers = [
+    { question: 'Epic username', answer: 'PhoneRequired' },
+    { question: 'Tracker profile', answer: 'https://tracker.gg/fortnite/profile/epic/phonerequired/overview' },
+    { question: 'Power Ranking', answer: '100' }
+  ];
+  const submit = (phone, email) => fetch(api.base + '/api/applications', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ role: 'player', fullName: 'Phone Required', email, phone, answers })
+  });
+  const missing = await submit('', 'missing-phone@example.test');
+  assert.equal(missing.status, 400);
+  const invalid = await submit('letters-only', 'invalid-phone@example.test');
+  assert.equal(invalid.status, 400);
+  const valid = await submit('+44 7700 900123', 'valid-phone@example.test');
+  assert.equal(valid.status, 201);
 });
