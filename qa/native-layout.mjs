@@ -49,6 +49,11 @@ try {
       const response = await page.goto(base + route, { waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(80);
       record(response?.status() === 200, viewport.name + ': ' + route + ' responds');
+      if (route !== '/owner/') {
+        const primaryNav = page.locator('.site-header .nav');
+        record(await primaryNav.locator('[data-nav="team"]').innerText() === 'Roster', viewport.name + ': ' + route + ' uses Roster in primary navigation');
+        record(await primaryNav.locator('[data-nav="merch"]').innerText() === 'Merch', viewport.name + ': ' + route + ' exposes Merch in primary navigation');
+      }
 
       const state = await page.evaluate(() => {
         const visible = element => {
