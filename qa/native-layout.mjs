@@ -104,6 +104,24 @@ try {
         await menuButton.click();
         record(await page.locator('.mobile-nav-panel').isVisible(), viewport.name + ': mobile navigation opens');
         record(await page.locator('.mobile-nav-panel a').filter({ hasText: 'Roster' }).count() === 1, viewport.name + ': mobile navigation uses Roster label');
+        const dynamicLink = await page.evaluate(() => {
+          const link = document.createElement('a');
+          link.href = '/conversation/?ref=NAT-TEST';
+          link.textContent = 'My Applications';
+          link.dataset.nav = 'my-applications';
+          document.querySelector('.site-header .nav').append(link);
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'nav-notification-enable';
+          button.textContent = 'Enable alerts';
+          document.querySelector('.site-header .nav').append(button);
+          return true;
+        });
+        record(dynamicLink, viewport.name + ': session navigation items can be inserted');
+        await page.waitForSelector('.mobile-nav-panel a[data-nav="my-applications"]');
+        record(await page.locator('.mobile-nav-panel a[data-nav="my-applications"]').count() === 1, viewport.name + ': My Applications syncs into mobile menu');
+        await page.waitForSelector('.mobile-nav-panel .mobile-nav-notification-enable');
+        record(await page.locator('.mobile-nav-panel .mobile-nav-notification-enable').isVisible(), viewport.name + ': mobile notification control appears');
         await menuButton.click();
       }
 
