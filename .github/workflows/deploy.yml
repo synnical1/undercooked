@@ -24,7 +24,7 @@ jobs:
   verify:
     name: Verify Native release
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,15 +43,39 @@ jobs:
           node --check assets/team-roster.js
           node --check assets/native-experience.js
           node --check assets/recruitment-countdown.js
-      - name: Install API runtime dependencies
-        run: npm install --no-save web-push@4.0.0
-      - name: Run API and access-control tests
-        run: node --test server/test.mjs
+          node --check qa/native-layout.mjs
+          bash -n deploy/remote-release.sh
+      - name: Install API and browser test dependencies
+        run: npm install --no-save web-push@4.0.0 playwright@1.55.0
+      - name: Run API and access-control tests five times
+        shell: bash
+        run: |
+          for pass in 1 2 3 4 5; do
+            echo "::group::Regression pass ${pass}/5"
+            node --test server/test.mjs
+            echo "::endgroup::"
+          done
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Serve static website for browser QA
+        shell: bash
+        run: |
+          python3 -m http.server 4177 --bind 127.0.0.1 >/tmp/native-static.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl -fsS http://127.0.0.1:4177/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/native-static.log
+          exit 1
+      - name: Run cross-viewport browser tests
+        run: node qa/native-layout.mjs
       - name: Validate release files
         run: |
           test -s assets/native-v23.css
           test -s assets/native-v23.css
-          grep -Fq 'FORTNITE ROSTER' assets/team-roster.js
+          grep -Fq 'DUAL PLAYER' assets/team-roster.js
+          grep -Fq 'fortnite-player-grid' assets/team-roster.js
+          grep -Fq 'siege-player-grid' assets/team-roster.js
           ! grep -Fq 'NATIVE / NV8E' assets/team-roster.js
           test -s assets/native-v22.css
           test -s assets/native-v20.css
@@ -149,7 +173,9 @@ jobs:
         run: |
           curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/?release-check=1' | grep -Fq 'NATIVE'
           curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' https://nativeesports.com/applications/ >/dev/null
+          curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' https://nativeesports.com/contact/ >/dev/null
           curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' https://nativeesports.com/merch/ >/dev/null
+          curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' https://nativeesports.com/service-worker.js >/dev/null
           team_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/team/?release-check=20')"
           home_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/?release-check=20')"
           ! printf '%s' "$home_html" | grep -Fq 'home-featured'
@@ -160,7 +186,10 @@ jobs:
           printf '%s' "$team_html" | grep -Fq 'native-v23.css'
           ! printf '%s' "$team_html" | grep -Fq 'id="featured-grid"'
           printf '%s' "$team_html" | grep -Fq 'id="roster-profile-dialog"'
-          printf '%s' "$team_html" | grep -Fq 'id="roster-shuffle"'
+          printf '%s' "$team_html" | grep -Fq 'id="fortnite-player-grid"'
+          printf '%s' "$team_html" | grep -Fq 'id="siege-player-grid"'
+          printf '%s' "$team_html" | grep -Fq 'id="coach-grid"'
+          printf '%s' "$team_html" | grep -Fq 'id="staff-grid"'
           ! printf '%s' "$team_html" | grep -Fq 'roster-preview-note'
           ! printf '%s' "$team_html" | grep -Fq 'data-nav="media"'
           news_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/news/?release-check=20')"
