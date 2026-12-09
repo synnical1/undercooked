@@ -34,6 +34,8 @@ jobs:
           node --check assets/site-content.js
           node --check assets/team-roster.js
           node --check qa/native-layout.mjs
+      - name: Install API and browser test dependencies
+        run: npm install --no-save web-push@4.0.0 playwright@1.55.0
       - name: Run API regression suite five times
         shell: bash
         run: |
@@ -44,9 +46,7 @@ jobs:
           done
 
       - name: Install browser-test tooling
-        run: |
-          npm install --no-save playwright@1.55.0
-          npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium
       - name: Serve the static website
         shell: bash
         run: |
