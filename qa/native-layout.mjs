@@ -96,6 +96,29 @@ try {
       record(state.controlsOutOfBounds.length === 0, viewport.name + ': ' + route + ' controls stay inside viewport', JSON.stringify(state.controlsOutOfBounds));
       record(state.headingOverlaps.length === 0, viewport.name + ': ' + route + ' headings do not collide', JSON.stringify(state.headingOverlaps));
       record(!state.visibleArrows, viewport.name + ': ' + route + ' contains no decorative arrow glyphs');
+      if (route === '/') {
+        const hierarchy = await page.evaluate(() => {
+          const hero = document.querySelector('.hero');
+          const teamwear = document.querySelector('#teamwear');
+          const contract = document.querySelector('#player-contract');
+          const nav = document.querySelector('.site-header .nav');
+          const involvement = document.querySelector('.section');
+          return {
+            heroEnd: hero?.getBoundingClientRect().bottom,
+            teamwearTop: teamwear?.getBoundingClientRect().top,
+            teamwearBeforeContract: Boolean(teamwear && contract && (teamwear.compareDocumentPosition(contract) & Node.DOCUMENT_POSITION_FOLLOWING)),
+            merchNav: Boolean(nav?.querySelector('[data-nav="merch"]')),
+            playerApplyLinks: document.querySelectorAll('.contract-feature a[href*="applications"]').length,
+            routeRows: involvement?.querySelectorAll('.route-row').length || 0,
+            creatorEditorLabels: /Creators|Editors/.test(involvement?.innerText || '')
+          };
+        });
+        record(hierarchy.teamwearTop >= hierarchy.heroEnd - 1 && hierarchy.teamwearTop <= hierarchy.heroEnd + 8, viewport.name + ': jersey section immediately follows the hero', JSON.stringify(hierarchy));
+        record(hierarchy.teamwearBeforeContract, viewport.name + ': jersey section precedes player contract');
+        record(hierarchy.merchNav, viewport.name + ': Merch appears in primary navigation');
+        record(hierarchy.playerApplyLinks === 0, viewport.name + ': no duplicate player application CTA in contract section');
+        record(hierarchy.routeRows === 5 && !hierarchy.creatorEditorLabels, viewport.name + ': homepage shows only five current involvement routes');
+      }
       if (route === '/applications/' || route === '/conversation/') {
         record(await page.locator('.native-support-button').count() === 0, viewport.name + ': support launcher does not overlap chat interfaces');
       }
