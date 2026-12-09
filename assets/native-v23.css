@@ -1536,3 +1536,5 @@ button,a{touch-action:manipulation}
 .application-push-enable:disabled{opacity:.65;cursor:wait}
 .application-reply-notice button:not(:last-child){min-height:30px;padding:0 9px;border:1px solid rgba(183,209,191,.5);background:transparent;color:#fff;font-size:9px;cursor:pointer}
 @media(max-width:850px){.nav-notification-enable{display:none}}
+
+.native-support-button[hidden]{display:none!important}
