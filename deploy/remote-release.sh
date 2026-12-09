@@ -29,7 +29,14 @@ release_dir="$BASE/releases/$RELEASE"
 install -d -o root -g root -m 0755 "$release_dir"
 tar -xzf "$ARCHIVE" -C "$release_dir"
 
-# Install the pinned Node runtime dependency into this immutable release directory.
+# Native uses node:sqlite and the Web Push runtime; both require Node 22+.
+[[ -x /usr/bin/node ]] || { echo '/usr/bin/node is required by the Native systemd service.' >&2; exit 2; }
+NODE_VERSION="$(/usr/bin/node -p 'process.versions.node')"
+NODE_MAJOR="${NODE_VERSION%%.*}"
+[[ "$NODE_MAJOR" =~ ^[0-9]+$ ]] && (( NODE_MAJOR >= 22 )) || {
+  echo "Native requires Node.js 22 or newer; server has $NODE_VERSION." >&2
+  exit 2
+}
 command -v npm >/dev/null 2>&1 || { echo 'npm is required to install Native runtime dependencies.' >&2; exit 2; }
 npm install --prefix "$release_dir" --omit=dev --no-audit --no-fund
 
