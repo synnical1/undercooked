@@ -24,7 +24,7 @@ jobs:
   verify:
     name: Verify Native release
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -67,8 +67,14 @@ jobs:
           done
           cat /tmp/native-static.log
           exit 1
-      - name: Run cross-viewport browser tests
-        run: node qa/native-layout.mjs
+      - name: Run cross-viewport browser tests three times
+        shell: bash
+        run: |
+          for pass in 1 2 3; do
+            echo "::group::Production browser QA pass ${pass}/3"
+            node qa/native-layout.mjs
+            echo "::endgroup::"
+          done
       - name: Validate release files
         run: |
           test -s assets/native-v23.css
