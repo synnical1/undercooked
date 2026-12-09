@@ -311,7 +311,8 @@
 
   // Site-wide Support entry point. Support chats reuse the secure applicant
   // conversation and are routed into the existing owner inbox.
-  if (!document.body.classList.contains('owner-body') && !document.querySelector('.native-support-button')) {
+  const isApplicationInterface = document.body.classList.contains('application-body') || location.pathname.startsWith('/conversation/');
+  if (!document.body.classList.contains('owner-body') && !isApplicationInterface && !document.querySelector('.native-support-button')) {
     const supportButton = document.createElement('button');
     supportButton.type = 'button';
     supportButton.className = 'native-support-button';
