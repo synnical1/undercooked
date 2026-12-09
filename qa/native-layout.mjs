@@ -184,9 +184,37 @@ try {
         record(await page.locator('[data-role]').count() === 6, viewport.name + ': exactly six application routes appear');
         await page.locator('[data-role="player"]').click();
         record((await page.locator('#application-chat').innerText()).includes('Epic Games username'), viewport.name + ': Fortnite questions load');
-        await page.locator('#chat-back').click();
+        for (let step = 0; step < 15 && !(await page.locator('#chat-choice').isVisible()); step++) {
+          const answer = await page.locator('#chat-input').getAttribute('placeholder');
+          await page.locator('#chat-input').fill(answer?.startsWith('https://') ? 'https://tracker.gg/example/profile' : 'Native QA sample answer');
+          await page.locator('#chat-reply button[type="submit"]').click();
+        }
+        record(await page.locator('#chat-choice').isVisible(), viewport.name + ': Fortnite verification preference appears');
+        record(await page.locator('#chat-choice-consent').isVisible(), viewport.name + ': Fortnite verification uses an agreement checkbox');
+        record(await page.locator('#chat-choice-manual').isVisible(), viewport.name + ': Fortnite offers manual verification');
+        await page.locator('#chat-choice-consent').check();
+        record(await page.locator('#chat-choice-manual').getAttribute('aria-pressed') === 'false', viewport.name + ': agreeing selects automated verification preference');
+        await page.locator('#chat-choice-manual').click();
+        record(await page.locator('#chat-choice-consent').isChecked() === false && await page.locator('#chat-choice-manual').getAttribute('aria-pressed') === 'true', viewport.name + ': manual verification explicitly clears consent');
+
+        await page.evaluate(() => sessionStorage.removeItem('native-chat-draft-v3'));
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await page.locator('#app-first-name').fill('Layout');
+        await page.locator('#app-last-name').fill('Test');
+        await page.locator('#app-email').fill('layout-test@example.test');
+        await page.locator('#app-phone').fill('07123456789');
+        await page.locator('#app-discord').fill('layout-test');
+        await page.getByRole('button', { name: 'Continue to application type' }).click();
         await page.locator('[data-role="siege-player"]').click();
         record((await page.locator('#application-chat').innerText()).includes('Ubisoft username'), viewport.name + ': Siege questions load');
+        for (let step = 0; step < 15 && !(await page.locator('#chat-choice').isVisible()); step++) {
+          const answer = await page.locator('#chat-input').getAttribute('placeholder');
+          await page.locator('#chat-input').fill(answer?.startsWith('https://') ? 'https://r6.tracker.network/example/profile' : 'Native QA sample answer');
+          await page.locator('#chat-reply button[type="submit"]').click();
+        }
+        record(await page.locator('#chat-choice').isVisible(), viewport.name + ': Siege verification preference appears');
+        await page.locator('#chat-choice-consent').check();
+        record(await page.locator('#chat-choice-consent').isChecked(), viewport.name + ': Siege verification consent can be selected');
       }
 
       if (route === '/owner/') {
