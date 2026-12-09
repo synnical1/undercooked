@@ -24,7 +24,7 @@
     log.replaceChildren();
     messages.forEach(message => {
       const item = el('article', `conversation-message conversation-message--${message.sender}`);
-      item.append(el('span', 'conversation-speaker', message.sender === 'owner' ? 'NATIVE ESPORTS' : message.sender === 'applicant' ? 'YOU' : 'SYSTEM'));
+      item.append(el('span', 'conversation-speaker', message.sender === 'owner' ? 'SUPPORT TEAM' : message.sender === 'applicant' ? 'YOU' : 'SYSTEM'));
       item.append(el('p', '', message.body));
       item.append(el('time', '', new Date(message.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })));
       log.append(item);
