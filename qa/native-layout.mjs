@@ -146,6 +146,17 @@ try {
       }
 
       if (route === '/owner/') {
+        if (viewport.width <= 850 && viewport.width > 700) {
+          const ownerLayout = await page.evaluate(() => ({
+            mainColumns: getComputedStyle(document.querySelector('.owner-main')).gridTemplateColumns,
+            mainDisplay: getComputedStyle(document.querySelector('.owner-main')).display,
+            scrollWidth: document.documentElement.scrollWidth,
+            viewportWidth: innerWidth,
+            detailWidth: document.querySelector('.owner-detail').getBoundingClientRect().width
+          }));
+          record(ownerLayout.scrollWidth <= ownerLayout.viewportWidth + 1, viewport.name + ': owner inbox fits tablet width', JSON.stringify(ownerLayout));
+          record(ownerLayout.detailWidth <= ownerLayout.viewportWidth + 1, viewport.name + ': owner detail pane stays within tablet width', JSON.stringify(ownerLayout));
+        }
         record(await page.locator('#end-chat').count() === 1, viewport.name + ': owner inbox exposes End chat');
         record(await page.locator('.owner-reply-actions button[type="submit"]').innerText() === 'Send reply', viewport.name + ': owner inbox exposes Send reply next to End chat');
         record((await page.locator('#owner-chat-closed').innerText()).includes('Support Agent ended this chat'), viewport.name + ': owner closed-chat wording is exact');
