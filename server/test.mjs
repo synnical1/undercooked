@@ -75,10 +75,15 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
   });
   assert.equal(duplicateRes.status, 409);
   assert.equal((await duplicateRes.json()).existingReference, created.reference);
+  const sharedNetworkAnswers = answers.map(item => {
+    if (item.question === 'What is your full name?') return { ...item, answer: 'Different Applicant' };
+    if (item.question === 'What is your email address?') return { ...item, answer: 'different@example.test' };
+    return item;
+  });
   const sharedNetworkRes = await fetch(`${api.base}/api/applications`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ role: 'player', fullName: 'Different Applicant', email: 'different@example.test', phone: '07123456789', answers })
+    body: JSON.stringify({ role: 'player', fullName: 'Different Applicant', email: 'different@example.test', phone: '07123456789', answers: sharedNetworkAnswers })
   });
   assert.equal(sharedNetworkRes.status, 201, 'a different applicant on the same network must be allowed');
   const sharedNetworkData = await sharedNetworkRes.json();
