@@ -323,3 +323,49 @@ test('email recovery restores all application access and invalidates the old bro
   assert.equal(unknownEmailRequest.status, 200);
   assert.equal(deliveredEmails.filter(item => item.subject === 'Your Native Esports application recovery code').length, recoveryEmailCount, 'unknown email receives no recovery email');
 });
+
+
+test('affiliated website support creates a priority Support Team conversation in the owner inbox', async t => {
+  const api = await startServer(43185, '127.0.0.1');
+  t.after(api.close);
+  const response = await fetch(api.base + '/api/support', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      firstName: 'Taylor',
+      lastName: 'Native',
+      email: 'taylor@example.test',
+      phone: '07000000000',
+      affiliated: 'yes',
+      affiliationPosition: 'Player',
+      affiliationGame: 'Rainbow Six Siege',
+      subject: 'Roster access question',
+      message: 'I need help with my existing team access.'
+    })
+  });
+  assert.equal(response.status, 201);
+  const created = await response.json();
+  assert.equal(created.priority, true);
+  assert.match(created.conversationPath, /^\\/conversation\\/?\\?ref=/);
+  const cookie = (response.headers.get('set-cookie') || '').split(';')[0];
+  assert.match(cookie, /^native_apps=/);
+
+  const conversationResponse = await fetch(api.base + '/api/conversation?ref=' + encodeURIComponent(created.reference), {
+    headers: { Cookie: cookie }
+  });
+  assert.equal(conversationResponse.status, 200);
+  const conversation = await conversationResponse.json();
+  assert.equal(conversation.application.roleLabel, 'Website Support');
+  assert.equal(conversation.application.fullName, 'Taylor Native');
+  assert.equal(conversation.application.priority, true);
+  assert.ok(conversation.application.answers.some(item => item.question === 'Native position' && item.answer === 'Player'));
+
+  const ownerResponse = await fetch(api.base + '/api/owner/applications?role=Website%20Support', {
+    headers: { 'X-Real-IP': '127.0.0.1' }
+  });
+  assert.equal(ownerResponse.status, 200);
+  const ownerData = await ownerResponse.json();
+  assert.equal(ownerData.applications.length, 1);
+  assert.equal(ownerData.applications[0].priority, true);
+  assert.equal(ownerData.applications[0].role, 'Website Support');
+});
