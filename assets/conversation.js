@@ -66,7 +66,7 @@
   }
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (busy || !token) return;
+    if (busy || (!token && !referenceParam)) return;
     const body = input.value.trim();
     if (!body) return;
     busy = true;
