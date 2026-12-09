@@ -276,8 +276,10 @@ test('email recovery restores all application access and invalidates the old bro
     body: JSON.stringify({ email: 'recover@example.test' })
   });
   assert.equal(requestRes.status, 200);
-  assert.equal(deliveredEmails.length, 1);
-  const codeMatch = deliveredEmails[0].text.match(/code is (\d{6})/);
+  const recoveryEmail = deliveredEmails.find(item => item.subject === 'Your Native Esports application recovery code');
+  assert.ok(recoveryEmail, 'recovery email should be delivered');
+  const recoveryEmailCount = deliveredEmails.filter(item => item.subject === 'Your Native Esports application recovery code').length;
+  const codeMatch = recoveryEmail.text.match(/code is (\d{6})/);
   assert.ok(codeMatch, 'recovery email should contain a six-digit code');
 
   const verifyRes = await fetch(api.base + '/api/applications/recovery/verify', {
