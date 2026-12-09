@@ -42,17 +42,31 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
   assert.equal(createdRes.status, 201);
   const created = await createdRes.json();
   assert.match(created.reference, /^NAT-/);
-  assert.ok(created.accessToken.length >= 40);
-  assert.match(created.conversationPath, /^\/conversation\/#key=/);
-
-  const auth = { Authorization: `Bearer ${created.accessToken}` };
-  const conversationRes = await fetch(`${api.base}/api/conversation`, { headers: auth });
+  assert.match(created.conversationPath, /^\/conversation\/\?ref=/);
+  const setCookie = createdRes.headers.get('set-cookie') || '';
+  assert.match(setCookie, /native_apps=.*HttpOnly; Secure; SameSite=Lax/i);
+  const cookie = setCookie.split(';')[0];
+  const auth = { Cookie: cookie };
+  const conversationRes = await fetch(`${api.base}/api/conversation?ref=${encodeURIComponent(created.reference)}`, { headers: auth });
   assert.equal(conversationRes.status, 200);
   const conversation = await conversationRes.json();
   assert.equal(conversation.application.role, 'player');
   assert.equal(conversation.application.answers.length, 8);
   assert.equal(conversation.application.fullName, 'Alex Example');
   assert.equal(conversation.application.email, 'alex@example.test');
+
+  const sessionSummary = await (await fetch(`${api.base}/api/applications/session`, { headers: auth })).json();
+  assert.equal(sessionSummary.applications.length, 1);
+  assert.equal(sessionSummary.applications[0].reference, created.reference);
+  assert.equal(sessionSummary.applications[0].unread, 0);
+
+  const duplicateRes = await fetch(`${api.base}/api/applications`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: cookie },
+    body: JSON.stringify({ role: 'player', fullName: 'Alex Example', email: 'alex@example.test', answers })
+  });
+  assert.equal(duplicateRes.status, 409);
+  assert.equal((await duplicateRes.json()).existingReference, created.reference);
 
   const applicantMessage = await fetch(`${api.base}/api/conversation/messages`, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ body: 'I can provide more information if needed.' }) });
   assert.equal(applicantMessage.status, 201);
@@ -80,7 +94,9 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
 
   const ownerReply = await fetch(`${api.base}/api/owner/applications/${created.id}/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: 'Thanks. We will review your application.' }) });
   assert.equal(ownerReply.status, 201);
-  const updatedConversation = await (await fetch(`${api.base}/api/conversation`, { headers: auth })).json();
+  const unreadSummary = await (await fetch(`${api.base}/api/applications/session`, { headers: auth })).json();
+  assert.equal(unreadSummary.applications[0].unread, 1);
+  const updatedConversation = await (await fetch(`${api.base}/api/conversation?ref=${encodeURIComponent(created.reference)}`, { headers: auth })).json();
   assert.equal(updatedConversation.application.status, 'Under Review');
   assert.equal(updatedConversation.application.chatEndedAt, null);
   assert.ok(updatedConversation.messages.some(m => m.sender === 'owner' && m.body.includes('review your application')));
@@ -95,11 +111,11 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
   assert.equal(ownerAfterEnd.application.chatEndedAt, ended.chatEndedAt);
   assert.equal(ownerAfterEnd.messages.filter(m => m.sender === 'system' && m.body === 'Support Agent ended this chat').length, 1);
 
-  const applicantAfterEnd = await (await fetch(`${api.base}/api/conversation`, { headers: auth })).json();
+  const applicantAfterEnd = await (await fetch(`${api.base}/api/conversation?ref=${encodeURIComponent(created.reference)}`, { headers: auth })).json();
   assert.equal(applicantAfterEnd.application.chatEndedAt, ended.chatEndedAt);
   assert.ok(applicantAfterEnd.messages.some(m => m.sender === 'system' && m.body === 'Support Agent ended this chat'));
 
-  const applicantBlocked = await fetch(`${api.base}/api/conversation/messages`, {
+  const applicantBlocked = await fetch(`${api.base}/api/conversation/messages?ref=${encodeURIComponent(created.reference)}`, {
     method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' },
     body: JSON.stringify({ body: 'Can I add one more thing?' })
   });
@@ -186,3 +202,32 @@ test('owner allowlist accepts the configured IPv6 address through the trusted lo
   const response = await fetch(`${api.base}/api/owner/applications`, { headers: { 'X-Real-IP': ownerIpv6 } });
   assert.equal(response.status, 200);
 });
+
+test('Rainbow Six Siege applications use the same secure browser session without exposing an access token in the URL', async t => {
+  const api = await startServer(43181, '127.0.0.1');
+  t.after(api.close);
+  const answers = [
+    { question: 'Ubisoft username', answer: 'SiegePlayer' },
+    { question: 'Rainbow Six Siege Tracker profile link', answer: 'https://r6.tracker.network/profile/pc/SiegePlayer' },
+    { question: 'Best tournament placement', answer: '2nd' },
+    { question: 'Tournament name', answer: 'Community Cup' }
+  ];
+  const response = await fetch(`${api.base}/api/applications`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ role: 'siege-player', fullName: 'Sam Example', email: 'sam@example.test', answers })
+  });
+  assert.equal(response.status, 201);
+  const created = await response.json();
+  assert.equal(created.accessToken, undefined);
+  assert.match(created.conversationPath, /^\\/conversation\\/\\?ref=/);
+  const cookie = (response.headers.get('set-cookie') || '').split(';')[0];
+  assert.match(cookie, /^native_apps=/);
+  const session = await (await fetch(`${api.base}/api/applications/session`, { headers: { Cookie: cookie } })).json();
+  assert.equal(session.applications.length, 1);
+  assert.equal(session.applications[0].role, 'Rainbow Six Siege Player');
+  const conversation = await (await fetch(`${api.base}/api/conversation?ref=${encodeURIComponent(created.reference)}`, { headers: { Cookie: cookie } })).json();
+  assert.equal(conversation.application.roleLabel, 'Rainbow Six Siege Player');
+  assert.equal(conversation.application.email, 'sam@example.test');
+});
+
