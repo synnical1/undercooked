@@ -168,7 +168,9 @@ async function deliverPushToRows(rows, payload) {
   }));
 }
 async function sendPushToApplication(applicationId, payload) {
-  const rows = db.prepare("SELECT id, subscription_json FROM push_subscriptions WHERE kind = 'applicant' AND application_id = ?").all(applicationId);
+  const rows = db.prepare(`SELECT p.id, p.subscription_json FROM push_subscriptions p
+    JOIN push_subscription_applications a ON a.subscription_id = p.id
+    WHERE p.kind = 'applicant' AND a.application_id = ?`).all(applicationId);
   await deliverPushToRows(rows, payload);
 }
 async function sendPushToOwners(payload) {
@@ -260,13 +262,17 @@ db.exec(`
   );
   CREATE TABLE IF NOT EXISTS push_subscriptions (
     id TEXT PRIMARY KEY,
-    application_id TEXT REFERENCES applications(id) ON DELETE CASCADE,
     kind TEXT NOT NULL CHECK(kind IN ('applicant','owner')),
     endpoint TEXT NOT NULL UNIQUE,
     subscription_json TEXT NOT NULL,
     created_at TEXT NOT NULL
   );
-  CREATE INDEX IF NOT EXISTS push_subscriptions_application_idx ON push_subscriptions(application_id, kind);
+  CREATE TABLE IF NOT EXISTS push_subscription_applications (
+    subscription_id TEXT NOT NULL REFERENCES push_subscriptions(id) ON DELETE CASCADE,
+    application_id TEXT NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
+    PRIMARY KEY (subscription_id, application_id)
+  );
+  CREATE INDEX IF NOT EXISTS push_subscriptions_kind_idx ON push_subscriptions(kind);
 
   CREATE INDEX IF NOT EXISTS messages_application_idx ON messages(application_id, id);
   CREATE INDEX IF NOT EXISTS applications_activity_idx ON applications(archived, updated_at DESC);
@@ -740,25 +746,32 @@ const server = http.createServer(async (req, res) => {
       if (!application) return json(res, 401, { error: 'Open your application before enabling notifications.' });
       const input = await readJson(req, 8000);
       const subscription = pushSubscriptionInput(input.subscription);
-      const id = crypto.randomUUID();
-      db.prepare(`INSERT INTO push_subscriptions (id, application_id, kind, endpoint, subscription_json, created_at)
-        VALUES (?, ?, 'applicant', ?, ?, ?)
-        ON CONFLICT(endpoint) DO UPDATE SET application_id=excluded.application_id, kind='applicant',
+      const existing = db.prepare('SELECT id FROM push_subscriptions WHERE endpoint = ?').get(subscription.endpoint);
+      const id = existing?.id || crypto.randomUUID();
+      db.prepare(`INSERT INTO push_subscriptions (id, kind, endpoint, subscription_json, created_at)
+        VALUES (?, 'applicant', ?, ?, ?)
+        ON CONFLICT(endpoint) DO UPDATE SET kind='applicant',
           subscription_json=excluded.subscription_json, created_at=excluded.created_at`)
-        .run(id, application.id, subscription.endpoint, JSON.stringify(subscription), now());
-      return json(res, 201, { ok: true });
+        .run(id, subscription.endpoint, JSON.stringify(subscription), now());
+      const applications = sessionTokens(req).map(token =>
+        db.prepare('SELECT id FROM applications WHERE token_hash = ?').get(tokenHash(token))
+      ).filter(Boolean);
+      const linkApplication = db.prepare('INSERT OR IGNORE INTO push_subscription_applications (subscription_id, application_id) VALUES (?, ?)');
+      for (const item of applications) linkApplication.run(id, item.id);
+      return json(res, 201, { ok: true, linkedApplications: applications.length });
     }
     if (pathname === '/api/push/owner' && req.method === 'POST') {
       if (!WEB_PUSH_CONFIGURED) return json(res, 503, { error: 'Browser push notifications are not configured yet.' });
       if (!ownerAllowed(req)) return json(res, 403, { error: 'Owner access is restricted to the approved network.' });
       const input = await readJson(req, 8000);
       const subscription = pushSubscriptionInput(input.subscription);
-      const id = crypto.randomUUID();
-      db.prepare(`INSERT INTO push_subscriptions (id, application_id, kind, endpoint, subscription_json, created_at)
-        VALUES (?, NULL, 'owner', ?, ?, ?)
-        ON CONFLICT(endpoint) DO UPDATE SET application_id=NULL, kind='owner',
+      const id = db.prepare('SELECT id FROM push_subscriptions WHERE endpoint = ?').get(subscription.endpoint)?.id || crypto.randomUUID();
+      db.prepare(`INSERT INTO push_subscriptions (id, kind, endpoint, subscription_json, created_at)
+        VALUES (?, 'owner', ?, ?, ?)
+        ON CONFLICT(endpoint) DO UPDATE SET kind='owner',
           subscription_json=excluded.subscription_json, created_at=excluded.created_at`)
         .run(id, subscription.endpoint, JSON.stringify(subscription), now());
+      db.prepare('DELETE FROM push_subscription_applications WHERE subscription_id = ?').run(id);
       return json(res, 201, { ok: true });
     }
     if (pathname === '/api/push/unsubscribe' && req.method === 'POST') {
@@ -768,11 +781,17 @@ const server = http.createServer(async (req, res) => {
       const application = authApplication(req);
       const subscription = db.prepare('SELECT id, kind FROM push_subscriptions WHERE endpoint = ?').get(endpoint);
       if (!subscription) return json(res, 200, { ok: true });
-      if (subscription.kind === 'applicant' && (!application || !db.prepare('SELECT id FROM push_subscriptions WHERE id = ? AND application_id = ?').get(subscription.id, application.id))) {
-        return json(res, 403, { error: 'This notification subscription does not belong to your application.' });
+      if (subscription.kind === 'applicant') {
+        if (!application || !db.prepare('SELECT id FROM push_subscription_applications WHERE subscription_id = ? AND application_id = ?').get(subscription.id, application.id)) {
+          return json(res, 403, { error: 'This notification subscription does not belong to your application.' });
+        }
+        db.prepare('DELETE FROM push_subscription_applications WHERE subscription_id = ? AND application_id = ?').run(subscription.id, application.id);
+        const remaining = db.prepare('SELECT COUNT(*) AS count FROM push_subscription_applications WHERE subscription_id = ?').get(subscription.id)?.count || 0;
+        if (!remaining) db.prepare('DELETE FROM push_subscriptions WHERE id = ?').run(subscription.id);
+      } else {
+        if (!ownerAllowed(req)) return json(res, 403, { error: 'Owner access is restricted to the approved network.' });
+        db.prepare('DELETE FROM push_subscriptions WHERE id = ?').run(subscription.id);
       }
-      if (subscription.kind === 'owner' && !ownerAllowed(req)) return json(res, 403, { error: 'Owner access is restricted to the approved network.' });
-      db.prepare('DELETE FROM push_subscriptions WHERE id = ?').run(subscription.id);
       return json(res, 200, { ok: true });
     }
 
