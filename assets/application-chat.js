@@ -225,12 +225,19 @@
   identificationForm.addEventListener('submit', event => {
     event.preventDefault();
     identificationError.textContent = '';
-    for (const key of ['firstName','lastName','email','discord']) {
+    for (const key of ['firstName','lastName','email','phone','discord']) {
       if (!fields[key]?.value.trim()) {
-        identificationError.textContent = 'Complete your first name, last name, email address and Discord username.';
+        identificationError.textContent = 'Complete your first name, last name, phone number, email address and Discord username.';
         fields[key]?.focus();
         return;
       }
+    }
+    const phoneValue = fields.phone.value.trim();
+    const phoneDigits = phoneValue.replace(/\D/g, '');
+    if (!/^[+()0-9 .-]{7,40}$/.test(phoneValue) || phoneDigits.length < 7 || phoneDigits.length > 15) {
+      identificationError.textContent = 'Enter a valid phone number with between 7 and 15 digits.';
+      fields.phone.focus();
+      return;
     }
     if (!fields.email.validity.valid) {
       identificationError.textContent = 'Enter a valid email address.';
@@ -317,6 +324,7 @@
           role,
           fullName: identity.fullName,
           email: identity.email,
+          phone: identity.phone,
           answers: roleAnswers.concat(identityAnswers)
         })
       });
