@@ -83,7 +83,7 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
   assert.equal(sharedNetworkRes.status, 201, 'a different applicant on the same network must be allowed');
   const sharedNetworkData = await sharedNetworkRes.json();
   assert.match(sharedNetworkData.reference, /^NAT-/);
-  assert.match(sharedNetworkData.conversationPath, /^\\/conversation\\/\\?ref=/);
+  assert.ok(sharedNetworkData.conversationPath.startsWith('/conversation/?ref='));
 
   const applicantMessage = await fetch(`${api.base}/api/conversation/messages`, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ body: 'I can provide more information if needed.' }) });
   assert.equal(applicantMessage.status, 201);
@@ -91,10 +91,12 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
   const ownerListRes = await fetch(`${api.base}/api/owner/applications`);
   assert.equal(ownerListRes.status, 200);
   const ownerList = await ownerListRes.json();
-  assert.equal(ownerList.applications.length, 1);
-  assert.equal(ownerList.applications[0].unread, 1);
-  assert.equal(ownerList.applications[0].fullName, 'Alex Example');
-  assert.equal(ownerList.applications[0].email, 'alex@example.test');
+  assert.equal(ownerList.applications.length, 2);
+  const alexRecord = ownerList.applications.find(item => item.reference === created.reference);
+  assert.ok(alexRecord);
+  assert.equal(alexRecord.unread, 1);
+  assert.equal(alexRecord.fullName, 'Alex Example');
+  assert.equal(alexRecord.email, 'alex@example.test');
   const emailSearch = await (await fetch(`${api.base}/api/owner/applications?q=alex%40example.test`)).json();
   assert.equal(emailSearch.totalCount, 1);
   assert.equal(emailSearch.applications[0].reference, created.reference);
