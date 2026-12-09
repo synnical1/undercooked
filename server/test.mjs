@@ -346,7 +346,7 @@ test('affiliated website support creates a priority Support Team conversation in
   assert.equal(response.status, 201);
   const created = await response.json();
   assert.equal(created.priority, true);
-  assert.match(created.conversationPath, /^\\/conversation\\/?\\?ref=/);
+  assert.ok(created.conversationPath.startsWith('/conversation/?ref='));
   const cookie = (response.headers.get('set-cookie') || '').split(';')[0];
   assert.match(cookie, /^native_apps=/);
 
