@@ -1582,3 +1582,59 @@ button,a{touch-action:manipulation}
   body.owner-body .owner-content-layout{grid-template-columns:minmax(0,1fr)!important}
   body.owner-body .owner-messages{width:100%;max-width:100%;box-sizing:border-box}
 }
+
+
+/* Homepage involvement directory: informational rows, not disabled buttons. */
+.section .route-row,
+.section .route-row:hover{
+  display:grid!important;
+  grid-template-columns:54px minmax(150px,.72fr) minmax(0,1.28fr)!important;
+  align-items:center!important;
+  gap:clamp(14px,2vw,28px)!important;
+  min-height:94px!important;
+  padding:18px 0!important;
+  border:0!important;
+  border-bottom:1px solid rgba(23,74,52,.17)!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  transform:none!important;
+  cursor:default!important;
+  transition:none!important;
+}
+.section .route-row::before,
+.section .route-row::after,
+.section .route-row:hover::before,
+.section .route-row:hover::after{
+  display:none!important;
+  content:none!important;
+  opacity:0!important;
+  transform:none!important;
+}
+.section .route-no{color:#174a34!important;transform:none!important}
+.section .route-title{
+  width:fit-content!important;
+  color:#142119!important;
+  transform:none!important;
+  transition:none!important;
+}
+.section .route-title::after{display:none!important;content:none!important}
+.section .route-row:hover .route-title{color:#174a34!important}
+.section .route-copy{max-width:500px!important;color:#66736a!important;line-height:1.7!important}
+.section .route-action{display:none!important}
+@media(max-width:850px){
+  .section .route-row,.section .route-row:hover{
+    grid-template-columns:36px minmax(130px,.7fr) minmax(0,1.3fr)!important;
+  }
+}
+@media(max-width:580px){
+  .section .route-row,.section .route-row:hover{
+    grid-template-columns:26px minmax(0,1fr)!important;
+    gap:7px 12px!important;
+    min-height:0!important;
+    padding:19px 0!important;
+  }
+  .section .route-no{grid-column:1;grid-row:1;font-size:9px!important}
+  .section .route-title{grid-column:2;grid-row:1;font-size:22px!important}
+  .section .route-copy{grid-column:2;grid-row:2;font-size:11px!important}
+}
