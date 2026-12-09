@@ -1461,7 +1461,7 @@ button,a{touch-action:manipulation}
 .applications-page .chat-choice:focus{border-color:#174a34;outline:2px solid rgba(23,74,52,.12);outline-offset:1px}
 .applications-page .chat-choice[hidden]{display:none!important}
 
-.application-network-block{margin:8px 0 0;color:#6a4a2d;font-size:11px;line-height:1.65;overflow-wrap:anywhere}
+.application-network-block{margin:8px 0 0;color:#56655b;font-size:11px;line-height:1.65;overflow-wrap:anywhere}
 
 .native-support-button{
  position:fixed;right:24px;bottom:24px;z-index:180;
