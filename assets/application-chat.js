@@ -241,12 +241,15 @@
         })
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Unable to submit your application.');
+      if (!response.ok) {
+        const error = new Error(data.error || 'Unable to submit your application.');
+        error.existingReference = data.existingReference || '';
+        throw error;
+      }
       completed = true;
       try {
         sessionStorage.removeItem('native-chat-draft-v3');
         sessionStorage.setItem('native-application-session', JSON.stringify({
-          accessToken: data.accessToken,
           reference: data.reference,
           role: routes[role].label,
           conversationPath: data.conversationPath
@@ -267,6 +270,11 @@
       scrollLog();
     } catch (error) {
       status.textContent = error.message;
+      if (error.existingReference) {
+        const existing = node('a', 'existing-application-link', 'View your existing application');
+        existing.href = '/conversation/?ref=' + encodeURIComponent(error.existingReference);
+        status.append(existing);
+      }
       submitButton.disabled = false;
       submitButton.textContent = 'Try again';
     } finally {
