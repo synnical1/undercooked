@@ -45,7 +45,7 @@
       ['Can you provide a link to the tournament result?', 'A public result link is preferred. Write “Not available” if you do not have one.', 'short'],
       ['What is your weekly availability?', 'Share realistic days, times and your time zone.', 'long'],
       ['Why do you want to represent Native Esports?', 'Tell us what you would bring to the Fortnite roster.', 'long'],
-      ['Would you consent to automated verification of your publicly available Fortnite statistics if a supported verification service is enabled?', 'This records your preference only; no automated Fortnite verification is connected yet. If a supported service is enabled later, it would use public profile data only. Your profile can be reviewed manually in the meantime. We will never ask for your Epic password.', 'choice', ['Yes — I consent if automated verification becomes available', 'No — manual verification please']]
+      ['Would you consent to automated verification of your publicly available Fortnite statistics if a supported verification service is enabled?', 'This records your preference only; no automated Fortnite verification is connected yet. If a supported service is enabled later, it would use public profile data only. Your profile can be reviewed manually in the meantime. We will never ask for your Epic password.', 'choice']
     ]},
     'siege-player': { label: 'Rainbow Six Siege Player', questions: [
       ['What is your Ubisoft username?', 'Enter the username shown on your Rainbow Six Siege account.', 'short'],
@@ -59,7 +59,7 @@
       ['What is your preferred competitive role?', 'For example, entry, flex, support, hard support or IGL.', 'short'],
       ['What is your weekly availability?', 'Share realistic days, times and your time zone.', 'long'],
       ['Why do you want to represent Native Esports?', 'Tell us what you would bring to the Siege roster.', 'long'],
-      ['Would you consent to automated verification of your publicly available Rainbow Six Siege statistics if a supported verification service is enabled?', 'This records your preference only; no automated Siege verification is connected yet. If a supported service is enabled later, it would use public profile data only. Your profile can be reviewed manually in the meantime. We will never ask for your Ubisoft password.', 'choice', ['Yes — I agree to public-stat verification', 'No — manual verification please']]
+      ['Would you consent to automated verification of your publicly available Rainbow Six Siege statistics if a supported verification service is enabled?', 'This records your preference only; no automated Siege verification is connected yet. If a supported service is enabled later, it would use public profile data only. Your profile can be reviewed manually in the meantime. We will never ask for your Ubisoft password.', 'choice']
     ]},
     manager: { label: 'Manager', questions: [
       ['Which game or department would you like to manage?', 'Choose Fortnite, Rainbow Six Siege, both games or organisation-wide operations.', 'short'],
