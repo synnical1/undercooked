@@ -227,7 +227,12 @@ try {
         record((await page.locator('#application-chat').innerText()).includes('Epic Games username'), viewport.name + ': Fortnite questions load');
         for (let step = 0; step < 15 && !(await page.locator('#chat-choice').isVisible()); step++) {
           const answer = await page.locator('#chat-input').getAttribute('placeholder');
-          await page.locator('#chat-input').fill(answer?.startsWith('https://') ? 'https://tracker.gg/example/profile' : 'Native QA sample answer');
+          const inputMode = await page.locator('#chat-input').getAttribute('inputmode');
+          if (step === 5) {
+            record(inputMode === 'decimal', viewport.name + ': Fortnite PR field requests numeric input');
+          }
+          const value = inputMode === 'decimal' ? '1200' : answer?.startsWith('https://') ? 'https://tracker.gg/example/profile' : 'Native QA sample answer';
+          await page.locator('#chat-input').fill(value);
           await page.locator('#chat-reply button[type="submit"]').click();
         }
         record(await page.locator('#chat-choice').isVisible(), viewport.name + ': Fortnite verification preference appears');

@@ -39,7 +39,7 @@
       ['Which platform do you compete on?', 'For example, PC, PlayStation or Xbox.', 'short'],
       ['Which region do you compete in?', 'For example, EU or NA.', 'short'],
       ['What is your current competitive rank?', 'Enter your current rank or competitive division.', 'short'],
-      ['What is your Power Ranking (PR)?', 'Provide your current Power Ranking value.', 'short'],
+      ['What is your Power Ranking (PR)?', 'Enter the numeric Power Ranking shown on your competitive profile.', 'numeric'],
       ['What is your best tournament placement?', 'Enter the placement, or write “No tournament placements yet”.', 'short'],
       ['Which tournament did you achieve that placement in?', 'Give the event name, or write “Not applicable”.', 'short'],
       ['Can you provide a link to the tournament result?', 'A public result link is preferred. Write “Not available” if you do not have one.', 'short'],
@@ -308,8 +308,9 @@
     } else {
       verificationChoice = '';
       input.value = answers[step] || '';
-      input.placeholder = kind === 'long' ? 'Write your answer…' : kind === 'url' ? 'https://…' : 'Type your answer…';
+      input.placeholder = kind === 'long' ? 'Write your answer…' : kind === 'url' ? 'https://…' : kind === 'numeric' ? 'For example, 1200' : 'Type your answer…';
       input.rows = kind === 'long' ? 4 : 2;
+      input.inputMode = kind === 'numeric' ? 'decimal' : kind === 'url' ? 'url' : 'text';
       input.autocomplete = 'off';
     }
     form.hidden = false;
@@ -436,6 +437,14 @@
       status.textContent = kind === 'choice' ? 'Choose a verification preference before continuing.' : 'Add an answer before continuing.';
       if (kind === 'choice') consentCheckbox.focus(); else input.focus();
       return;
+    }
+    if (kind === 'numeric') {
+      const normalised = value.replace(/[\\s,]/g, '');
+      if (!/^\\d+(?:\\.\\d+)?$/.test(normalised)) {
+        status.textContent = 'Enter your Power Ranking as a number, for example 1200.';
+        input.focus();
+        return;
+      }
     }
     if (kind === 'url') {
       try {
