@@ -115,6 +115,10 @@ try {
             merchNav: Boolean(nav?.querySelector('[data-nav="merch"]')),
             playerApplyLinks: document.querySelectorAll('.contract-feature a[href*="applications"]').length,
             routeRows: involvement?.querySelectorAll('.route-row').length || 0,
+            routeTags: [...(involvement?.querySelectorAll('.route-row') || [])].map(row => row.tagName),
+            routeCursors: [...(involvement?.querySelectorAll('.route-row') || [])].map(row => getComputedStyle(row).cursor),
+            routeBeforeDisplay: [...(involvement?.querySelectorAll('.route-row') || [])].map(row => getComputedStyle(row, '::before').display),
+            routeActions: involvement?.querySelectorAll('.route-action').length || 0,
             creatorEditorLabels: /Creators|Editors/.test(involvement?.innerText || '')
           };
         });
@@ -123,6 +127,8 @@ try {
         record(hierarchy.merchNav, viewport.name + ': Merch appears in primary navigation');
         record(hierarchy.playerApplyLinks === 0, viewport.name + ': no duplicate player application CTA in contract section');
         record(hierarchy.routeRows === 5 && !hierarchy.creatorEditorLabels, viewport.name + ': homepage shows only five current involvement routes');
+        record(hierarchy.routeTags.every(tag => tag === 'DIV') && hierarchy.routeActions === 0, viewport.name + ': involvement rows are informational, not links');
+        record(hierarchy.routeCursors.every(cursor => cursor === 'default') && hierarchy.routeBeforeDisplay.every(display => display === 'none'), viewport.name + ': involvement rows have no button-style hover panel');
       }
       if (route === '/applications/' || route === '/conversation/') {
         record(await page.locator('.native-support-button').count() === 0, viewport.name + ': support launcher does not overlap chat interfaces');
