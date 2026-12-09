@@ -265,6 +265,7 @@ try {
         await page.locator('[data-social-field="other"] input').fill('https://example.test/native');
         await page.locator('[data-social-select="other"]').uncheck();
         record(await page.locator('[data-social-field="other"]').isHidden(), viewport.name + ': Other social profile field hides when deselected');
+        record(await page.locator('.social-handle-fields label:visible').count() === 0, viewport.name + ': unselected social profile inputs remain hidden');
         await page.getByRole('button', { name: 'Continue to application type' }).click();
         record(await page.locator('[data-role]').count() === 6, viewport.name + ': exactly six application routes appear');
         await page.locator('[data-role="player"]').click();

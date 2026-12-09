@@ -2164,3 +2164,9 @@ body.application-body>.footer{display:block!important}
   color:#fff!important;box-shadow:none!important;transform:none!important;
 }
 .hero-statement>a span{display:none!important}
+
+
+/* Hidden optional social inputs must stay hidden despite the shared label grid rules. */
+.applications-page .social-handle-fields label[hidden]{
+  display:none!important;
+}
