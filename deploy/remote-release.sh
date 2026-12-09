@@ -11,6 +11,7 @@ BASE=/var/www/native-esports
 [[ -f "$OWNER_IP_FILE" ]] || { echo 'Owner allowlist upload missing' >&2; exit 2; }
 [[ -f "$EMAIL_CONFIG_FILE" ]] || { echo 'Email configuration upload missing' >&2; exit 2; }
 [[ -f "$PUSH_CONFIG_FILE" ]] || { echo 'Web Push configuration upload missing' >&2; exit 2; }
+chmod 0600 "$OWNER_IP_FILE" "$EMAIL_CONFIG_FILE" "$PUSH_CONFIG_FILE"
 [[ -f /etc/letsencrypt/live/nativeesports.com/fullchain.pem ]] || { echo 'HTTPS certificate missing.' >&2; exit 2; }
 
 OWNER_ALLOWED_IPS="$(tr -d '\r\n' < "$OWNER_IP_FILE")"
