@@ -1369,3 +1369,86 @@ button,a{touch-action:manipulation}
 .application-recovery-results{display:grid;gap:8px}
 .application-recovery-results:empty{display:none}
 @media(max-width:600px){.application-recovery-form{grid-template-columns:1fr}.application-recovery-form button{justify-self:start}}
+
+
+/* V27 — clear two-game roster, real publisher wordmarks, and zero decorative arrows. */
+.native-game-division{padding-top:clamp(30px,5vw,58px)!important;margin-top:clamp(18px,3vw,36px)!important;border-top:1px solid rgba(23,74,52,.2)!important}
+.native-game-heading{align-items:end!important;gap:24px!important}
+.native-game-title{display:grid;gap:9px;min-width:0}
+.native-game-title .kicker{color:#174a34!important}
+.native-game-heading-logo{
+  display:block;width:clamp(170px,22vw,270px);height:auto;max-height:78px;object-fit:contain;object-position:left center;
+  filter:brightness(0) saturate(100%) invert(20%) sepia(20%) saturate(1300%) hue-rotate(100deg) brightness(88%) contrast(92%);
+}
+.native-game-heading-logo--siege{width:clamp(210px,28vw,335px);max-height:82px}
+.native-game-heading h2{margin:0!important;color:#142119!important;font-size:clamp(32px,4.8vw,58px)!important;line-height:.98!important;letter-spacing:-.055em!important}
+.native-game-heading h2 em{color:#174a34!important;font-style:normal!important}
+.native-game-division .native-roster-grid{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:0 28px!important;align-items:stretch!important;
+}
+.native-roster-card--player{
+  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+  min-width:0!important;min-height:220px!important;padding:22px 4px 18px!important;
+  border:0!important;border-bottom:1px solid rgba(23,74,52,.2)!important;
+  border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  cursor:pointer!important;transform:none!important;transition:border-color .16s ease,background .16s ease!important;
+}
+.native-roster-card--player:hover,.native-roster-card--player:focus-visible{
+  background:rgba(23,74,52,.035)!important;border-color:rgba(23,74,52,.55)!important;
+  transform:none!important;box-shadow:none!important;
+}
+.native-roster-card--player .roster-card-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
+.native-roster-card--player .roster-card-marker{color:#174a34!important;font-size:9px!important;font-weight:900!important;letter-spacing:.14em!important}
+.native-roster-card--player .roster-card-number{color:#7b8b7e!important;font-size:10px!important}
+.roster-card-game-logos{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:18px!important;min-width:0!important;min-height:74px!important;margin:18px 0 13px!important;
+}
+.roster-game-logo{display:block!important;flex:0 1 auto!important;height:auto!important;max-width:100%!important;object-fit:contain!important}
+.roster-card-game-logo--fortnite{width:clamp(78px,9vw,112px)!important;max-height:45px!important}
+.roster-card-game-logo--siege{width:clamp(112px,13vw,158px)!important;max-height:54px!important}
+.roster-card-game-logo{filter:brightness(0) saturate(100%) invert(20%) sepia(20%) saturate(1300%) hue-rotate(100deg) brightness(88%) contrast(92%)}
+.native-roster-card--player .roster-card-copy{min-width:0!important}
+.native-roster-card--player .roster-card-name{
+  margin:0!important;color:#142119!important;font-size:clamp(17px,1.5vw,21px)!important;
+  line-height:1.25!important;overflow-wrap:anywhere!important;word-break:normal!important;
+}
+.native-roster-card--player .roster-card-role{margin:7px 0 0!important;color:#174a34!important;font-size:8px!important;font-weight:900!important;letter-spacing:.16em!important}
+.roster-card-open-label{display:block!important;margin-top:16px!important;color:#6c7a70!important;font-size:8px!important;font-weight:800!important;letter-spacing:.13em!important}
+.native-staff-directory{padding-top:36px!important;border-top:1px solid rgba(23,74,52,.18)!important}
+.native-staff-directory .native-roster-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0 22px!important}
+.native-roster-card--staff{
+  min-width:0!important;padding:18px 4px!important;border:0!important;border-bottom:1px solid rgba(23,74,52,.16)!important;
+  border-radius:0!important;background:transparent!important;box-shadow:none!important;transform:none!important;
+}
+.native-roster-card--staff .roster-card-name{overflow-wrap:anywhere!important}
+.roster-profile-games{display:grid!important;gap:0!important;margin:22px 0 4px!important;border-top:1px solid rgba(23,74,52,.18)!important}
+.roster-profile-game{display:flex!important;align-items:center!important;gap:18px!important;min-width:0!important;padding:17px 0!important;border-bottom:1px solid rgba(23,74,52,.16)!important}
+.roster-profile-game-logo{width:clamp(94px,18vw,150px)!important;max-height:56px!important}
+.roster-profile-game-copy{display:grid!important;gap:5px!important;min-width:0!important}
+.roster-profile-game-name{color:#66736a!important;font-size:8px!important;font-weight:900!important;letter-spacing:.14em!important}
+.roster-profile-game-status{color:#174a34!important;font-size:13px!important;line-height:1.35!important}
+.roster-profile-description{overflow-wrap:anywhere!important}
+.roster-profile-copy{display:none!important}
+@media(max-width:1050px){
+ .native-game-division .native-roster-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .native-staff-directory .native-roster-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:650px){
+ .native-game-heading{align-items:start!important;flex-direction:column!important}
+ .native-game-heading-logo{width:190px;max-height:64px}
+ .native-game-heading-logo--siege{width:235px;max-height:72px}
+ .native-game-division .native-roster-grid,.native-staff-directory .native-roster-grid{grid-template-columns:1fr!important}
+ .native-roster-card--player{min-height:190px!important}
+ .roster-card-game-logos{min-height:58px!important}
+ .roster-card-game-logo--fortnite{width:92px!important}
+ .roster-card-game-logo--siege{width:130px!important}
+ .native-roster-tools{grid-template-columns:minmax(0,1fr)!important}
+}
+
+.application-game-logo{display:block;height:auto;object-fit:contain;object-position:left center;filter:brightness(0) saturate(100%) invert(20%) sepia(20%) saturate(1300%) hue-rotate(100deg) brightness(88%) contrast(92%)}
+.application-game-logo--fortnite{width:112px;max-height:42px}
+.application-game-logo--siege{width:145px;max-height:50px}
+.applications-page .chat-option--game .chat-option-copy{gap:8px}
+@media(max-width:600px){.application-game-logo--siege{width:132px}}
