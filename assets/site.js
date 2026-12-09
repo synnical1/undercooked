@@ -323,16 +323,36 @@
     supportOverlay.hidden = true;
     supportOverlay.innerHTML = '<section class="native-support-dialog" role="dialog" aria-modal="true" aria-labelledby="native-support-title"><button class="native-support-close" type="button" aria-label="Close support">Close</button><div class="kicker">NATIVE ESPORTS / SUPPORT</div><h2 id="native-support-title">Talk to the<br><em>Support Team.</em></h2><p class="native-support-intro">Choose email for a standard enquiry or start a private live conversation with the team.</p><div class="native-support-choice"><a class="native-support-email" href="mailto:nativeesports.com@gmail.com?subject=Native%20Esports%20Support">Email Support</a><button class="native-support-start" type="button">Start Live Chat</button></div><form class="native-support-form" hidden><div class="native-support-grid"><label>First name<input name="firstName" autocomplete="given-name" maxlength="60" required></label><label>Last name<input name="lastName" autocomplete="family-name" maxlength="60" required></label><label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label><label>Phone number <span>Optional</span><input name="phone" type="tel" autocomplete="tel" maxlength="40"></label></div><label>Are you currently affiliated with Native Esports?<select name="affiliated" required><option value="">Choose an answer</option><option value="yes">Yes</option><option value="no">No</option></select></label><div class="native-support-affiliation" hidden><label>Your Native position<input name="affiliationPosition" maxlength="80" placeholder="Player, coach, manager…"></label><label>Game or department<select name="affiliationGame"><option value="">Choose a department</option><option>Fortnite</option><option>Rainbow Six Siege</option><option>Management</option><option>Coaching</option><option>Analysis</option><option>Other</option></select></label></div><label>Subject<input name="subject" maxlength="120" required></label><label>Your message<textarea name="message" rows="4" maxlength="2500" required></textarea></label><p class="native-support-status" role="status" aria-live="polite"></p><button class="native-support-submit" type="submit">Start Support Chat</button></form><p class="native-support-footnote">Affiliated contacts are flagged for priority review. Your conversation is private to you and the Native team.</p></section>';
     document.body.append(supportButton, supportOverlay);
+    const footerLinks = document.querySelector('.footer-links');
+    if (footerLinks && !footerLinks.querySelector('[data-support-open]')) {
+      const footerSupport = document.createElement('a');
+      footerSupport.href = '#native-support';
+      footerSupport.dataset.supportOpen = 'true';
+      footerSupport.textContent = 'Support';
+      footerLinks.append(footerSupport);
+    }
+    let lastSupportTrigger = supportButton;
     const dialog = supportOverlay.querySelector('.native-support-dialog');
-    const closeSupport = () => { supportOverlay.hidden = true; supportButton.focus(); };
-    supportButton.addEventListener('click', () => {
+    const openSupport = event => {
+      event.preventDefault();
+      lastSupportTrigger = event.currentTarget;
       supportOverlay.hidden = false;
       supportOverlay.querySelector('.native-support-close').focus();
-    });
-    document.querySelectorAll('[data-support-open]').forEach(trigger => trigger.addEventListener('click', event => {
-      event.preventDefault(); supportOverlay.hidden = false;
-      supportOverlay.querySelector('.native-support-close').focus();
-    }));
+    };
+    const closeSupport = () => {
+      supportOverlay.hidden = true;
+      if (lastSupportTrigger?.isConnected) lastSupportTrigger.focus();
+      else supportButton.focus();
+    };
+    const footer = document.querySelector('.footer');
+    if (footer && 'IntersectionObserver' in window) {
+      const footerObserver = new IntersectionObserver(entries => {
+        for (const entry of entries) supportButton.hidden = entry.isIntersecting;
+      }, { threshold: 0.01 });
+      footerObserver.observe(footer);
+    }
+    supportButton.addEventListener('click', openSupport);
+    document.querySelectorAll('[data-support-open]').forEach(trigger => trigger.addEventListener('click', openSupport));
     supportOverlay.querySelector('.native-support-close').addEventListener('click', closeSupport);
     supportOverlay.addEventListener('click', event => { if (event.target === supportOverlay) closeSupport(); });
     supportOverlay.querySelector('.native-support-start').addEventListener('click', () => {
