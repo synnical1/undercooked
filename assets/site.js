@@ -234,5 +234,69 @@
       openCookieSettings();
     });
   });
+
+  // Site-wide Support entry point. Support chats reuse the secure applicant
+  // conversation and are routed into the existing owner inbox.
+  if (!document.body.classList.contains('owner-body') && !document.querySelector('.native-support-button')) {
+    const supportButton = document.createElement('button');
+    supportButton.type = 'button';
+    supportButton.className = 'native-support-button';
+    supportButton.setAttribute('aria-haspopup', 'dialog');
+    supportButton.textContent = 'Support';
+    const supportOverlay = document.createElement('div');
+    supportOverlay.className = 'native-support-overlay';
+    supportOverlay.hidden = true;
+    supportOverlay.innerHTML = '<section class="native-support-dialog" role="dialog" aria-modal="true" aria-labelledby="native-support-title"><button class="native-support-close" type="button" aria-label="Close support">Close</button><div class="kicker">NATIVE ESPORTS / SUPPORT</div><h2 id="native-support-title">Talk to the<br><em>Support Team.</em></h2><p class="native-support-intro">Choose email for a standard enquiry or start a private live conversation with the team.</p><div class="native-support-choice"><a class="native-support-email" href="mailto:nativeesports.com@gmail.com?subject=Native%20Esports%20Support">Email Support</a><button class="native-support-start" type="button">Start Live Chat</button></div><form class="native-support-form" hidden><div class="native-support-grid"><label>First name<input name="firstName" autocomplete="given-name" maxlength="60" required></label><label>Last name<input name="lastName" autocomplete="family-name" maxlength="60" required></label><label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label><label>Phone number <span>Optional</span><input name="phone" type="tel" autocomplete="tel" maxlength="40"></label></div><label>Are you currently affiliated with Native Esports?<select name="affiliated" required><option value="">Choose an answer</option><option value="yes">Yes</option><option value="no">No</option></select></label><div class="native-support-affiliation" hidden><label>Your Native position<input name="affiliationPosition" maxlength="80" placeholder="Player, coach, manager…"></label><label>Game or department<select name="affiliationGame"><option value="">Choose a department</option><option>Fortnite</option><option>Rainbow Six Siege</option><option>Management</option><option>Coaching</option><option>Analysis</option><option>Other</option></select></label></div><label>Subject<input name="subject" maxlength="120" required></label><label>Your message<textarea name="message" rows="4" maxlength="2500" required></textarea></label><p class="native-support-status" role="status" aria-live="polite"></p><button class="native-support-submit" type="submit">Start Support Chat</button></form><p class="native-support-footnote">Affiliated contacts are flagged for priority review. Your conversation is private to you and the Native team.</p></section>';
+    document.body.append(supportButton, supportOverlay);
+    const dialog = supportOverlay.querySelector('.native-support-dialog');
+    const closeSupport = () => { supportOverlay.hidden = true; supportButton.focus(); };
+    supportButton.addEventListener('click', () => {
+      supportOverlay.hidden = false;
+      supportOverlay.querySelector('.native-support-close').focus();
+    });
+    document.querySelectorAll('[data-support-open]').forEach(trigger => trigger.addEventListener('click', event => {
+      event.preventDefault(); supportOverlay.hidden = false;
+      supportOverlay.querySelector('.native-support-close').focus();
+    }));
+    supportOverlay.querySelector('.native-support-close').addEventListener('click', closeSupport);
+    supportOverlay.addEventListener('click', event => { if (event.target === supportOverlay) closeSupport(); });
+    supportOverlay.querySelector('.native-support-start').addEventListener('click', () => {
+      supportOverlay.querySelector('.native-support-form').hidden = false;
+      supportOverlay.querySelector('.native-support-choice').hidden = true;
+      supportOverlay.querySelector('[name="firstName"]').focus();
+    });
+    const affiliate = supportOverlay.querySelector('[name="affiliated"]');
+    const affiliateFields = supportOverlay.querySelector('.native-support-affiliation');
+    affiliate.addEventListener('change', () => {
+      affiliateFields.hidden = affiliate.value !== 'yes';
+      supportOverlay.querySelector('[name="affiliationPosition"]').required = affiliate.value === 'yes';
+      supportOverlay.querySelector('[name="affiliationGame"]').required = affiliate.value === 'yes';
+    });
+    supportOverlay.querySelector('.native-support-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const submit = form.querySelector('.native-support-submit');
+      const status = form.querySelector('.native-support-status');
+      const payload = Object.fromEntries(new FormData(form).entries());
+      submit.disabled = true;
+      status.textContent = 'Starting your private support chat…';
+      try {
+        const response = await fetch('/api/support', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin', body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Unable to start support chat.');
+        location.assign(data.conversationPath);
+      } catch (error) {
+        status.textContent = error.message;
+        submit.disabled = false;
+      }
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !supportOverlay.hidden) closeSupport();
+    });
+  }
+
   if (!readConsent()) openCookieSettings();
 })();
