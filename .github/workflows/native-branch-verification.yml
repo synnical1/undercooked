@@ -37,6 +37,7 @@ jobs:
           node --check assets/owner.js
           node --check service-worker.js
           bash -n deploy/remote-release.sh
+          go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 .github/workflows/*.yml
       - name: Install API and browser test dependencies
         run: npm install --no-save web-push@4.0.0 playwright@1.55.0
       - name: Run API regression suite five times
