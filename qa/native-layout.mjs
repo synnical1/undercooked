@@ -132,7 +132,9 @@ try {
         await page.locator('#app-first-name').fill('Layout');
         await page.locator('#app-last-name').fill('Test');
         await page.locator('#app-email').fill('layout-test@example.test');
+        await page.locator('#app-phone').fill('07123456789');
         await page.locator('#app-discord').fill('layout-test');
+        record(await page.locator('#app-phone').evaluate(element => element.required), viewport.name + ': application phone number is mandatory');
         await page.getByRole('button', { name: 'Continue to application type' }).click();
         record(await page.locator('[data-role]').count() === 6, viewport.name + ': exactly six application routes appear');
         await page.locator('[data-role="player"]').click();
