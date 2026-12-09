@@ -67,6 +67,8 @@ try {
         }
         if (route === '/news/') {
           const recruitmentCopy = (await page.locator('#player-recruitment').innerText()).toLowerCase();
+          const recruitmentDisplay = await page.locator('#player-recruitment').evaluate(element => getComputedStyle(element).display);
+          record(recruitmentDisplay === 'block', viewport.name + ': recruitment panel uses a single-column editorial layout');
           record(recruitmentCopy.includes('pr required') && recruitmentCopy.includes('numeric power ranking'), viewport.name + ': recruitment panel states numeric PR requirement');
           record(!recruitmentCopy.includes('no pr') && !recruitmentCopy.includes('all pr levels'), viewport.name + ': recruitment panel has no contradictory PR wording');
           record(!/19 dec 2026|time left to apply|closes/.test(recruitmentCopy), viewport.name + ': recruitment panel has no unconfirmed closing deadline');

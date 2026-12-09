@@ -2170,3 +2170,46 @@ body.application-body>.footer{display:block!important}
 .applications-page .social-handle-fields label[hidden]{
   display:none!important;
 }
+
+
+/* V29 — the recruitment message is a single editorial section, not an empty two-column timer card. */
+.recruitment-window{
+  display:block!important;
+  width:min(1320px,calc(100% - clamp(36px,8vw,112px)))!important;
+  margin:clamp(48px,6vw,76px) auto 34px!important;
+  padding:0 0 clamp(30px,4vw,48px)!important;
+  overflow:visible!important;
+  border:0!important;
+  border-bottom:1px solid var(--native-line)!important;
+  border-radius:0!important;
+  background:#fff!important;
+  color:var(--native-ink)!important;
+  box-shadow:none!important;
+}
+.recruitment-window::before{display:none!important;content:none!important}
+.recruitment-copy{position:relative!important;z-index:1!important;max-width:850px!important}
+.recruitment-kicker{color:var(--native-forest)!important}
+.recruitment-live-dot{background:var(--native-forest)!important;box-shadow:none!important}
+.recruitment-copy h2{
+  margin:22px 0 15px!important;
+  color:var(--native-ink)!important;
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif!important;
+  font-size:clamp(40px,5.4vw,70px)!important;
+  font-weight:850!important;
+  line-height:1.02!important;
+  letter-spacing:-.055em!important;
+  text-transform:none!important;
+}
+.recruitment-copy h2 em{color:var(--native-forest)!important;font-style:normal!important}
+.recruitment-copy>p{max-width:760px!important;color:var(--native-muted)!important;font-size:14px!important;line-height:1.75!important}
+.recruitment-window-meta{
+  display:flex!important;flex-wrap:wrap!important;gap:8px 12px!important;
+  margin-top:20px!important;color:var(--native-forest)!important;
+  font-size:9px!important;font-weight:800!important;letter-spacing:.1em!important;line-height:1.6!important;
+}
+.recruitment-window-meta span{color:var(--native-muted)!important}
+@media(max-width:650px){
+  .recruitment-window{width:calc(100% - 36px)!important;margin:42px auto 28px!important;padding-bottom:26px!important}
+  .recruitment-copy h2{font-size:clamp(38px,10vw,52px)!important}
+  .recruitment-copy>p{font-size:13px!important}
+}
