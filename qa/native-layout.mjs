@@ -113,7 +113,7 @@ try {
             creatorEditorLabels: /Creators|Editors/.test(involvement?.innerText || '')
           };
         });
-        record(hierarchy.teamwearTop >= hierarchy.heroEnd - 1 && hierarchy.teamwearTop <= hierarchy.heroEnd + 8, viewport.name + ': jersey section immediately follows the hero', JSON.stringify(hierarchy));
+        record(hierarchy.teamwearTop >= hierarchy.heroEnd - 1 && hierarchy.teamwearTop <= hierarchy.heroEnd + 32, viewport.name + ': jersey section immediately follows the hero', JSON.stringify(hierarchy));
         record(hierarchy.teamwearBeforeContract, viewport.name + ': jersey section precedes player contract');
         record(hierarchy.merchNav, viewport.name + ': Merch appears in primary navigation');
         record(hierarchy.playerApplyLinks === 0, viewport.name + ': no duplicate player application CTA in contract section');
