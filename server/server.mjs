@@ -2,7 +2,8 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import webPush from 'web-push';
+import * as webPushModule from 'web-push';
+const webPush = webPushModule.default || webPushModule;
 import { DatabaseSync } from 'node:sqlite';
 
 const HOST = process.env.HOST || '127.0.0.1';
