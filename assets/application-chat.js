@@ -439,8 +439,8 @@
       return;
     }
     if (kind === 'numeric') {
-      const normalised = value.replace(/[\\s,]/g, '');
-      if (!/^\\d+(?:\\.\\d+)?$/.test(normalised)) {
+      const normalised = value.replace(/[\s,]/g, '');
+      if (!/^\d+(?:\.\d+)?$/.test(normalised)) {
         status.textContent = 'Enter your Power Ranking as a number, for example 1200.';
         input.focus();
         return;
