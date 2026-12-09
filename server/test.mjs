@@ -1,15 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
 import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-async function startServer(port, ownerIps) {
+async function startServer(port, ownerIps, extraEnv = {}) {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'native-esports-test-'));
   const child = spawn(process.execPath, [path.resolve('server/server.mjs')], {
     cwd: path.resolve('.'),
-    env: { ...process.env, HOST: '127.0.0.1', PORT: String(port), DB_PATH: path.join(dir, 'test.sqlite'), OWNER_ALLOWED_IPS: ownerIps },
+    env: { ...process.env, HOST: '127.0.0.1', PORT: String(port), DB_PATH: path.join(dir, 'test.sqlite'), OWNER_ALLOWED_IPS: ownerIps, ...extraEnv },
     stdio: ['ignore', 'ignore', 'pipe']
   });
   let stderr = '';
@@ -231,3 +232,83 @@ test('Rainbow Six Siege applications use the same secure browser session without
   assert.equal(conversation.application.email, 'sam@example.test');
 });
 
+
+
+test('email recovery restores all application access and invalidates the old browser token', async t => {
+  const deliveredEmails = [];
+  const mailPort = 43184;
+  const mailer = createServer((req, res) => {
+    let body = '';
+    req.on('data', chunk => { body += chunk.toString(); });
+    req.on('end', () => {
+      deliveredEmails.push(JSON.parse(body));
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ id: 'test-email' }));
+    });
+  });
+  await new Promise(resolve => mailer.listen(mailPort, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => mailer.close(resolve)));
+
+  const api = await startServer(43183, '127.0.0.1', {
+    NATIVE_RESEND_API_KEY: 'test-key',
+    NATIVE_FROM_EMAIL: 'noreply@example.test',
+    NATIVE_RESEND_API_URL: 'http://127.0.0.1:43184/emails'
+  });
+  t.after(api.close);
+
+  const answers = [
+    { question: 'What is your Epic username?', answer: 'RecoveryPlayer' },
+    { question: 'Tracker profile', answer: 'https://tracker.gg/fortnite/profile/epic/recoveryplayer/overview' },
+    { question: 'Power Ranking', answer: '1200' }
+  ];
+  const createdRes = await fetch(api.base + '/api/applications', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ role: 'player', fullName: 'Recovery Example', email: 'recover@example.test', answers })
+  });
+  assert.equal(createdRes.status, 201);
+  const created = await createdRes.json();
+  const oldCookie = (createdRes.headers.get('set-cookie') || '').split(';')[0];
+
+  const requestRes = await fetch(api.base + '/api/applications/recovery/request', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'recover@example.test' })
+  });
+  assert.equal(requestRes.status, 200);
+  assert.equal(deliveredEmails.length, 1);
+  const codeMatch = deliveredEmails[0].text.match(/code is (\d{6})/);
+  assert.ok(codeMatch, 'recovery email should contain a six-digit code');
+
+  const verifyRes = await fetch(api.base + '/api/applications/recovery/verify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'recover@example.test', code: codeMatch[1] })
+  });
+  assert.equal(verifyRes.status, 200);
+  const verifyData = await verifyRes.json();
+  assert.equal(verifyData.applications.length, 1);
+  assert.equal(verifyData.applications[0].reference, created.reference);
+  const newCookie = (verifyRes.headers.get('set-cookie') || '').split(';')[0];
+  assert.match(newCookie, /^native_apps=/);
+
+  const restoredConversation = await fetch(api.base + '/api/conversation?ref=' + encodeURIComponent(created.reference), { headers: { Cookie: newCookie } });
+  assert.equal(restoredConversation.status, 200);
+  const oldConversation = await fetch(api.base + '/api/conversation?ref=' + encodeURIComponent(created.reference), { headers: { Cookie: oldCookie } });
+  assert.equal(oldConversation.status, 401);
+
+  const reusedCode = await fetch(api.base + '/api/applications/recovery/verify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'recover@example.test', code: codeMatch[1] })
+  });
+  assert.equal(reusedCode.status, 400);
+
+  const unknownEmailRequest = await fetch(api.base + '/api/applications/recovery/request', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'not-found@example.test' })
+  });
+  assert.equal(unknownEmailRequest.status, 200);
+  assert.equal(deliveredEmails.length, 1, 'unknown email receives no recovery email');
+});
