@@ -23,6 +23,7 @@
       const top = el('div', 'owner-app-top');
       top.append(el('span', 'owner-app-reference', app.reference));
       if (app.unread) top.append(el('span', 'owner-unread', `${app.unread} NEW`));
+      if (app.priority) top.append(el('span', 'owner-priority-badge', 'PRIORITY'));
       button.append(top);
       button.append(el('strong', 'owner-app-name', app.applicant || app.role));
       const meta = el('div', 'owner-app-meta');
