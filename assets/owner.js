@@ -6,6 +6,61 @@
   const main = document.querySelector('.owner-main');
   const mobileBack = document.getElementById('owner-mobile-back');
   const state = { filter: 'active', applications: [], selected: '', detail: null, page: 1, totalCount: 0, query: '', roleFilter: 'all', statusFilter: 'all', unreadOnly: false, contentItems: [], selectedContent: '', view: 'applications' };
+
+  const ownerNotificationButton = document.getElementById('owner-enable-notifications');
+  const previousUnreadCounts = new Map();
+  let notificationSnapshotReady = false;
+  function updateOwnerNotifications(applications) {
+    const next = new Map();
+    for (const app of applications) {
+      const unread = Number(app.unread) || 0;
+      next.set(app.id, unread);
+      const previous = previousUnreadCounts.get(app.id) || 0;
+      if (notificationSnapshotReady && unread > previous && 'Notification' in window && Notification.permission === 'granted') {
+        const title = app.role === 'Website Support' ? 'New Native Support message' : 'New application reply';
+        const notification = new Notification(title, {
+          body: (app.applicant || 'An applicant') + ' — ' + app.role,
+          tag: 'native-' + app.reference,
+          data: { id: app.id, reference: app.reference }
+        });
+        notification.onclick = () => {
+          window.focus();
+          selectApplication(app.id);
+          notification.close();
+        };
+      }
+    }
+    previousUnreadCounts.clear();
+    for (const [id, unread] of next) previousUnreadCounts.set(id, unread);
+    notificationSnapshotReady = true;
+  }
+  ownerNotificationButton?.addEventListener('click', async () => {
+    if (!('Notification' in window)) {
+      ownerNotificationButton.textContent = 'Notifications unavailable';
+      ownerNotificationButton.disabled = true;
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      ownerNotificationButton.textContent = 'Desktop alerts enabled';
+      return;
+    }
+    if (Notification.permission === 'denied') {
+      ownerNotificationButton.textContent = 'Allow alerts in browser settings';
+      return;
+    }
+    try {
+      const permission = await Notification.requestPermission();
+      ownerNotificationButton.textContent = permission === 'granted'
+        ? 'Desktop alerts enabled'
+        : permission === 'denied' ? 'Allow alerts in browser settings' : 'Enable desktop alerts';
+    } catch {
+      ownerNotificationButton.textContent = 'Notifications unavailable';
+    }
+  });
+  if (ownerNotificationButton && 'Notification' in window && Notification.permission === 'granted') {
+    ownerNotificationButton.textContent = 'Desktop alerts enabled';
+  }
+
   const el = (tag, cls, value) => { const n = document.createElement(tag); if (cls) n.className = cls; if (value !== undefined) n.textContent = value; return n; };
   async function api(url, options = {}) {
     const response = await fetch(url, { ...options, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }, cache: 'no-store' });
@@ -50,6 +105,7 @@
       });
       const data = await api(`/api/owner/applications?${params.toString()}`);
       state.applications = data.applications || [];
+      updateOwnerNotifications(state.applications);
       state.totalCount = Number(data.totalCount) || 0;
       document.getElementById('active-count').textContent = state.filter === 'active' ? state.totalCount : '—';
       const pageCount = Math.max(1, Math.ceil(state.totalCount / (Number(data.pageSize) || 100)));
@@ -301,6 +357,9 @@
     } catch(error) { document.getElementById('website-content-status-message').textContent=error.message; }
   });
   loadList();
-  const polling = setInterval(() => { if (!document.hidden) { if (state.view === 'applications') loadList(); else loadWebsiteContent(); } }, 20000);
+  const polling = setInterval(() => { if (state.view === 'applications') loadList(); else loadWebsiteContent(); }, 20000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && state.view === 'applications') loadList();
+  });
   window.addEventListener('pagehide', () => clearInterval(polling));
 })();
