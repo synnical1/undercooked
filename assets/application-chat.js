@@ -325,6 +325,7 @@
         const error = new Error(data.error || 'Unable to submit your application.');
         error.existingReference = data.existingReference || '';
         error.requiresRecovery = Boolean(data.requiresRecovery);
+        error.sharedNetworkBlock = Boolean(data.sharedNetworkBlock);
         throw error;
       }
       completed = true;
@@ -351,7 +352,12 @@
       scrollLog();
     } catch (error) {
       status.textContent = error.message;
-      if (error.existingReference && error.requiresRecovery) {
+      if (error.sharedNetworkBlock) {
+        const explanation = node('p', 'application-network-block', 'Another application for this role has already been submitted from this network. If you are a different applicant sharing this connection, contact Native Support for a manual review.');
+        const support = node('a', 'existing-application-link', 'Contact Native Support');
+        support.href = 'mailto:nativeesports.com@gmail.com?subject=Application%20network%20review';
+        status.append(explanation, support);
+      } else if (error.existingReference && error.requiresRecovery) {
         recoveryPanel.hidden = false;
         recoveryEmail.value = identity.email;
         recoveryStatus.textContent = 'Use email verification to restore access to your existing application.';
