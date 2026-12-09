@@ -2,6 +2,7 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import webPush from 'web-push';
 import { DatabaseSync } from 'node:sqlite';
 
 const HOST = process.env.HOST || '127.0.0.1';
@@ -12,6 +13,11 @@ const email = 'nativeesports.com@gmail.com';
 const RESEND_API_KEY = process.env.NATIVE_RESEND_API_KEY || '';
 const FROM_EMAIL = process.env.NATIVE_FROM_EMAIL || '';
 const RESEND_API_URL = process.env.NATIVE_RESEND_API_URL || 'https://api.resend.com/emails';
+const VAPID_PUBLIC_KEY = process.env.NATIVE_VAPID_PUBLIC_KEY || '';
+const VAPID_PRIVATE_KEY = process.env.NATIVE_VAPID_PRIVATE_KEY || '';
+const VAPID_SUBJECT = process.env.NATIVE_VAPID_SUBJECT || 'mailto:nativeesports.com@gmail.com';
+const WEB_PUSH_CONFIGURED = Boolean(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY && VAPID_SUBJECT);
+if (WEB_PUSH_CONFIGURED) webPush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 const ROLE_CONFIG = {
   player: { storedRole: 'player', label: 'Fortnite Player' },
   'siege-player': { storedRole: 'player', label: 'Rainbow Six Siege Player' },
@@ -136,6 +142,39 @@ function applicationIpHash(ip) {
     ? crypto.createHmac('sha256', APPLICATION_IP_HASH_SECRET).update(normalized).digest('hex')
     : '';
 }
+
+function pushSubscriptionInput(input) {
+  const endpoint = safeHttpsUrl(input?.endpoint, 2048);
+  const p256dh = cleanString(input?.keys?.p256dh, 256);
+  const auth = cleanString(input?.keys?.auth, 128);
+  if (!endpoint || !/^[A-Za-z0-9_-]{80,200}$/.test(p256dh) || !/^[A-Za-z0-9_-]{20,100}$/.test(auth)) {
+    throw Object.assign(new Error('The browser returned an invalid push subscription.'), { status: 400 });
+  }
+  return { endpoint, keys: { p256dh, auth } };
+}
+async function deliverPushToRows(rows, payload) {
+  if (!WEB_PUSH_CONFIGURED) return;
+  await Promise.all(rows.map(async row => {
+    try {
+      await webPush.sendNotification(JSON.parse(row.subscription_json), JSON.stringify(payload), { TTL: 3600 });
+    } catch (error) {
+      const code = Number(error?.statusCode || error?.status);
+      if (code === 404 || code === 410) {
+        db.prepare('DELETE FROM push_subscriptions WHERE id = ?').run(row.id);
+      } else {
+        console.error('[native-push] delivery failed:', code || error?.message || 'unknown error');
+      }
+    }
+  }));
+}
+async function sendPushToApplication(applicationId, payload) {
+  const rows = db.prepare("SELECT id, subscription_json FROM push_subscriptions WHERE kind = 'applicant' AND application_id = ?").all(applicationId);
+  await deliverPushToRows(rows, payload);
+}
+async function sendPushToOwners(payload) {
+  const rows = db.prepare("SELECT id, subscription_json FROM push_subscriptions WHERE kind = 'owner'").all();
+  await deliverPushToRows(rows, payload);
+}
 function tokenHash(token) { return crypto.createHash('sha256').update(token).digest('hex'); }
 function parseBearer(req) {
   const match = /^Bearer\s+([A-Za-z0-9_-]{40,100})$/i.exec(req.headers.authorization || '');
@@ -219,6 +258,16 @@ db.exec(`
     created_at TEXT NOT NULL,
     PRIMARY KEY (ip_hash, role_label)
   );
+  CREATE TABLE IF NOT EXISTS push_subscriptions (
+    id TEXT PRIMARY KEY,
+    application_id TEXT REFERENCES applications(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK(kind IN ('applicant','owner')),
+    endpoint TEXT NOT NULL UNIQUE,
+    subscription_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS push_subscriptions_application_idx ON push_subscriptions(application_id, kind);
+
   CREATE INDEX IF NOT EXISTS messages_application_idx ON messages(application_id, id);
   CREATE INDEX IF NOT EXISTS applications_activity_idx ON applications(archived, updated_at DESC);
   CREATE TABLE IF NOT EXISTS site_content (
@@ -462,6 +511,7 @@ const server = http.createServer(async (req, res) => {
         const applicant = db.prepare('SELECT email, full_name, reference FROM applications WHERE id = ?').get(id);
         if (applicant?.email) void sendEmail(applicant.email, `New message from Native Esports — ${applicant.reference}`,
           `Hi ${applicant.full_name || 'there'}, Native Esports has sent you a new message. Open the private conversation link you saved after applying to read and reply. Reference: ${applicant.reference}.`);
+        void sendPushToApplication(id, { title: 'New reply from Native Support Team', body: 'Your Native conversation has a new message.', url: `/conversation/?ref=${encodeURIComponent(applicant?.reference || '')}`, tag: `native-app-${id}` });
         return json(res, 201, { ok: true });
       }
       return json(res, 404, { error: 'Owner endpoint not found.' });
@@ -524,6 +574,7 @@ const server = http.createServer(async (req, res) => {
         `Hi ${fullName}, your Native Support conversation has started. Return to nativeesports.com in this browser and open My Applications to continue the chat. Reference: ${reference}.`);
       void sendEmail(email, `New Native support conversation — ${reference}`,
         `New website support chat from ${fullName} (${applicantEmail}). Priority: ${affiliated ? 'YES — currently affiliated' : 'standard'}. Subject: ${subject}. Reference: ${reference}.`);
+      void sendPushToOwners({ title: affiliated ? 'Priority Native Support enquiry' : 'New Native Support enquiry', body: `${fullName}: ${subject}`, url: `/owner/?app=${encodeURIComponent(id)}`, tag: `native-owner-app-${id}` });
       return json(res, 201, { ok: true, reference, priority: affiliated, conversationPath });
     }
 
@@ -679,6 +730,52 @@ const server = http.createServer(async (req, res) => {
       return json(res, 201, { ok: true, id, reference, conversationPath, emailNotifications: Boolean(RESEND_API_KEY && FROM_EMAIL) });
     }
 
+    if (pathname === '/api/push/public-key' && req.method === 'GET') {
+      if (!WEB_PUSH_CONFIGURED) return json(res, 503, { error: 'Browser push notifications are not configured yet.' });
+      return json(res, 200, { publicKey: VAPID_PUBLIC_KEY });
+    }
+    if (pathname === '/api/push/applicant' && req.method === 'POST') {
+      if (!WEB_PUSH_CONFIGURED) return json(res, 503, { error: 'Browser push notifications are not configured yet.' });
+      const application = authApplication(req);
+      if (!application) return json(res, 401, { error: 'Open your application before enabling notifications.' });
+      const input = await readJson(req, 8000);
+      const subscription = pushSubscriptionInput(input.subscription);
+      const id = crypto.randomUUID();
+      db.prepare(`INSERT INTO push_subscriptions (id, application_id, kind, endpoint, subscription_json, created_at)
+        VALUES (?, ?, 'applicant', ?, ?, ?)
+        ON CONFLICT(endpoint) DO UPDATE SET application_id=excluded.application_id, kind='applicant',
+          subscription_json=excluded.subscription_json, created_at=excluded.created_at`)
+        .run(id, application.id, subscription.endpoint, JSON.stringify(subscription), now());
+      return json(res, 201, { ok: true });
+    }
+    if (pathname === '/api/push/owner' && req.method === 'POST') {
+      if (!WEB_PUSH_CONFIGURED) return json(res, 503, { error: 'Browser push notifications are not configured yet.' });
+      if (!ownerAllowed(req)) return json(res, 403, { error: 'Owner access is restricted to the approved network.' });
+      const input = await readJson(req, 8000);
+      const subscription = pushSubscriptionInput(input.subscription);
+      const id = crypto.randomUUID();
+      db.prepare(`INSERT INTO push_subscriptions (id, application_id, kind, endpoint, subscription_json, created_at)
+        VALUES (?, NULL, 'owner', ?, ?, ?)
+        ON CONFLICT(endpoint) DO UPDATE SET application_id=NULL, kind='owner',
+          subscription_json=excluded.subscription_json, created_at=excluded.created_at`)
+        .run(id, subscription.endpoint, JSON.stringify(subscription), now());
+      return json(res, 201, { ok: true });
+    }
+    if (pathname === '/api/push/unsubscribe' && req.method === 'POST') {
+      const input = await readJson(req, 3000);
+      const endpoint = safeHttpsUrl(input.endpoint, 2048);
+      if (!endpoint) return json(res, 400, { error: 'Subscription endpoint is invalid.' });
+      const application = authApplication(req);
+      const subscription = db.prepare('SELECT id, kind FROM push_subscriptions WHERE endpoint = ?').get(endpoint);
+      if (!subscription) return json(res, 200, { ok: true });
+      if (subscription.kind === 'applicant' && (!application || !db.prepare('SELECT id FROM push_subscriptions WHERE id = ? AND application_id = ?').get(subscription.id, application.id))) {
+        return json(res, 403, { error: 'This notification subscription does not belong to your application.' });
+      }
+      if (subscription.kind === 'owner' && !ownerAllowed(req)) return json(res, 403, { error: 'Owner access is restricted to the approved network.' });
+      db.prepare('DELETE FROM push_subscriptions WHERE id = ?').run(subscription.id);
+      return json(res, 200, { ok: true });
+    }
+
     if (pathname === '/api/applications/session' && req.method === 'GET') {
       const applications = [];
       for (const token of sessionTokens(req).reverse()) {
@@ -716,6 +813,7 @@ const server = http.createServer(async (req, res) => {
       db.prepare(`INSERT INTO messages (application_id, sender, body, created_at, read_by_owner, read_by_applicant)
         VALUES (?, 'applicant', ?, ?, 0, 1)`).run(row.id, body, now());
       db.prepare('UPDATE applications SET updated_at = ? WHERE id = ?').run(now(), row.id);
+      void sendPushToOwners({ title: 'New Native application message', body: `${row.full_name || row.role_label} sent a reply.`, url: `/owner/?app=${encodeURIComponent(row.id)}`, tag: `native-owner-app-${row.id}` });
       return json(res, 201, { ok: true });
     }
 
