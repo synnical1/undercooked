@@ -232,6 +232,10 @@ try {
     await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
     await page.locator('.native-support-button').click();
     record(await page.locator('.native-support-dialog').isVisible(), viewport.name + ': site-wide Support dialog opens');
+    const supportFocusable = page.locator('.native-support-dialog button:visible, .native-support-dialog a:visible, .native-support-dialog input:visible');
+    await supportFocusable.last().focus();
+    await page.keyboard.press('Tab');
+    record(await supportFocusable.first().evaluate(element => element === document.activeElement), viewport.name + ': Support dialog traps forward keyboard focus');
     await page.locator('.native-support-start').click();
     record(await page.locator('.native-support-form').isVisible(), viewport.name + ': live chat form opens');
     await page.locator('[name="firstName"]').fill('Support');
@@ -257,6 +261,10 @@ try {
 
     await page.locator('[data-cookie-open]').click();
     record(await page.locator('.cookie-consent-dialog').isVisible(), viewport.name + ': cookie settings can be reopened');
+    const cookieFocusable = page.locator('.cookie-consent-dialog button:visible, .cookie-consent-dialog a:visible, .cookie-consent-dialog input:visible');
+    await cookieFocusable.last().focus();
+    await page.keyboard.press('Tab');
+    record(await cookieFocusable.first().evaluate(element => element === document.activeElement), viewport.name + ': cookie dialog traps forward keyboard focus');
     await page.getByRole('button', { name: 'Manage Preferences' }).click();
     await page.getByRole('button', { name: 'Save Preferences' }).click();
     record(await page.locator('.cookie-consent-overlay').count() === 0, viewport.name + ': cookie preferences can be saved');
