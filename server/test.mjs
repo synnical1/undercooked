@@ -68,6 +68,15 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
   });
   assert.equal(duplicateRes.status, 409);
   assert.equal((await duplicateRes.json()).existingReference, created.reference);
+  const sharedNetworkRes = await fetch(`${api.base}/api/applications`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ role: 'player', fullName: 'Different Applicant', email: 'different@example.test', answers })
+  });
+  assert.equal(sharedNetworkRes.status, 409);
+  const sharedNetworkData = await sharedNetworkRes.json();
+  assert.equal(sharedNetworkData.sharedNetworkBlock, true);
+  assert.equal(sharedNetworkData.existingReference, undefined);
 
   const applicantMessage = await fetch(`${api.base}/api/conversation/messages`, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ body: 'I can provide more information if needed.' }) });
   assert.equal(applicantMessage.status, 201);
