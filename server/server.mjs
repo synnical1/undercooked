@@ -733,6 +733,7 @@ const server = http.createServer(async (req, res) => {
         `<p>Hi ${emailEscape(fullName)},</p><p>Your <strong>${emailEscape(roleConfig.label)}</strong> application has been received.</p><p>Reference: <strong>${reference}</strong></p><p>Return to Native Esports in the browser you used to apply and open <strong>My Applications</strong> to continue the conversation.</p>`);
       void sendEmail(email, `New Native application — ${reference}`,
         `New ${roleConfig.label} application from ${fullName} (${applicantEmail}). Reference: ${reference}.`);
+      void sendPushToOwners({ title: 'New Native application', body: `${fullName} submitted a ${roleConfig.label} application.`, url: `/owner/?app=${encodeURIComponent(id)}`, tag: `native-owner-app-${id}` });
       return json(res, 201, { ok: true, id, reference, conversationPath, emailNotifications: Boolean(RESEND_API_KEY && FROM_EMAIL) });
     }
 
