@@ -2140,3 +2140,27 @@ body.application-body>.footer{display:block!important}
   .owner-detail{background:#fff!important}
   .conversation-shell{margin:20px auto!important;padding:16px 0!important}
 }
+
+
+/* V28 — remove the last metallic treatment from the homepage hero. */
+.hero-statement h1 em{
+  color:#a9c9b5!important;
+  background:none!important;
+  background-image:none!important;
+  -webkit-background-clip:border-box!important;
+  background-clip:border-box!important;
+  -webkit-text-fill-color:currentColor!important;
+  animation:none!important;
+}
+.hero-statement>a{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:44px!important;padding:0 17px!important;
+  border:1px solid var(--native-forest)!important;border-radius:0!important;
+  background:var(--native-forest)!important;color:#fff!important;
+  box-shadow:none!important;animation:none!important;transform:none!important;
+}
+.hero-statement>a:hover{
+  background:var(--native-forest-mid)!important;border-color:var(--native-forest-mid)!important;
+  color:#fff!important;box-shadow:none!important;transform:none!important;
+}
+.hero-statement>a span{display:none!important}
