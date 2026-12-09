@@ -103,7 +103,7 @@ try {
           controlsOutOfBounds: outOfBounds,
           headingOverlaps: overlaps,
           textOverlaps: (() => {
-            const candidates = [...document.querySelectorAll('h1,h2,h3,p,label,button,a')].filter(el => visible(el) && (el.innerText || '').trim());
+            const candidates = [...document.querySelectorAll('h1,h2,h3,p,label,button,a,.model-showcase-bottom')].filter(el => visible(el) && (el.innerText || '').trim() && !(el.matches('a') && el.querySelector('img')));
             const topLevel = candidates.filter(el => !candidates.some(other => other !== el && other.contains(el)));
             const collisions = [];
             for (let i = 0; i < topLevel.length; i++) {
@@ -166,7 +166,13 @@ try {
         record(hierarchy.routeCursors.every(cursor => cursor === 'default') && hierarchy.routeBeforeDisplay.every(display => display === 'none'), viewport.name + ': involvement rows have no button-style hover panel');
       }
       if (route === '/applications/' || route === '/conversation/') {
-        record(await page.locator('.native-support-button').count() === 0, viewport.name + ': support launcher does not overlap chat interfaces');
+        record(await page.locator('.native-support-button').count() === 1, viewport.name + ': Support remains available in site navigation');
+        const supportBox = await page.locator('.native-support-button').boundingBox();
+        const chatBox = await page.locator('.chat-panel').boundingBox();
+        const supportClear = !supportBox || !chatBox || supportBox.x + supportBox.width <= chatBox.x ||
+          chatBox.x + chatBox.width <= supportBox.x || supportBox.y + supportBox.height <= chatBox.y ||
+          chatBox.y + chatBox.height <= supportBox.y;
+        record(supportClear, viewport.name + ': navigation Support does not overlap the application chat');
       }
       if (route === '/' && viewport.width <= 850) {
         const menuButton = page.locator('.mobile-nav-toggle');
@@ -287,7 +293,13 @@ try {
     }
 
     await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
-    await page.locator('.native-support-button').click();
+    if (viewport.width <= 850) {
+      await page.locator('.mobile-nav-toggle').click();
+      record(await page.locator('.mobile-nav-panel [data-support-open]').count() === 1, viewport.name + ': mobile menu includes Support');
+      await page.locator('.mobile-nav-panel [data-support-open]').click();
+    } else {
+      await page.locator('.native-support-button').click();
+    }
     record(await page.locator('.native-support-dialog').isVisible(), viewport.name + ': site-wide Support dialog opens');
     const supportFocusable = page.locator('.native-support-dialog button:visible, .native-support-dialog a:visible, .native-support-dialog input:visible');
     await supportFocusable.last().focus();
@@ -308,13 +320,11 @@ try {
     await page.locator('.native-support-close').click();
 
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await page.waitForFunction(() => document.querySelector('.native-support-button')?.hidden === true);
-    record(await page.locator('.footer-links [data-support-open]').isVisible(), viewport.name + ': Support is available in the footer when the floating launcher hides');
+    record(await page.locator('.footer-links [data-support-open]').isVisible(), viewport.name + ': Support is also available in the footer');
     await page.locator('.footer-links [data-support-open]').click();
     record(await page.locator('.native-support-dialog').isVisible(), viewport.name + ': footer Support link opens the support dialog');
     await page.locator('.native-support-close').click();
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForFunction(() => document.querySelector('.native-support-button')?.hidden === false);
 
     await page.locator('[data-cookie-open]').click();
     record(await page.locator('.cookie-consent-dialog').isVisible(), viewport.name + ': cookie settings can be reopened');

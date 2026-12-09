@@ -24,7 +24,8 @@
       ? Array.from(sourceNav.querySelectorAll('a')).map(link => ({
           label: link.textContent.trim(),
           href: link.href,
-          current: link.getAttribute('aria-current')
+          current: link.getAttribute('aria-current'),
+          supportOpen: link.dataset.supportOpen === 'true'
         }))
       : ownerLinks;
 
@@ -52,6 +53,7 @@
       link.href = item.href;
       link.textContent = item.label;
       if (item.current) link.setAttribute('aria-current', item.current);
+      if (item.supportOpen) link.dataset.supportOpen = 'true';
       panel.append(link);
     });
 
@@ -110,6 +112,7 @@
           link.textContent = node.textContent.trim();
           if (node.getAttribute('aria-current')) link.setAttribute('aria-current', node.getAttribute('aria-current'));
           if (node.dataset.nav) link.dataset.nav = node.dataset.nav;
+          if (node.dataset.supportOpen) link.dataset.supportOpen = 'true';
           panel.append(link);
         } else if (node.matches('.nav-notification-enable')) {
           if (panel.querySelector('.mobile-nav-notification-enable')) return;

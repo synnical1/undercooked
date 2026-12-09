@@ -1989,3 +1989,39 @@ body.application-body>.footer{display:block!important}
 
 /* Preserve the publishers' actual game wordmarks without recolouring or stylising them. */
 .native-game-heading-logo,.roster-game-logo,.roster-card-game-logo,.roster-profile-game-logo,.application-game-logo{filter:none!important}
+
+
+/* V25 — Support belongs in navigation; it must never cover page content. */
+.site-header .nav .native-support-button{
+  position:static!important;inset:auto!important;z-index:auto!important;
+  display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;height:auto!important;min-width:0!important;min-height:34px!important;margin:0!important;
+  padding:7px 0!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;
+  background:transparent!important;color:#52665a!important;box-shadow:none!important;transform:none!important;
+  font-size:clamp(9px,.82vw,11px)!important;font-weight:750!important;line-height:1.25!important;
+  letter-spacing:.035em!important;white-space:nowrap!important;cursor:pointer!important;
+}
+.site-header .nav .native-support-button:hover{
+  background:transparent!important;color:var(--native-forest)!important;
+  border-bottom-color:var(--native-forest)!important;box-shadow:none!important;transform:none!important;
+}
+.owner-refresh{
+  position:static!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:76px!important;height:38px!important;padding:0 10px!important;
+  overflow:visible!important;border:0!important;border-bottom:1px solid var(--native-forest)!important;
+  border-radius:0!important;background:transparent!important;color:var(--native-forest)!important;
+  font-size:11px!important;font-weight:750!important;line-height:1.35!important;white-space:nowrap!important;
+  transform:none!important;transition:none!important;
+}
+.owner-refresh:hover{background:var(--native-soft)!important;color:var(--native-forest)!important;transform:none!important}
+@media(max-width:650px){
+  .hero-scroll{display:none!important}
+  .model-showcase--home{height:420px!important;min-height:390px!important}
+  .model-showcase-bottom{
+    min-height:54px!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+    justify-content:space-between!important;gap:8px 12px!important;padding:12px 14px!important;
+    background:rgba(238,244,239,.98)!important;line-height:1.35!important;
+  }
+  .model-showcase-bottom span{min-width:0!important;max-width:calc(100% - 62px)!important;line-height:1.35!important;overflow-wrap:anywhere!important}
+  .model-showcase-bottom strong{flex:0 0 auto!important;white-space:nowrap!important}
+}
