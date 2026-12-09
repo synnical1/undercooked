@@ -310,5 +310,5 @@ test('email recovery restores all application access and invalidates the old bro
     body: JSON.stringify({ email: 'not-found@example.test' })
   });
   assert.equal(unknownEmailRequest.status, 200);
-  assert.equal(deliveredEmails.length, 1, 'unknown email receives no recovery email');
+  assert.equal(deliveredEmails.filter(item => item.subject === 'Your Native Esports application recovery code').length, recoveryEmailCount, 'unknown email receives no recovery email');
 });
