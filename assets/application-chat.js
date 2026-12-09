@@ -3,6 +3,7 @@
   const options = document.getElementById('chat-options');
   const form = document.getElementById('chat-reply');
   const input = document.getElementById('chat-input');
+  const choice = document.getElementById('chat-choice');
   const back = document.getElementById('chat-back');
   const status = document.getElementById('chat-status');
   const submitButton = form?.querySelector('.chat-send');
@@ -41,7 +42,8 @@
       ['Which tournament did you achieve that placement in?', 'Give the event name, or write “Not applicable”.', 'short'],
       ['Can you provide a link to the tournament result?', 'A public result link is preferred. Write “Not available” if you do not have one.', 'short'],
       ['What is your weekly availability?', 'Share realistic days, times and your time zone.', 'long'],
-      ['Why do you want to represent Native Esports?', 'Tell us what you would bring to the Fortnite roster.', 'long']
+      ['Why do you want to represent Native Esports?', 'Tell us what you would bring to the Fortnite roster.', 'long'],
+      ['Do you agree to Native using a verification bot to check your publicly available Fortnite statistics?', 'Choose whether you consent to an automated check of public profile statistics. You can choose manual verification instead. We will never ask for your Epic password.', 'choice', ['Yes — I agree to public-stat verification', 'No — manual verification please']]
     ]},
     'siege-player': { label: 'Rainbow Six Siege Player', questions: [
       ['What is your Ubisoft username?', 'Enter the username shown on your Rainbow Six Siege account.', 'short'],
@@ -54,7 +56,8 @@
       ['Can you provide a link to the tournament result?', 'A public result link is preferred. Write “Not available” if you do not have one.', 'short'],
       ['What is your preferred competitive role?', 'For example, entry, flex, support, hard support or IGL.', 'short'],
       ['What is your weekly availability?', 'Share realistic days, times and your time zone.', 'long'],
-      ['Why do you want to represent Native Esports?', 'Tell us what you would bring to the Siege roster.', 'long']
+      ['Why do you want to represent Native Esports?', 'Tell us what you would bring to the Siege roster.', 'long'],
+      ['Do you agree to Native using a verification bot to check your publicly available Rainbow Six Siege statistics?', 'Choose whether you consent to an automated check of public profile statistics. You can choose manual verification instead. We will never ask for your Ubisoft password.', 'choice', ['Yes — I agree to public-stat verification', 'No — manual verification please']]
     ]},
     manager: { label: 'Manager', questions: [
       ['Which game or department would you like to manage?', 'Choose Fortnite, Rainbow Six Siege, both games or organisation-wide operations.', 'short'],
@@ -264,21 +267,32 @@
       }
     }
     if (completed) return;
-    const [question, hint, kind] = route.questions[step];
+    const [question, hint, kind, choices] = route.questions[step];
     bubble('native', question);
     const hintNode = node('p', 'chat-current-hint', hint);
     status.replaceChildren(hintNode);
-    input.value = answers[step] || '';
-    input.placeholder = kind === 'long' ? 'Write your answer…' : kind === 'url' ? 'https://…' : 'Type your answer…';
-    input.rows = kind === 'long' ? 4 : 2;
-    input.autocomplete = 'off';
+    const isChoice = kind === 'choice';
+    input.hidden = isChoice;
+    input.required = !isChoice;
+    choice.hidden = !isChoice;
+    if (isChoice) {
+      choice.replaceChildren(new Option('Choose an option',''));
+      choices.forEach(value => choice.add(new Option(value,value)));
+      choice.value = answers[step] || '';
+    } else {
+      input.value = answers[step] || '';
+      input.placeholder = kind === 'long' ? 'Write your answer…' : kind === 'url' ? 'https://…' : 'Type your answer…';
+      input.rows = kind === 'long' ? 4 : 2;
+      input.autocomplete = 'off';
+    }
     form.hidden = false;
     back.hidden = false;
     back.textContent = step === 0 ? 'Change application' : 'Back';
     submitButton.disabled = false;
     submitButton.textContent = step === route.questions.length - 1 ? 'Submit application' : 'Continue';
     scrollLog();
-    input.focus({ preventScroll: true });
+    if (isChoice) choice.focus({ preventScroll: true });
+    else input.focus({ preventScroll: true });
   }
 
   async function submitApplication() {
@@ -366,12 +380,12 @@
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || !role) return;
-    const value = input.value.trim();
     const route = routes[role];
     const [question, , kind] = route.questions[step];
+    const value = kind === 'choice' ? choice.value.trim() : input.value.trim();
     if (!value) {
-      status.textContent = 'Add an answer before continuing.';
-      input.focus();
+      status.textContent = kind === 'choice' ? 'Choose a verification preference before continuing.' : 'Add an answer before continuing.';
+      if (kind === 'choice') choice.focus(); else input.focus();
       return;
     }
     if (kind === 'url') {
@@ -411,7 +425,7 @@
     draw();
   });
   input.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && !event.shiftKey && input.rows < 4) {
+    if (!input.hidden && event.key === 'Enter' && !event.shiftKey && input.rows < 4) {
       event.preventDefault();
       form.requestSubmit();
     }
