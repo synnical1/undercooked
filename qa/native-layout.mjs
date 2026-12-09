@@ -1,0 +1,160 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+const base = process.env.NATIVE_QA_BASE || 'http://127.0.0.1:4177';
+const viewports = [
+  { name: 'fullscreen desktop', width: 1920, height: 1080 },
+  { name: 'standard desktop', width: 1366, height: 768 },
+  { name: 'Chromebook landscape', width: 1024, height: 768 },
+  { name: 'tablet portrait', width: 768, height: 1024 },
+  { name: 'mobile', width: 390, height: 844 },
+];
+const pages = [
+  '/', '/applications/', '/team/', '/matches/', '/news/',
+  '/contact/', '/privacy/', '/faq/', '/partners/', '/achievements/'
+];
+const failures = [];
+let passed = 0;
+
+function record(condition, label, detail = '') {
+  if (condition) {
+    passed += 1;
+    console.log('PASS', label);
+  } else {
+    failures.push({ label, detail });
+    console.error('FAIL', label, detail);
+  }
+}
+
+const browser = await chromium.launch({ headless: true });
+try {
+  for (const viewport of viewports) {
+    const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+    const page = await context.newPage();
+    page.setDefaultTimeout(5000);
+
+    const homeResponse = await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+    record(homeResponse?.status() === 200, viewport.name + ': home responds');
+    await page.waitForTimeout(120);
+
+    const consent = page.locator('.cookie-consent-overlay');
+    record(await consent.isVisible().catch(() => false), viewport.name + ': first-visit cookie dialog appears');
+    await page.getByRole('button', { name: 'Accept All', exact: true }).click();
+    record(await consent.count() === 0, viewport.name + ': Accept All closes consent dialog');
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('native-cookie-consent-v1') || 'null'));
+    record(saved?.necessary === true && saved?.analytics === true && saved?.marketing === true, viewport.name + ': Accept All stores choices');
+
+    for (const route of pages) {
+      const response = await page.goto(base + route, { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(80);
+      record(response?.status() === 200, viewport.name + ': ' + route + ' responds');
+
+      const state = await page.evaluate(() => {
+        const visible = element => {
+          const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+        };
+        const controls = [...document.querySelectorAll('a,button,input,select,textarea')].filter(visible);
+        const outOfBounds = controls.map(element => {
+          const r = element.getBoundingClientRect();
+          return { tag: element.tagName, text: (element.innerText || element.getAttribute('aria-label') || element.value || '').trim().slice(0, 50), left: r.left, right: r.right };
+        }).filter(item => item.left < -1 || item.right > innerWidth + 1);
+        const headings = [...document.querySelectorAll('h1,h2,h3')].filter(visible).map(element => {
+          const r = element.getBoundingClientRect();
+          return { text: element.innerText.trim().slice(0, 60), x: r.x, y: r.y, right: r.right, bottom: r.bottom };
+        });
+        const overlaps = [];
+        for (let i = 0; i < headings.length; i++) {
+          for (let j = i + 1; j < headings.length; j++) {
+            const a = headings[i], b = headings[j];
+            const xOverlap = Math.min(a.right, b.right) - Math.max(a.x, b.x);
+            const yOverlap = Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y);
+            if (xOverlap > 3 && yOverlap > 3) overlaps.push(a.text + ' / ' + b.text);
+          }
+        }
+        const appPanel = document.querySelector('.chat-panel');
+        const appLog = document.querySelector('.chat-log');
+        const appOverflow = [appPanel, appLog].filter(Boolean).map(element => ({
+          className: element.className,
+          overflowY: getComputedStyle(element).overflowY,
+          clientHeight: element.clientHeight,
+          scrollHeight: element.scrollHeight
+        }));
+        return {
+          scrollWidth: document.documentElement.scrollWidth,
+          viewportWidth: innerWidth,
+          controlsOutOfBounds: outOfBounds,
+          headingOverlaps: overlaps,
+          visibleArrows: /[↗↘➜➝→➤]/u.test(document.body.innerText),
+          appOverflow
+        };
+      });
+
+      record(state.scrollWidth <= state.viewportWidth + 1, viewport.name + ': ' + route + ' has no horizontal page overflow', JSON.stringify({ scrollWidth: state.scrollWidth, viewportWidth: state.viewportWidth }));
+      record(state.controlsOutOfBounds.length === 0, viewport.name + ': ' + route + ' controls stay inside viewport', JSON.stringify(state.controlsOutOfBounds));
+      record(state.headingOverlaps.length === 0, viewport.name + ': ' + route + ' headings do not collide', JSON.stringify(state.headingOverlaps));
+      record(!state.visibleArrows, viewport.name + ': ' + route + ' contains no decorative arrow glyphs');
+
+      if (route === '/applications/') {
+        const trapped = state.appOverflow.filter(item => ['auto', 'scroll'].includes(item.overflowY));
+        record(trapped.length === 0, viewport.name + ': application panel has natural page scrolling', JSON.stringify(trapped));
+
+        await page.locator('#app-first-name').fill('Layout');
+        await page.locator('#app-last-name').fill('Test');
+        await page.locator('#app-email').fill('layout-test@example.test');
+        await page.locator('#app-discord').fill('layout-test');
+        await page.getByRole('button', { name: 'Continue to application type' }).click();
+        record(await page.locator('[data-role]').count() === 6, viewport.name + ': exactly six application routes appear');
+        await page.locator('[data-role="player"]').click();
+        record((await page.locator('#application-chat').innerText()).includes('Epic Games username'), viewport.name + ': Fortnite questions load');
+        await page.locator('#chat-back').click();
+        await page.locator('[data-role="siege-player"]').click();
+        record((await page.locator('#application-chat').innerText()).includes('Ubisoft username'), viewport.name + ': Siege questions load');
+      }
+
+      if (route === '/team/') {
+        await page.waitForFunction(() =>
+          document.querySelectorAll('#fortnite-player-grid .native-roster-card--player').length === 5 &&
+          document.querySelectorAll('#siege-player-grid .native-roster-card--player').length === 6
+        );
+        const counts = await page.evaluate(() => ({
+          fortnite: document.querySelectorAll('#fortnite-player-grid .native-roster-card--player').length,
+          siege: document.querySelectorAll('#siege-player-grid .native-roster-card--player').length,
+          dual: [...document.querySelectorAll('.native-roster-card--player .roster-card-marker')].every(el => el.textContent.trim() === 'DUAL PLAYER')
+        }));
+        record(counts.fortnite === 5 && counts.siege === 6, viewport.name + ': roster split is five Fortnite and six Siege', JSON.stringify(counts));
+        record(counts.dual, viewport.name + ': all roster cards display Dual Player');
+        await page.locator('#fortnite-player-grid .native-roster-card--player').first().click();
+        const profileRows = await page.locator('#roster-profile-games .roster-profile-game').count();
+        record(profileRows === 2, viewport.name + ': player profile shows both game affiliations');
+        await page.locator('.roster-profile-close').click().catch(() => {});
+      }
+    }
+
+    await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-cookie-open]').click();
+    record(await page.locator('.cookie-consent-dialog').isVisible(), viewport.name + ': cookie settings can be reopened');
+    await page.getByRole('button', { name: 'Manage Preferences' }).click();
+    await page.getByRole('button', { name: 'Save Preferences' }).click();
+    record(await page.locator('.cookie-consent-overlay').count() === 0, viewport.name + ': cookie preferences can be saved');
+    await context.close();
+  }
+
+  const declineContext = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+  const declinePage = await declineContext.newPage();
+  await declinePage.goto(base + '/', { waitUntil: 'domcontentloaded' });
+  await declinePage.waitForTimeout(120);
+  await declinePage.getByRole('button', { name: 'Decline All', exact: true }).click();
+  const declined = await declinePage.evaluate(() => JSON.parse(localStorage.getItem('native-cookie-consent-v1') || 'null'));
+  record(declined?.necessary === true && declined?.analytics === false && declined?.marketing === false, 'Decline All disables optional categories');
+  await declineContext.close();
+} finally {
+  await browser.close();
+}
+
+console.log('Native viewport QA: ' + passed + ' passed, ' + failures.length + ' failed.');
+if (failures.length) {
+  console.error(JSON.stringify(failures, null, 2));
+  process.exitCode = 1;
+}
