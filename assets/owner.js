@@ -114,9 +114,12 @@
       document.getElementById('owner-page-prev').disabled = state.page <= 1;
       document.getElementById('owner-page-next').disabled = state.page >= pageCount;
       renderList();
-      const requested = requestedApplicationId && state.applications.find(item => item.id === requestedApplicationId);
-      if (requested && state.selected !== requested.id) {
-        await selectApplication(requested.id);
+      if (requestedApplicationId) {
+        if (state.selected !== requestedApplicationId) {
+          state.selected = requestedApplicationId;
+          main?.classList.add('is-detail-open');
+        }
+        await loadDetail(requestedApplicationId);
         return;
       }
       const selectedStillExists = state.selected && state.applications.some(x => x.id === state.selected);
