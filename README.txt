@@ -1,70 +1,110 @@
-NATIVE ESPORTS — PLATFORM RELEASE
+NATIVE ESPORTS — PLATFORM REPOSITORY
+====================================
 
 PUBLIC PAGES
   /                 Homepage and organisation overview
-  /about/           Founder story and organisation
-  /team/            Published roster profiles
-  /matches/         Confirmed fixtures and results
-  /media/           Published clips and highlights
-  /news/            Organisation news and announcements
-  /partners/        Confirmed partners and partnership enquiries
-  /achievements/    Verified milestones and placements
-  /applications/    Chat-style recruitment and partnership applications
-  /merch/           Jersey details and order enquiries
-  /faq/             Recruitment, application and partnership answers
-  /contact/         General enquiries
+  /about/           Organisation information
+  /team/            Competitive rosters and staff directory
+  /matches/         Fixtures and results
+  /news/            Organisation news
+  /partners/        Partners and partnership enquiries
+  /achievements/    Published milestones
+  /applications/    Recruitment and partner applications
+  /merch/           Jersey and merchandise information
+  /faq/             Recruitment and application answers
+  /contact/         General enquiries and Support chat
+  /privacy/         Privacy and cookie information
 
-PRIVATE PAGES
-  /conversation/    Applicant's private follow-up conversation; requires the unique private link.
-  /owner/           Owner inbox and Website Desk; restricted to the approved IPv4 and IPv6 addresses at both Nginx and API level.
+The old /media/ route is not in the current public navigation and returns 404.
+
+ROSTERS
+- Fortnite division: five player cards, including NV8E Synnical.
+- Rainbow Six Siege division: six player cards.
+- Player profiles are labelled Dual Player and display both game affiliations/statuses.
+- Staff directory: three coaches, four managers, twelve news staff and seven analysts.
+- Content Creator and Video Editor are not application or staff roles.
 
 APPLICATIONS
-- Every applicant supplies a full name and email address before role-specific questions.
-- Supported routes: Fortnite Player, Manager, Coach, Analyst, Content Creator, Video Editor and Sponsor / Partner.
-- Coach, Analyst, Content Creator and Video Editor records use the existing manager storage category with a distinct role label; no existing applications are deleted or rewritten.
-- Full name and email are stored in dedicated application columns. The migration adds missing columns to the existing SQLite database without deleting applications or messages.
-- Owner search is performed server-side across references, names, email addresses, role labels, application answers and message content. It supports role/status/unread filters and 100-record pagination.
-- Each applicant receives a high-entropy private conversation link. The token is in the URL fragment and the server stores only its SHA-256 hash. Anyone with the full link can access that conversation; it must be kept private.
-- Applicants can see their application status in the private conversation.
-- Ending a conversation makes it read-only for both parties. Owner replies and applicant replies are rejected after closure.
-- Application rate limits and message rate limits remain enabled.
+- Applicant identification is collected before role selection: first name, last name, email, phone number and Discord username.
+- Phone number is required and validated by the API.
+- Optional social profiles: Instagram, X/Twitter, TikTok, YouTube and Twitch.
+- Supported routes: Fortnite Player, Rainbow Six Siege Player, Manager, Coach, Analyst and Sponsor / Partner.
+- Fortnite applicants provide their public tracker profile, competitive details, Power Ranking, tournament history and availability.
+- Siege applicants provide their public Siege Tracker profile, competitive role, tournament history and availability.
+- Both game applications must record a game-specific public-stat verification preference: consent to a future supported automated check, or manual review.
+- IMPORTANT: no Fortnite or Siege statistics bot/API is currently connected. The preference is recorded only. Public profiles can be reviewed manually. The form does not request Epic or Ubisoft credentials.
+- Applications and messages are stored in SQLite at /var/lib/native-esports/applications.sqlite, outside release folders.
 
-EMAIL NOTIFICATIONS
-- Resend delivery is supported but optional. It remains disabled until both repository secrets are configured:
-    NATIVE_RESEND_API_KEY — a Resend API key beginning with re_
-    NATIVE_FROM_EMAIL — a verified sender email address
-- The deploy workflow transfers these values through a short-lived, permission-restricted file. The remote installer writes them to /etc/native-esports/native-email.env (root:native-esports, mode 0640), loaded by systemd. The secret values are not committed to Git.
-- With email enabled, new applicants receive their private conversation URL, the owner receives a new-application alert, and applicants receive notifications for status changes and new owner replies.
-- Without the secrets, application submission and private conversation links still work. The API health response reports whether email notifications are configured.
+APPLICANT CONVERSATIONS AND RECOVERY
+- Applicants access conversations through a 30-day HttpOnly, Secure, SameSite=Lax browser-session cookie. Private bearer tokens are not placed in URLs.
+- The site adds My Applications navigation when an applicant session is detected.
+- Applicants can restore access on another browser by requesting a six-digit email recovery code. Codes expire after ten minutes and are limited to five attempts.
+- Recovery depends on Resend being configured and email delivery being available.
+- If email recovery is unavailable, applicants must contact Native Support for manual assistance.
+- Duplicate submissions for the same email and role are blocked.
+- Same-network/same-role duplicate submissions are blocked using a keyed HMAC of the IP address; raw IP addresses are not stored in the duplicate guard. Shared-network applicants can request manual review.
+- Ending a conversation makes it read-only for both parties. The owner inbox sends the system message: “Support Agent ended this chat”.
+
+SUPPORT
+- The site-wide Support entry offers email support or a private live chat.
+- Live chats are stored in the existing owner inbox as Website Support conversations.
+- Contacts who identify themselves as currently affiliated with Native must provide their position and game/department.
+- Affiliated enquiries receive a priority flag and appear first in the owner inbox.
+- Support enquiries are rate-limited.
+
+EMAIL CONFIGURATION
+- Resend delivery is optional but is required for email recovery and email notifications.
+- Configure these protected GitHub Actions secrets:
+    NATIVE_RESEND_API_KEY
+    NATIVE_FROM_EMAIL
+- The sender address must be verified with Resend.
+- The deploy workflow transfers secret values using a short-lived file and stores them in /etc/native-esports/native-email.env with restricted permissions. Secrets are not committed to Git.
+
+BACKGROUND BROWSER NOTIFICATIONS
+- Web Push uses a service worker and the pinned web-push 4.0.0 dependency.
+- Configure these protected GitHub Actions secrets to enable actual background delivery:
+    NATIVE_VAPID_PUBLIC_KEY
+    NATIVE_VAPID_PRIVATE_KEY
+    NATIVE_VAPID_SUBJECT
+- Generate a key pair with: npx web-push generate-vapid-keys
+- Keep the VAPID private key only in protected GitHub Actions secrets and the server-only environment file. Never commit it.
+- Applicants and owner inbox users must explicitly enable notifications in their browsers.
+- Without VAPID secrets, in-page reply notices still work; background push is disabled and the API reports that configuration is missing.
 
 OWNER INBOX AND WEBSITE DESK
-- The owner page and every /api/owner endpoint require the approved IP allowlist.
-- Application filters: active/archived, search, role, status and unread-only. Search covers all records, not only the current visible page.
-- Owner details include the applicant's email and click-to-email link, application answers, private notes and private conversation.
-- Saved reply templates are available in the reply composer.
-- Website Desk manages drafts and published records for player profiles, matches, media clips, news, partners and achievements.
-- Drafts are private; only published records are returned by public content APIs.
-- Public content pages do not invent roster entries, schedules, results, partners or audience figures. Add confirmed items in the owner Website Desk to publish them.
-- Content links and image URLs must use HTTPS.
+- /owner/ and /api/owner endpoints are restricted to the approved IP allowlist at both Nginx and API level.
+- Owner filters cover active/archived, search, role, status and unread-only.
+- Search covers application references, names, email addresses, roles, answers and message content.
+- Owner details include application answers, messages, private notes and contact details.
+- Website Desk manages drafts and published player profiles, matches, news, partners and achievements. Drafts are not public.
+- Affiliated Support conversations are visibly prioritised.
+- The owner can enable browser push notifications; notifications can open the relevant application directly.
 
 DATA AND API
-- SQLite database: /var/lib/native-esports/applications.sqlite; it is outside release folders.
-- Public content: GET /api/content/{player|match|clip|news|partner|achievement}
-- Owner content management: /api/owner/content (GET/POST), /api/owner/content/{id} (PATCH/DELETE)
-- Owner applications: /api/owner/applications supports q, role, status, unread, archived and page query parameters.
+- SQLite database: /var/lib/native-esports/applications.sqlite.
+- Public content API: GET /api/content/{player|match|clip|news|partner|achievement}.
+- Owner content management: /api/owner/content and /api/owner/content/{id}.
+- Owner application list: /api/owner/applications.
+- Applicant conversation endpoints use the browser session cookie or a legacy bearer token where applicable.
+- VAPID keys and email credentials are not stored in source files.
 
-DEPLOYMENT
-- Future main pushes run .github/workflows/deploy.yml automatically.
-- Existing deployment key secret remains SYNNICAL_DEPLOY_SSH_KEY.
-- Owner allowlist remains NATIVE_OWNER_ALLOWED_IPS.
-- Optional email secrets: NATIVE_RESEND_API_KEY and NATIVE_FROM_EMAIL.
-- The VPS uses Node.js 22's built-in node:sqlite; no npm dependencies are required.
-- The owner allowlist is passed through the protected workflow and written to server-only Nginx and systemd configuration.
+RUNTIME AND DEPLOYMENT
+- Node.js 22 or newer is required (the server uses node:sqlite).
+- package.json pins web-push 4.0.0.
+- The remote release script checks that /usr/bin/node is Node 22+ before installing the release.
+- Push and pull-request events run verification only.
+- Production deployment is available only through a manually triggered workflow_dispatch on main with confirm_deploy=true.
+- The production VPS is not updated by work-branch pushes.
+- The deploy workflow verifies syntax, runs the API regression suite five times, runs the responsive browser matrix three times, and checks public HTTPS routes before deployment.
+- VAPID and email secrets are written to server-only environment files with restricted permissions.
 
-TESTS
+LOCAL TESTS
+  npm install --no-save web-push@4.0.0 playwright@1.55.0
+  npx playwright install chromium
   node --check server/server.mjs
-  node --check assets/application-chat.js
-  node --check assets/conversation.js
-  node --check assets/owner.js
-  node --check assets/site-content.js
   node --test server/test.mjs
+
+For browser QA, serve the static root on port 4177:
+  python3 -m http.server 4177 --bind 127.0.0.1
+Then, in another terminal:
+  node qa/native-layout.mjs
