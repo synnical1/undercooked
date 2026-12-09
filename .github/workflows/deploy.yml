@@ -87,6 +87,9 @@ jobs:
       NATIVE_OWNER_ALLOWED_IPS: ${{ secrets.NATIVE_OWNER_ALLOWED_IPS }}
       NATIVE_RESEND_API_KEY: ${{ secrets.NATIVE_RESEND_API_KEY }}
       NATIVE_FROM_EMAIL: ${{ secrets.NATIVE_FROM_EMAIL }}
+      NATIVE_VAPID_PUBLIC_KEY: ${{ secrets.NATIVE_VAPID_PUBLIC_KEY }}
+      NATIVE_VAPID_PRIVATE_KEY: ${{ secrets.NATIVE_VAPID_PRIVATE_KEY }}
+      NATIVE_VAPID_SUBJECT: ${{ secrets.NATIVE_VAPID_SUBJECT }}
     steps:
       - uses: actions/checkout@v4
       - name: Check required deployment secrets
@@ -108,6 +111,8 @@ jobs:
           chmod 600 "$RUNNER_TEMP/native-owner-ips"
           printf '%s\n%s\n' "$NATIVE_RESEND_API_KEY" "$NATIVE_FROM_EMAIL" > "$RUNNER_TEMP/native-email-config"
           chmod 600 "$RUNNER_TEMP/native-email-config"
+          printf '%s\n%s\n%s\n' "$NATIVE_VAPID_PUBLIC_KEY" "$NATIVE_VAPID_PRIVATE_KEY" "$NATIVE_VAPID_SUBJECT" > "$RUNNER_TEMP/native-push-config"
+          chmod 600 "$RUNNER_TEMP/native-push-config"
           printf 'RELEASE=%s\n' "$release" >> "$GITHUB_ENV"
       - name: Upload release and owner allowlist securely
         run: |
@@ -121,13 +126,16 @@ jobs:
             "$RUNNER_TEMP/native-email-config" \
             "$DEPLOY_USER@$DEPLOY_HOST:/home/$DEPLOY_USER/native-email-config-${GITHUB_RUN_ID}"
           scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o BatchMode=yes \
+            "$RUNNER_TEMP/native-push-config" \
+            "$DEPLOY_USER@$DEPLOY_HOST:/home/$DEPLOY_USER/native-push-config-${GITHUB_RUN_ID}"
+          scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o BatchMode=yes \
             deploy/remote-release.sh \
             "$DEPLOY_USER@$DEPLOY_HOST:/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh"
       - name: Install release and restart Native services
         run: |
           ssh -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o BatchMode=yes \
             "$DEPLOY_USER@$DEPLOY_HOST" \
-            "sudo -n bash '/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh' '$RELEASE' '/home/$DEPLOY_USER/native-${RELEASE}.tar.gz' '/home/$DEPLOY_USER/native-owner-ips-${GITHUB_RUN_ID}' '/home/$DEPLOY_USER/native-email-config-${GITHUB_RUN_ID}' && rm -f '/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh'"
+            "sudo -n bash '/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh' '$RELEASE' '/home/$DEPLOY_USER/native-${RELEASE}.tar.gz' '/home/$DEPLOY_USER/native-owner-ips-${GITHUB_RUN_ID}' '/home/$DEPLOY_USER/native-email-config-${GITHUB_RUN_ID}' '/home/$DEPLOY_USER/native-push-config-${GITHUB_RUN_ID}' && rm -f '/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh'"
       - name: Verify public HTTPS routes and private owner lock
         run: |
           curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/?release-check=1' | grep -Fq 'NATIVE'
