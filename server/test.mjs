@@ -532,4 +532,6 @@ test('game applications require an explicit valid public-stat verification prefe
   const manualSiege = await submit('siege-player', 'No — manual verification please', 'manual-siege@example.test');
   const manualSiegeBody = await manualSiege.clone().json();
   assert.equal(manualSiege.status, 201, JSON.stringify({ manualSiegeBody }));
+  const autoSiege = await submit('siege-player', 'Yes — I consent if automated verification becomes available', 'auto-siege@example.test');
+  assert.equal(autoSiege.status, 201);
 });
