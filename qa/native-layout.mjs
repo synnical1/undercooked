@@ -11,7 +11,8 @@ const viewports = [
 ];
 const pages = [
   '/', '/applications/', '/team/', '/matches/', '/news/',
-  '/contact/', '/privacy/', '/faq/', '/partners/', '/achievements/'
+  '/contact/', '/privacy/', '/faq/', '/partners/', '/achievements/',
+  '/about/', '/merch/', '/conversation/', '/owner/'
 ];
 const failures = [];
 let passed = 0;
@@ -142,6 +143,13 @@ try {
         await page.locator('#chat-back').click();
         await page.locator('[data-role="siege-player"]').click();
         record((await page.locator('#application-chat').innerText()).includes('Ubisoft username'), viewport.name + ': Siege questions load');
+      }
+
+      if (route === '/owner/') {
+        record(await page.locator('#end-chat').count() === 1, viewport.name + ': owner inbox exposes End chat');
+        record(await page.locator('.owner-reply-actions button[type="submit"]').innerText() === 'Send reply', viewport.name + ': owner inbox exposes Send reply next to End chat');
+        record((await page.locator('#owner-chat-closed').innerText()).includes('Support Agent ended this chat'), viewport.name + ': owner closed-chat wording is exact');
+        record(await page.locator('#owner-enable-notifications').count() === 1, viewport.name + ': owner inbox exposes push notification control');
       }
 
       if (route === '/team/') {
