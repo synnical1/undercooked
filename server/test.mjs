@@ -37,10 +37,13 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
     { question: 'What is your email address?', answer: 'alex@example.test' },
     { question: 'What is your Fortnite alias?', answer: 'PlayerOne' },
     { question: 'Fortnite Tracker profile', answer: 'https://tracker.gg/fortnite/profile/epic/playerone/overview' },
+    { question: 'Power Ranking', answer: '1200' },
+    { question: 'Best tournament placement', answer: 'No tournament placements yet' },
+    { question: 'Tournament name', answer: 'Not applicable' },
     { question: 'Which region do you compete in?', answer: 'EU' },
     { question: 'Why do you want to represent Native?', answer: 'I want to compete and improve.' },
     { question: 'What are your ambitions as a competitor?', answer: 'Qualify for events.' },
-    { question: 'How can we contact you?', answer: 'player#0001' },
+    { question: 'Discord username', answer: 'player#0001' },
     { question: 'Would you consent to automated verification of your publicly available Fortnite statistics if a supported verification service is enabled?', answer: 'Yes — I consent if automated verification becomes available' }
   ];
   const createdRes = await fetch(`${api.base}/api/applications`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'player', fullName: 'Alex Example', email: 'alex@example.test', phone: '07123456789', answers }) });
@@ -56,7 +59,7 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
   assert.equal(conversationRes.status, 200);
   const conversation = await conversationRes.json();
   assert.equal(conversation.application.role, 'player');
-  assert.equal(conversation.application.answers.length, 9);
+  assert.equal(conversation.application.answers.length, 12);
   assert.equal(conversation.application.fullName, 'Alex Example');
   assert.equal(conversation.application.email, 'alex@example.test');
 
@@ -165,7 +168,8 @@ test('application validation, additional staff roles and owner-managed public co
   const coachAnswers = [
     { question: 'What is your full name?', answer: 'Taylor Coach' },
     { question: 'What is your email address?', answer: 'coach@example.test' },
-    { question: 'What relevant experience do you have?', answer: 'Community coaching.' }
+    { question: 'What relevant experience do you have?', answer: 'Community coaching.' },
+    { question: 'Discord username', answer: 'coach#1234' }
   ];
   const coachRes = await fetch(`${api.base}/api/applications`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -225,6 +229,7 @@ test('Rainbow Six Siege applications use the same secure browser session without
     { question: 'Rainbow Six Siege Tracker profile link', answer: 'https://r6.tracker.network/profile/pc/SiegePlayer' },
     { question: 'Best tournament placement', answer: '2nd' },
     { question: 'Tournament name', answer: 'Community Cup' },
+    { question: 'Discord username', answer: 'siegeplayer#1234' },
     { question: 'Would you consent to automated verification of your publicly available Rainbow Six Siege statistics if a supported verification service is enabled?', answer: 'No — manual verification please' }
   ];
   const response = await fetch(`${api.base}/api/applications`, {
@@ -274,6 +279,9 @@ test('email recovery restores all application access and invalidates the old bro
     { question: 'What is your Epic username?', answer: 'RecoveryPlayer' },
     { question: 'Tracker profile', answer: 'https://tracker.gg/fortnite/profile/epic/recoveryplayer/overview' },
     { question: 'Power Ranking', answer: '1200' },
+    { question: 'Best tournament placement', answer: 'No tournament placements yet' },
+    { question: 'Tournament name', answer: 'Not applicable' },
+    { question: 'Discord username', answer: 'recoveryplayer#1234' },
     { question: 'Would you consent to automated verification of your publicly available Fortnite statistics if a supported verification service is enabled?', answer: 'Yes — I consent if automated verification becomes available' }
   ];
   const createdRes = await fetch(api.base + '/api/applications', {
@@ -390,6 +398,9 @@ test('Web Push subscriptions are private, session-bound and can cover multiple a
     { question: 'Epic username', answer: 'PushPlayer' },
     { question: 'Tracker profile', answer: 'https://tracker.gg/fortnite/profile/epic/pushplayer/overview' },
     { question: 'Power Ranking', answer: '900' },
+    { question: 'Best tournament placement', answer: 'No tournament placements yet' },
+    { question: 'Tournament name', answer: 'Not applicable' },
+    { question: 'Discord username', answer: 'pushplayer#1234' },
     { question: 'Would you consent to automated verification of your publicly available Fortnite statistics if a supported verification service is enabled?', answer: 'Yes — I consent if automated verification becomes available' }
   ];
   const firstResponse = await fetch(api.base + '/api/applications', {
@@ -403,7 +414,8 @@ test('Web Push subscriptions are private, session-bound and can cover multiple a
   const secondAnswers = [
     { question: 'Game or department', answer: 'Both' },
     { question: 'Management experience', answer: 'Two years' },
-    { question: 'Availability', answer: 'Weekends' }
+    { question: 'Availability', answer: 'Weekends' },
+    { question: 'Discord username', answer: 'pushmanager#1234' }
   ];
   const secondResponse = await fetch(api.base + '/api/applications', {
     method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie },
@@ -479,6 +491,9 @@ test('applications require a valid contact phone number', async t => {
     { question: 'Epic username', answer: 'PhoneRequired' },
     { question: 'Tracker profile', answer: 'https://tracker.gg/fortnite/profile/epic/phonerequired/overview' },
     { question: 'Power Ranking', answer: '100' },
+    { question: 'Best tournament placement', answer: 'No tournament placements yet' },
+    { question: 'Tournament name', answer: 'Not applicable' },
+    { question: 'Discord username', answer: 'phonerequired#1234' },
     { question: 'Would you consent to automated verification of your publicly available Fortnite statistics if a supported verification service is enabled?', answer: 'No — manual verification please' }
   ];
   const submit = (phone, email) => fetch(api.base + '/api/applications', {
@@ -494,12 +509,68 @@ test('applications require a valid contact phone number', async t => {
 });
 
 
+test('game applications enforce Tracker, tournament fields and Fortnite PR at the API boundary', async t => {
+  const api = await startServer(43189, '127.0.0.1');
+  t.after(api.close);
+  let request = 0;
+  const submit = (role, email, answers) => fetch(api.base + '/api/applications', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Real-IP': '203.0.113.' + String(80 + request++) },
+    body: JSON.stringify({ role, fullName: 'Validation Player', email, phone: '07123456789', answers })
+  });
+  const consentFortnite = { question: 'Automated verification Fortnite', answer: 'No — manual verification please' };
+  const consentSiege = { question: 'Automated verification Rainbow Six Siege', answer: 'No — manual verification please' };
+  const fortnite = [
+    { question: 'Epic username', answer: 'ValidationPlayer' },
+    { question: 'Fortnite Tracker profile link', answer: 'https://tracker.gg/fortnite/profile/epic/validationplayer/overview' },
+    { question: 'Power Ranking', answer: '1200' },
+    { question: 'Best tournament placement', answer: 'No tournament placements yet' },
+    { question: 'Tournament name', answer: 'Not applicable' },
+    { question: 'Discord username', answer: 'validation#1234' },
+    consentFortnite
+  ];
+  const siege = [
+    { question: 'Ubisoft username', answer: 'ValidationSiege' },
+    { question: 'Rainbow Six Siege Tracker profile link', answer: 'https://r6.tracker.network/profile/pc/ValidationSiege' },
+    { question: 'Best tournament placement', answer: 'No tournament placements yet' },
+    { question: 'Tournament name', answer: 'Not applicable' },
+    { question: 'Discord username', answer: 'validationsiege#1234' },
+    consentSiege
+  ];
+
+  const missingFortnitePR = await submit('player', 'missing-pr@example.test', fortnite.filter(x => x.question !== 'Power Ranking'));
+  assert.equal(missingFortnitePR.status, 400);
+  const invalidFortnitePR = await submit('player', 'invalid-pr@example.test', fortnite.map(x => x.question === 'Power Ranking' ? { ...x, answer: 'not listed' } : x));
+  assert.equal(invalidFortnitePR.status, 400);
+  const missingFortniteTracker = await submit('player', 'missing-fn-tracker@example.test', fortnite.filter(x => !x.question.toLowerCase().includes('tracker')));
+  assert.equal(missingFortniteTracker.status, 400);
+  const invalidFortniteTracker = await submit('player', 'invalid-fn-tracker@example.test', fortnite.map(x => x.question.toLowerCase().includes('tracker') ? { ...x, answer: 'https://example.test/profile' } : x));
+  assert.equal(invalidFortniteTracker.status, 400);
+  const missingFortniteTournament = await submit('player', 'missing-fn-event@example.test', fortnite.filter(x => x.question !== 'Tournament name'));
+  assert.equal(missingFortniteTournament.status, 400);
+  const validFortnite = await submit('player', 'valid-fn@example.test', fortnite);
+  assert.equal(validFortnite.status, 201);
+
+  const missingSiegeTracker = await submit('siege-player', 'missing-r6-tracker@example.test', siege.filter(x => !x.question.toLowerCase().includes('tracker')));
+  assert.equal(missingSiegeTracker.status, 400);
+  const missingSiegePlacement = await submit('siege-player', 'missing-r6-placement@example.test', siege.filter(x => x.question !== 'Best tournament placement'));
+  assert.equal(missingSiegePlacement.status, 400);
+  const missingSiegeTournament = await submit('siege-player', 'missing-r6-event@example.test', siege.filter(x => x.question !== 'Tournament name'));
+  assert.equal(missingSiegeTournament.status, 400);
+  const validSiege = await submit('siege-player', 'valid-r6@example.test', siege);
+  assert.equal(validSiege.status, 201);
+});
+
+
 test('game applications require an explicit valid public-stat verification preference', async t => {
   const api = await startServer(43188, '127.0.0.1');
   t.after(api.close);
   const baseAnswers = [
     { question: 'Game username', answer: 'VerificationPlayer' },
-    { question: 'Public tracker profile', answer: 'https://tracker.gg/example/profile' }
+    { question: 'Public tracker profile', answer: 'https://tracker.gg/example/profile' },
+    { question: 'Best tournament placement', answer: 'No tournament placements yet' },
+    { question: 'Tournament name', answer: 'Not applicable' },
+    { question: 'Discord username', answer: 'verification#1234' }
   ];
   let requestNumber = 0;
   const submit = (role, preference, email, includeQuestion = true, duplicateQuestion = false) => {
@@ -517,7 +588,7 @@ test('game applications require an explicit valid public-stat verification prefe
         fullName: 'Verification Player',
         email,
         phone: '07123456789',
-        answers: baseAnswers.concat(consentAnswers)
+        answers: baseAnswers.concat(role === 'player' ? [{ question: 'Power Ranking', answer: '300' }] : [], consentAnswers)
       })
     });
   };

@@ -678,12 +678,13 @@ const server = http.createServer(async (req, res) => {
       const roleConfig = ROLE_CONFIG[input.role];
       const role = roleConfig?.storedRole || '';
       const fullName = cleanString(input.fullName, 120);
+      const hasFirstAndLastName = fullName.trim().split(/\s+/).filter(Boolean).length >= 2;
       const applicantEmail = cleanString(input.email, 254).toLowerCase();
       const applicantPhone = cleanString(input.phone, 40);
       const phoneDigits = applicantPhone.replace(/\D/g, '');
       const validPhone = /^[+()0-9 .-]{7,40}$/.test(applicantPhone) && phoneDigits.length >= 7 && phoneDigits.length <= 15;
-      if (!role || !fullName || !emailValid(applicantEmail) || !validPhone || !Array.isArray(input.answers) || input.answers.length < 3 || input.answers.length > 18) {
-        return json(res, 400, { error: 'Add your full name, valid email address and phone number, then complete the application.' });
+      if (!role || !hasFirstAndLastName || !emailValid(applicantEmail) || !validPhone || !Array.isArray(input.answers) || input.answers.length < 3 || input.answers.length > 18) {
+        return json(res, 400, { error: 'Add your first name, last name, valid email address and phone number, then complete the application.' });
       }
       const duplicate = db.prepare('SELECT reference, token_hash FROM applications WHERE lower(email) = ? AND role_label = ? ORDER BY created_at DESC LIMIT 1').get(applicantEmail, roleConfig.label);
       if (duplicate) {
@@ -708,8 +709,55 @@ const server = http.createServer(async (req, res) => {
       }
       const answers = input.answers.map(item => ({ question: cleanString(item?.question, 180), answer: cleanString(item?.answer, 2500) }));
       if (answers.some(a => !a.question || !a.answer)) return json(res, 400, { error: 'Please answer every question.' });
-      if (roleConfig.label === 'Fortnite Player' || roleConfig.label === 'Rainbow Six Siege Player') {
-        const gameName = roleConfig.label === 'Fortnite Player' ? 'Fortnite' : 'Rainbow Six Siege';
+
+      const discordAnswer = answers.find(item => /discord username/i.test(item.question));
+      if (!discordAnswer) return json(res, 400, { error: 'Add your Discord username so the recruitment team can contact you.' });
+
+      const isFortnitePlayer = roleConfig.label === 'Fortnite Player';
+      const isSiegePlayer = roleConfig.label === 'Rainbow Six Siege Player';
+      if (isFortnitePlayer || isSiegePlayer) {
+        const trackerAnswer = answers.find(item => {
+          const question = item.question.toLowerCase();
+          return question.includes('tracker') && (question.includes('profile') || question.includes('link'));
+        });
+        let trackerUrl = null;
+        try { trackerUrl = trackerAnswer ? new URL(trackerAnswer.answer) : null; } catch {}
+        const validTrackerUrl = Boolean(
+          trackerUrl &&
+          ['http:', 'https:'].includes(trackerUrl.protocol) &&
+          trackerUrl.hostname.toLowerCase().includes('tracker') &&
+          !trackerUrl.username &&
+          !trackerUrl.password
+        );
+        if (!validTrackerUrl) {
+          return json(res, 400, { error: 'Provide a valid public Tracker profile link for the game you are applying to.' });
+        }
+
+        const placementAnswer = answers.find(item => {
+          const question = item.question.toLowerCase();
+          return question.includes('tournament') && question.includes('placement') && !question.includes('result');
+        });
+        const tournamentAnswer = answers.find(item => {
+          const question = item.question.toLowerCase();
+          return question.includes('tournament') &&
+            (question.includes('tournament name') || question.startsWith('which tournament') || question.startsWith('what tournament')) &&
+            !question.includes('result');
+        });
+        if (!placementAnswer || !tournamentAnswer) {
+          return json(res, 400, { error: 'Provide your best tournament placement and the tournament name. Use “No tournament placements yet” and “Not applicable” if you have not competed.' });
+        }
+
+        if (isFortnitePlayer) {
+          const powerRanking = answers.find(item => item.question.toLowerCase().includes('power ranking'));
+          const normalisedRanking = powerRanking?.answer.replace(/[\s,]/g, '') || '';
+          if (!/^\d+(?:\.\d+)?$/.test(normalisedRanking)) {
+            return json(res, 400, { error: 'A numeric Fortnite Power Ranking (PR) is required.' });
+          }
+        }
+      }
+
+      if (isFortnitePlayer || isSiegePlayer) {
+        const gameName = isFortnitePlayer ? 'Fortnite' : 'Rainbow Six Siege';
         const verificationAnswers = answers.filter(item =>
           item.question.toLowerCase().includes('automated verification') &&
           item.question.toLowerCase().includes(gameName.toLowerCase())
