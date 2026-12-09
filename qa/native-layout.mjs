@@ -63,7 +63,7 @@ try {
         if (route === '/faq/') {
           const faqCopy = (await page.locator('main').innerText()).toLowerCase();
           record(faqCopy.includes('fortnite player applications require a numeric power ranking'), viewport.name + ': FAQ states Fortnite PR is mandatory');
-          record(!faqCopy.includes('power ranking is not a requirement') && !faqCopy.includes('content creators') && !faqCopy.includes('video editors'), viewport.name + ': FAQ has no obsolete PR or removed-role wording');
+          record(!faqCopy.includes('power ranking is not a requirement') && !faqCopy.includes('does not currently set a minimum pr score') && !faqCopy.includes('content creators') && !faqCopy.includes('video editors'), viewport.name + ': FAQ has no obsolete PR or removed-role wording');
         }
         if (route === '/news/') {
           const recruitmentCopy = (await page.locator('#player-recruitment').innerText()).toLowerCase();
