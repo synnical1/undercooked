@@ -4,6 +4,8 @@
   const form = document.getElementById('chat-reply');
   const input = document.getElementById('chat-input');
   const choice = document.getElementById('chat-choice');
+  const consentCheckbox = document.getElementById('chat-choice-consent');
+  const manualChoiceButton = document.getElementById('chat-choice-manual');
   const back = document.getElementById('chat-back');
   const status = document.getElementById('chat-status');
   const submitButton = form?.querySelector('.chat-send');
@@ -91,6 +93,9 @@
 
   let identity = null;
   let role = '';
+  let verificationChoice = '';
+  const verificationYes = 'Yes — I consent if automated verification becomes available';
+  const verificationNo = 'No — manual verification please';
   let step = 0;
   let answers = [];
   let busy = false;
@@ -118,7 +123,21 @@
   };
   function socialData() {
     const result = [];
-    document.querySelectorAll('[data-social-select]').forEach(check => {
+    consentCheckbox?.addEventListener('change', () => {
+    if (consentCheckbox.checked) {
+      verificationChoice = verificationYes;
+      manualChoiceButton.setAttribute('aria-pressed', 'false');
+    } else {
+      verificationChoice = '';
+    }
+  });
+  manualChoiceButton?.addEventListener('click', () => {
+    verificationChoice = verificationNo;
+    consentCheckbox.checked = false;
+    manualChoiceButton.setAttribute('aria-pressed', 'true');
+  });
+
+  document.querySelectorAll('[data-social-select]').forEach(check => {
       if (!check.checked) return;
       const platform = check.dataset.socialSelect;
       const inputNode = document.querySelector('[data-social-value="' + platform + '"]');
@@ -274,7 +293,7 @@
       }
     }
     if (completed) return;
-    const [question, hint, kind, choices] = route.questions[step];
+    const [question, hint, kind] = route.questions[step];
     bubble('native', question);
     const hintNode = node('p', 'chat-current-hint', hint);
     status.replaceChildren(hintNode);
@@ -283,10 +302,11 @@
     input.required = !isChoice;
     choice.hidden = !isChoice;
     if (isChoice) {
-      choice.replaceChildren(new Option('Choose an option',''));
-      choices.forEach(value => choice.add(new Option(value,value)));
-      choice.value = answers[step] || '';
+      verificationChoice = answers[step] || '';
+      consentCheckbox.checked = verificationChoice === verificationYes;
+      manualChoiceButton.setAttribute('aria-pressed', String(verificationChoice === verificationNo));
     } else {
+      verificationChoice = '';
       input.value = answers[step] || '';
       input.placeholder = kind === 'long' ? 'Write your answer…' : kind === 'url' ? 'https://…' : 'Type your answer…';
       input.rows = kind === 'long' ? 4 : 2;
@@ -298,7 +318,7 @@
     submitButton.disabled = false;
     submitButton.textContent = step === route.questions.length - 1 ? 'Submit application' : 'Continue';
     scrollLog();
-    if (isChoice) choice.focus({ preventScroll: true });
+    if (isChoice) consentCheckbox.focus({ preventScroll: true });
     else input.focus({ preventScroll: true });
   }
 
@@ -411,10 +431,10 @@
     if (busy || !role) return;
     const route = routes[role];
     const [question, , kind] = route.questions[step];
-    const value = kind === 'choice' ? choice.value.trim() : input.value.trim();
+    const value = kind === 'choice' ? verificationChoice : input.value.trim();
     if (!value) {
       status.textContent = kind === 'choice' ? 'Choose a verification preference before continuing.' : 'Add an answer before continuing.';
-      if (kind === 'choice') choice.focus(); else input.focus();
+      if (kind === 'choice') consentCheckbox.focus(); else input.focus();
       return;
     }
     if (kind === 'url') {
