@@ -1638,3 +1638,29 @@ button,a{touch-action:manipulation}
   .section .route-title{grid-column:2;grid-row:1;font-size:22px!important}
   .section .route-copy{grid-column:2;grid-row:2;font-size:11px!important}
 }
+
+.applications-page .chat-choice{
+  display:grid;gap:12px;width:100%;margin:10px 0 14px;padding:16px 0;
+  border:0;border-top:1px solid #dfe8e1;border-bottom:1px solid #dfe8e1;
+  background:transparent;color:#142119;min-width:0;
+}
+.applications-page .chat-choice[hidden]{display:none!important}
+.applications-page .chat-choice legend{
+  margin:0 0 3px;padding:0;color:#174a34;font-size:9px;font-weight:900;letter-spacing:.13em
+}
+.applications-page .chat-consent-check{
+  display:flex;align-items:flex-start;gap:10px;min-width:0;
+  color:#26372c;font-size:12px;font-weight:650;line-height:1.65;cursor:pointer
+}
+.applications-page .chat-consent-check input{
+  flex:0 0 16px;width:16px;height:16px;margin:2px 0 0;accent-color:#174a34
+}
+.applications-page .chat-choice-manual{
+  justify-self:start;min-height:34px;padding:0 11px;
+  border:1px solid #cbd8ce;border-radius:2px;background:#fff;color:#53635a;
+  font-size:10px;font-weight:750;cursor:pointer
+}
+.applications-page .chat-choice-manual[aria-pressed="true"]{
+  border-color:#174a34;background:#f1f5f2;color:#174a34
+}
+.applications-page .chat-choice-manual:hover{border-color:#174a34;color:#174a34}
