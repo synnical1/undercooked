@@ -142,7 +142,7 @@ try {
     await page.locator('[name="email"]').fill('support-test@example.test');
     await page.locator('[name="affiliated"]').selectOption('yes');
     record(await page.locator('.native-support-affiliation').isVisible(), viewport.name + ': affiliation fields appear for Native members');
-    record(await page.locator('[name="affiliationPosition"]').isRequired(), viewport.name + ': affiliated applicant position is required');
+    record(await page.locator('[name="affiliationPosition"]').evaluate(element => element.required), viewport.name + ': affiliated applicant position is required');
     await page.locator('[name="affiliationPosition"]').fill('Player');
     await page.locator('[name="affiliationGame"]').selectOption('Rainbow Six Siege');
     await page.locator('[name="subject"]').fill('Test enquiry');
