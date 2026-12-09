@@ -65,6 +65,10 @@ try {
           record(recruitmentCopy.includes('pr required') && recruitmentCopy.includes('numeric power ranking'), viewport.name + ': recruitment panel states numeric PR requirement');
           record(!recruitmentCopy.includes('no pr') && !recruitmentCopy.includes('all pr levels'), viewport.name + ': recruitment panel has no contradictory PR wording');
         }
+        if (route === '/privacy/') {
+          const privacyCopy = (await page.locator('main').innerText()).toLowerCase();
+          record(!privacyCopy.includes('private conversation link'), viewport.name + ': privacy wording matches session-based application access');
+        }
         if (['/faq/','/news/','/team/','/achievements/','/privacy/'].includes(route)) {
           record(await page.locator('.directory-cta').count() === 0, viewport.name + ': ' + route + ' has no duplicated bottom Apply panel');
         }
