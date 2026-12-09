@@ -183,6 +183,15 @@ try {
     await page.locator('[name="message"]').fill('This is a support form layout check.');
     await page.locator('.native-support-close').click();
 
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForFunction(() => document.querySelector('.native-support-button')?.hidden === true);
+    record(await page.locator('.footer-links [data-support-open]').isVisible(), viewport.name + ': Support is available in the footer when the floating launcher hides');
+    await page.locator('.footer-links [data-support-open]').click();
+    record(await page.locator('.native-support-dialog').isVisible(), viewport.name + ': footer Support link opens the support dialog');
+    await page.locator('.native-support-close').click();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(() => document.querySelector('.native-support-button')?.hidden === false);
+
     await page.locator('[data-cookie-open]').click();
     record(await page.locator('.cookie-consent-dialog').isVisible(), viewport.name + ': cookie settings can be reopened');
     await page.getByRole('button', { name: 'Manage Preferences' }).click();
