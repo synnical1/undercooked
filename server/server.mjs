@@ -178,6 +178,14 @@ db.exec(`
     read_by_owner INTEGER NOT NULL DEFAULT 0,
     read_by_applicant INTEGER NOT NULL DEFAULT 0
   );
+  CREATE TABLE IF NOT EXISTS applicant_recovery_codes (
+    email TEXT PRIMARY KEY,
+    code_hash TEXT NOT NULL,
+    salt TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  );
   CREATE INDEX IF NOT EXISTS messages_application_idx ON messages(application_id, id);
   CREATE INDEX IF NOT EXISTS applications_activity_idx ON applications(archived, updated_at DESC);
   CREATE TABLE IF NOT EXISTS site_content (
@@ -424,6 +432,92 @@ const server = http.createServer(async (req, res) => {
       return json(res, 404, { error: 'Owner endpoint not found.' });
     }
 
+    if (pathname === '/api/applications/recovery/request' && req.method === 'POST') {
+      const input = await readJson(req, 2048);
+      const applicantEmail = cleanString(input.email, 254).toLowerCase();
+      if (!emailValid(applicantEmail)) return json(res, 400, { error: 'Enter the email address used for your application.' });
+      const ip = clientIp(req);
+      if (!rateLimit(`recovery-ip:${ip}`, 5, 15 * 60 * 1000) || !rateLimit(`recovery-email:${applicantEmail}`, 3, 15 * 60 * 1000)) {
+        return json(res, 429, { error: 'Too many recovery requests. Please try again later.' });
+      }
+      if (!RESEND_API_KEY || !FROM_EMAIL) {
+        return json(res, 503, { error: 'Email recovery is not configured right now. Please contact Native Support for help.' });
+      }
+      const exists = db.prepare('SELECT COUNT(*) AS count FROM applications WHERE lower(email) = ?').get(applicantEmail)?.count || 0;
+      if (exists) {
+        const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+        const salt = crypto.randomBytes(16).toString('hex');
+        const codeHash = crypto.createHash('sha256').update(`${salt}:${applicantEmail}:${code}`).digest('hex');
+        const createdAt = now();
+        const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+        db.prepare(`INSERT INTO applicant_recovery_codes (email, code_hash, salt, expires_at, attempts, created_at)
+          VALUES (?, ?, ?, ?, 0, ?)
+          ON CONFLICT(email) DO UPDATE SET code_hash=excluded.code_hash, salt=excluded.salt,
+          expires_at=excluded.expires_at, attempts=0, created_at=excluded.created_at`)
+          .run(applicantEmail, codeHash, salt, expiresAt, createdAt);
+        const sent = await sendEmail(
+          applicantEmail,
+          'Your Native Esports application recovery code',
+          `Your Native Esports application recovery code is ${code}. It expires in 10 minutes. If you did not request this code, you can ignore this email.`,
+          `<p>Your Native Esports application recovery code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${code}</p><p>This code expires in 10 minutes. If you did not request it, ignore this email.</p>`
+        );
+        if (!sent) {
+          db.prepare('DELETE FROM applicant_recovery_codes WHERE email = ?').run(applicantEmail);
+          return json(res, 503, { error: 'We could not deliver a recovery code. Please contact Native Support.' });
+        }
+      }
+      return json(res, 200, { ok: true, message: 'If an application exists for that email address, a recovery code has been sent.' });
+    }
+
+    if (pathname === '/api/applications/recovery/verify' && req.method === 'POST') {
+      const input = await readJson(req, 2048);
+      const applicantEmail = cleanString(input.email, 254).toLowerCase();
+      const code = cleanString(input.code, 6);
+      if (!emailValid(applicantEmail) || !/^\\d{6}$/.test(code)) {
+        return json(res, 400, { error: 'Enter the email address and six-digit code.' });
+      }
+      if (!rateLimit(`recovery-verify-ip:${clientIp(req)}`, 12, 15 * 60 * 1000)) {
+        return json(res, 429, { error: 'Too many verification attempts. Please request a new code later.' });
+      }
+      const record = db.prepare('SELECT code_hash, salt, expires_at, attempts FROM applicant_recovery_codes WHERE email = ?').get(applicantEmail);
+      if (!record || record.expires_at <= now() || record.attempts >= 5) {
+        db.prepare('DELETE FROM applicant_recovery_codes WHERE email = ?').run(applicantEmail);
+        return json(res, 400, { error: 'That recovery code is invalid or expired. Request a new code.' });
+      }
+      const candidate = crypto.createHash('sha256').update(`${record.salt}:${applicantEmail}:${code}`).digest('hex');
+      const candidateBuffer = Buffer.from(candidate, 'hex');
+      const expectedBuffer = Buffer.from(record.code_hash, 'hex');
+      if (candidateBuffer.length !== expectedBuffer.length || !crypto.timingSafeEqual(candidateBuffer, expectedBuffer)) {
+        const attempts = record.attempts + 1;
+        if (attempts >= 5) db.prepare('DELETE FROM applicant_recovery_codes WHERE email = ?').run(applicantEmail);
+        else db.prepare('UPDATE applicant_recovery_codes SET attempts = ? WHERE email = ?').run(attempts, applicantEmail);
+        return json(res, 400, { error: 'That recovery code is invalid or expired. Request a new code.' });
+      }
+      const rows = db.prepare('SELECT id, reference, role_label, status, updated_at, chat_ended_at FROM applications WHERE lower(email) = ? ORDER BY updated_at DESC LIMIT 30').all(applicantEmail);
+      if (!rows.length) {
+        db.prepare('DELETE FROM applicant_recovery_codes WHERE email = ?').run(applicantEmail);
+        return json(res, 400, { error: 'No applications were found for that email address.' });
+      }
+      const recoveredTokens = [];
+      const updateToken = db.prepare('UPDATE applications SET token_hash = ? WHERE id = ?');
+      for (const row of rows) {
+        const freshToken = randomToken();
+        updateToken.run(tokenHash(freshToken), row.id);
+        recoveredTokens.push(freshToken);
+      }
+      db.prepare('DELETE FROM applicant_recovery_codes WHERE email = ?').run(applicantEmail);
+      const combinedTokens = [...sessionTokens(req), ...recoveredTokens].slice(-30);
+      res.setHeader('Set-Cookie', `native_apps=${combinedTokens.join('.')}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`);
+      return json(res, 200, {
+        ok: true,
+        applications: rows.map(row => ({
+          reference: row.reference, role: row.role_label, status: row.status,
+          unread: db.prepare(`SELECT COUNT(*) AS count FROM messages WHERE application_id = ? AND sender = 'owner' AND read_by_applicant = 0`).get(row.id)?.count || 0,
+          chatEnded: Boolean(row.chat_ended_at)
+        }))
+      });
+    }
+
     if (pathname === '/api/applications' && req.method === 'POST') {
       const ip = clientIp(req);
       if (!rateLimit(`new:${ip}`, 4)) return json(res, 429, { error: 'Too many applications from this network. Please try again later.' });
@@ -435,8 +529,15 @@ const server = http.createServer(async (req, res) => {
       if (!role || !fullName || !emailValid(applicantEmail) || !Array.isArray(input.answers) || input.answers.length < 3 || input.answers.length > 14) {
         return json(res, 400, { error: 'Add your full name, a valid email address and complete the application.' });
       }
-      const duplicate = db.prepare('SELECT reference FROM applications WHERE lower(email) = ? AND role_label = ? ORDER BY created_at DESC LIMIT 1').get(applicantEmail, roleConfig.label);
-      if (duplicate) return json(res, 409, { error: 'You have already submitted an application for this role.', existingReference: duplicate.reference });
+      const duplicate = db.prepare('SELECT reference, token_hash FROM applications WHERE lower(email) = ? AND role_label = ? ORDER BY created_at DESC LIMIT 1').get(applicantEmail, roleConfig.label);
+      if (duplicate) {
+        const currentSessionCanAccess = sessionTokens(req).some(value => tokenHash(value) === duplicate.token_hash);
+        return json(res, 409, {
+          error: 'You have already submitted an application for this role.',
+          existingReference: duplicate.reference,
+          requiresRecovery: !currentSessionCanAccess
+        });
+      }
       const answers = input.answers.map(item => ({ question: cleanString(item?.question, 180), answer: cleanString(item?.answer, 2500) }));
       if (answers.some(a => !a.question || !a.answer)) return json(res, 400, { error: 'Please answer every question.' });
       const id = crypto.randomUUID();
