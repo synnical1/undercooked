@@ -90,6 +90,10 @@ jobs:
           test -s index.html
           test -s applications/index.html
           test -s conversation/index.html
+          test -s package.json
+          test -s service-worker.js
+          test -s qa/native-layout.mjs
+          grep -Fq '"web-push"' package.json
           test -s owner/index.html
           test -s about/index.html
           test -s merch/index.html
