@@ -61,7 +61,7 @@ jobs:
         shell: bash
         run: |
           python3 -m http.server 4177 --bind 127.0.0.1 >/tmp/native-static.log 2>&1 &
-          for attempt in {1..30}; do
+          for _ in {1..30}; do
             if curl -fsS http://127.0.0.1:4177/ >/dev/null; then exit 0; fi
             sleep 1
           done
@@ -76,7 +76,7 @@ jobs:
           grep -Fq 'DUAL PLAYER' assets/team-roster.js
           grep -Fq 'fortnite-player-grid' assets/team-roster.js
           grep -Fq 'siege-player-grid' assets/team-roster.js
-          ! grep -Fq 'NATIVE / NV8E' assets/team-roster.js
+          if grep -Fq 'NATIVE / NV8E' assets/team-roster.js; then echo 'Legacy NATIVE / NV8E roster label remains.'; exit 1; fi
           test -s assets/native-v22.css
           test -s assets/native-v20.css
           test -s assets/recruitment-countdown.js
@@ -182,20 +182,20 @@ jobs:
           curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' https://nativeesports.com/service-worker.js >/dev/null
           team_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/team/?release-check=20')"
           home_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/?release-check=20')"
-          ! printf '%s' "$home_html" | grep -Fq 'home-featured'
-          ! printf '%s' "$home_html" | grep -Fq 'ROSTER SPOTLIGHT'
+          if printf '%s' "$home_html" | grep -Fq 'home-featured'; then echo 'Legacy featured home block remains.'; exit 1; fi
+          if printf '%s' "$home_html" | grep -Fq 'ROSTER SPOTLIGHT'; then echo 'Legacy roster spotlight label remains.'; exit 1; fi
           printf '%s' "$home_html" | grep -Fq 'native-v23.css'
           printf '%s' "$team_html" | grep -Fq 'team-roster.js?v=23-editorial-player-identity'
           printf '%s' "$team_html" | grep -Fq 'native-v22.css'
           printf '%s' "$team_html" | grep -Fq 'native-v23.css'
-          ! printf '%s' "$team_html" | grep -Fq 'id="featured-grid"'
+          if printf '%s' "$team_html" | grep -Fq 'id="featured-grid"'; then echo 'Legacy featured player grid remains.'; exit 1; fi
           printf '%s' "$team_html" | grep -Fq 'id="roster-profile-dialog"'
           printf '%s' "$team_html" | grep -Fq 'id="fortnite-player-grid"'
           printf '%s' "$team_html" | grep -Fq 'id="siege-player-grid"'
           printf '%s' "$team_html" | grep -Fq 'id="coach-grid"'
           printf '%s' "$team_html" | grep -Fq 'id="staff-grid"'
-          ! printf '%s' "$team_html" | grep -Fq 'roster-preview-note'
-          ! printf '%s' "$team_html" | grep -Fq 'data-nav="media"'
+          if printf '%s' "$team_html" | grep -Fq 'roster-preview-note'; then echo 'Roster preview note remains.'; exit 1; fi
+          if printf '%s' "$team_html" | grep -Fq 'data-nav="media"'; then echo 'Legacy media navigation remains.'; exit 1; fi
           news_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/news/?release-check=20')"
           printf '%s' "$news_html" | grep -Fq 'id="player-recruitment"'
           printf '%s' "$news_html" | grep -Fq 'native-v22.css'
