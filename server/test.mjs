@@ -80,10 +80,10 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ role: 'player', fullName: 'Different Applicant', email: 'different@example.test', phone: '07123456789', answers })
   });
-  assert.equal(sharedNetworkRes.status, 409);
+  assert.equal(sharedNetworkRes.status, 201, 'a different applicant on the same network must be allowed');
   const sharedNetworkData = await sharedNetworkRes.json();
-  assert.equal(sharedNetworkData.sharedNetworkBlock, true);
-  assert.equal(sharedNetworkData.existingReference, undefined);
+  assert.match(sharedNetworkData.reference, /^NAT-/);
+  assert.match(sharedNetworkData.conversationPath, /^\\/conversation\\/\\?ref=/);
 
   const applicantMessage = await fetch(`${api.base}/api/conversation/messages`, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ body: 'I can provide more information if needed.' }) });
   assert.equal(applicantMessage.status, 201);
@@ -151,6 +151,33 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
   const finalDetail = await (await fetch(`${api.base}/api/owner/applications/${created.id}`)).json();
   assert.equal(finalDetail.messages.filter(m => m.sender === 'system' && m.body === 'Support Agent ended this chat').length, 1);
 });
+
+test('shared networks may submit separately while per-IP rate limits still apply', async t => {
+  const api = await startServer(43190, '127.0.0.1');
+  t.after(api.close);
+  const submit = (index) => fetch(api.base + '/api/applications', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      role: 'manager',
+      fullName: 'Household Applicant ' + index,
+      email: 'household-' + index + '@example.test',
+      phone: '07123456789',
+      answers: [
+        { question: 'Which game or department would you like to manage?', answer: 'Fortnite' },
+        { question: 'What relevant experience do you have?', answer: 'Community team support.' },
+        { question: 'Discord username', answer: 'household' + index + '#1234' }
+      ]
+    })
+  });
+  for (let index = 1; index <= 4; index += 1) {
+    const response = await submit(index);
+    assert.equal(response.status, 201, 'independent applicants on the same IP should not be blocked');
+  }
+  const rateLimited = await submit(5);
+  assert.equal(rateLimited.status, 429, 'the per-IP spam throttle must still apply');
+});
+
 
 test('application validation, additional staff roles and owner-managed public content work', async t => {
   const api = await startServer(43180, '127.0.0.1');
