@@ -1538,3 +1538,47 @@ button,a{touch-action:manipulation}
 @media(max-width:850px){.nav-notification-enable{display:none}}
 
 .native-support-button[hidden]{display:none!important}
+
+
+/* Owner inbox tablet layout: stack the queue and detail panes before the
+   remaining width forces the private conversation outside the viewport. */
+@media (min-width:701px) and (max-width:850px){
+  body.owner-body{width:100%;max-width:100%;overflow-x:clip}
+  body.owner-body .owner-header{width:100%;min-width:0;box-sizing:border-box;gap:14px}
+  body.owner-body .owner-header-title{min-width:0;margin-left:8px;margin-right:auto}
+  body.owner-body .owner-main{
+    display:flex!important;flex-direction:column!important;
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    min-height:calc(100vh - 76px)!important;overflow-x:clip!important;
+  }
+  body.owner-body .owner-sidebar{
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    min-height:0!important;max-height:none!important;
+    border-right:0!important;border-bottom:1px solid #dfe5e0!important;
+  }
+  body.owner-body .owner-search-tools{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+  body.owner-body .owner-search-tools input,
+  body.owner-body .owner-search-tools select{min-width:0;max-width:100%}
+  body.owner-body .owner-list{width:100%;max-width:100%;max-height:260px!important;min-width:0}
+  body.owner-body .owner-detail{
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    box-sizing:border-box!important;padding:30px 24px 58px!important;
+    overflow-x:clip!important;
+  }
+  body.owner-body .owner-detail-head{
+    min-width:0!important;align-items:flex-start!important;flex-direction:column!important;gap:16px!important;
+  }
+  body.owner-body .owner-detail-head>div:first-child{width:100%;min-width:0}
+  body.owner-body .owner-detail-actions{width:100%;min-width:0;justify-content:flex-start}
+  body.owner-body .owner-columns{
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    grid-template-columns:minmax(0,1fr)!important;gap:24px!important;
+  }
+  body.owner-body .owner-left-column,
+  body.owner-body .owner-chat-section,
+  body.owner-body .owner-content-desk,
+  body.owner-body .owner-content-layout,
+  body.owner-body .owner-content-form{min-width:0!important;max-width:100%!important}
+  body.owner-body .owner-content-layout{grid-template-columns:minmax(0,1fr)!important}
+  body.owner-body .owner-messages{width:100%;max-width:100%;box-sizing:border-box}
+}
