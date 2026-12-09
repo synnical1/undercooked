@@ -212,11 +212,30 @@ setInterval(() => {
   for (const [key, bucket] of rateBuckets) if (bucket.resetAt <= t) rateBuckets.delete(key);
 }, 10 * 60 * 1000).unref();
 
+function sessionTokens(req) {
+  const tokens = [];
+  const bearer = parseBearer(req);
+  if (bearer) tokens.push(bearer);
+  const cookieHeader = String(req.headers.cookie || '');
+  const sessionPair = cookieHeader.split(';').map(part => part.trim()).find(part => part.startsWith('native_apps='));
+  if (sessionPair) {
+    const raw = sessionPair.slice('native_apps='.length);
+    for (const token of raw.split('.').filter(Boolean).slice(-30)) {
+      if (/^[A-Za-z0-9_-]{32,120}$/.test(token)) tokens.push(token);
+    }
+  }
+  return [...new Set(tokens)];
+}
 function authApplication(req) {
-  const token = parseBearer(req);
-  if (!token) return null;
-  return db.prepare(`SELECT id, reference, role, role_label, full_name, email, answers_json, status, created_at, updated_at, chat_ended_at
-    FROM applications WHERE token_hash = ?`).get(tokenHash(token)) || null;
+  const tokens = sessionTokens(req).reverse();
+  const requestUrl = new URL(req.url, 'http://native.local');
+  const wantedReference = cleanString(requestUrl.searchParams.get('ref') || '', 40);
+  for (const token of tokens) {
+    const row = db.prepare(`SELECT id, reference, role, role_label, full_name, email, answers_json, status, created_at, updated_at, chat_ended_at
+      FROM applications WHERE token_hash = ?`).get(tokenHash(token));
+    if (row && (!wantedReference || row.reference === wantedReference)) return row;
+  }
+  return null;
 }
 function publicApplication(row) {
   return {
@@ -437,14 +456,34 @@ const server = http.createServer(async (req, res) => {
         db.exec('ROLLBACK');
         throw error;
       }
-      const conversationPath = `/conversation/#key=${token}`;
-      const conversationUrl = `https://nativeesports.com${conversationPath}`;
+      const previousTokens = sessionTokens(req).filter(value => value !== token);
+      const sessionCookieTokens = [...previousTokens, token].slice(-30);
+      res.setHeader('Set-Cookie', `native_apps=${sessionCookieTokens.join('.')}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`);
+      const conversationPath = `/conversation/?ref=${encodeURIComponent(reference)}`;
       void sendEmail(applicantEmail, 'Native Esports application received',
-        `Hi ${fullName}, your ${roleConfig.label} application has been received. Reference: ${reference}. Save this private conversation link: ${conversationUrl}. Anyone with the link can access it, so keep it private.`,
-        `<p>Hi ${emailEscape(fullName)},</p><p>Your <strong>${emailEscape(roleConfig.label)}</strong> application has been received.</p><p>Reference: <strong>${reference}</strong></p><p><a href="${conversationUrl}">Open your private Native conversation</a></p><p>Anyone with this link can access the conversation. Keep it private.</p>`);
+        `Hi ${fullName}, your ${roleConfig.label} application has been received. Reference: ${reference}. Return to nativeesports.com in the browser you used to apply and open My Applications to continue the conversation. Your application session is stored in a secure browser cookie.`,
+        `<p>Hi ${emailEscape(fullName)},</p><p>Your <strong>${emailEscape(roleConfig.label)}</strong> application has been received.</p><p>Reference: <strong>${reference}</strong></p><p>Return to Native Esports in the browser you used to apply and open <strong>My Applications</strong> to continue the conversation.</p>`);
       void sendEmail(email, `New Native application — ${reference}`,
         `New ${roleConfig.label} application from ${fullName} (${applicantEmail}). Reference: ${reference}.`);
-      return json(res, 201, { ok: true, id, reference, accessToken: token, conversationPath, emailNotifications: Boolean(RESEND_API_KEY && FROM_EMAIL) });
+      return json(res, 201, { ok: true, id, reference, conversationPath, emailNotifications: Boolean(RESEND_API_KEY && FROM_EMAIL) });
+    }
+
+    if (pathname === '/api/applications/session' && req.method === 'GET') {
+      const applications = [];
+      for (const token of sessionTokens(req).reverse()) {
+        const row = db.prepare('SELECT id, reference, role_label, status, updated_at, chat_ended_at FROM applications WHERE token_hash = ?').get(tokenHash(token));
+        if (!row || applications.some(item => item.reference === row.reference)) continue;
+        const unread = db.prepare(`SELECT COUNT(*) AS count FROM messages WHERE application_id = ? AND sender = 'owner' AND read_by_applicant = 0`).get(row.id)?.count || 0;
+        applications.push({
+          reference: row.reference,
+          role: row.role_label,
+          status: row.status,
+          unread,
+          updatedAt: row.updated_at,
+          chatEnded: Boolean(row.chat_ended_at)
+        });
+      }
+      return json(res, 200, { applications });
     }
 
     if (pathname === '/api/conversation' && req.method === 'GET') {
