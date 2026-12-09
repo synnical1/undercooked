@@ -174,6 +174,18 @@ try {
         record(hierarchy.routeTags.every(tag => tag === 'DIV') && hierarchy.routeActions === 0, viewport.name + ': involvement rows are informational, not links');
         record(hierarchy.routeCursors.every(cursor => cursor === 'default') && hierarchy.routeBeforeDisplay.every(display => display === 'none'), viewport.name + ': involvement rows have no button-style hover panel');
       }
+      if (route === '/conversation/') {
+        const conversationPalette = await page.evaluate(() => {
+          const shell = document.querySelector('.conversation-shell');
+          if (!shell) return null;
+          const style = getComputedStyle(shell);
+          return {background:style.backgroundColor,radius:style.borderRadius,shadow:style.boxShadow};
+        });
+        record(Boolean(conversationPalette), viewport.name + ': applicant conversation shell exists');
+        record(conversationPalette?.background === 'rgb(255, 255, 255)', viewport.name + ': applicant conversation uses white base');
+        record(conversationPalette?.radius === '0px', viewport.name + ': applicant conversation has no rounded card shell');
+        record(conversationPalette?.shadow === 'none', viewport.name + ': applicant conversation has no card shadow');
+      }
       if (route === '/applications/' || route === '/conversation/') {
         record(await page.locator('.native-support-button').count() === 1, viewport.name + ': Support remains available in site navigation');
         const supportBox = await page.locator('.native-support-button').boundingBox();
@@ -266,6 +278,18 @@ try {
       }
 
       if (route === '/owner/') {
+        const ownerPalette = await page.evaluate(() => ({
+          body: getComputedStyle(document.body).backgroundColor,
+          sidebar: getComputedStyle(document.querySelector('.owner-sidebar')).backgroundColor,
+          detail: getComputedStyle(document.querySelector('.owner-detail')).backgroundColor,
+          refreshRadius: getComputedStyle(document.querySelector('.owner-refresh')).borderRadius,
+          saveBackgroundImage: getComputedStyle(document.querySelector('.owner-save')).backgroundImage
+        }));
+        record(ownerPalette.body === 'rgb(255, 255, 255)', viewport.name + ': owner dashboard uses white base');
+        record(ownerPalette.sidebar === 'rgb(255, 255, 255)', viewport.name + ': owner sidebar uses white base');
+        record(ownerPalette.detail === 'rgb(247, 250, 247)' || viewport.width <= 700 && ownerPalette.detail === 'rgb(255, 255, 255)', viewport.name + ': owner detail uses white/soft-green surface');
+        record(ownerPalette.refreshRadius === '0px', viewport.name + ': owner Refresh control has square editorial styling');
+        record(ownerPalette.saveBackgroundImage === 'none', viewport.name + ': owner action buttons use solid colour, not gradients');
         if (viewport.width <= 850 && viewport.width > 700) {
           const ownerLayout = await page.evaluate(() => ({
             mainColumns: getComputedStyle(document.querySelector('.owner-main')).gridTemplateColumns,

@@ -2065,3 +2065,78 @@ body.application-body>.footer{display:block!important}
   line-height:1.35!important;overflow-wrap:anywhere!important;
 }
 .model-showcase-bottom>strong{flex:0 0 auto!important;white-space:nowrap!important}
+
+
+/* V27 — remove the remaining cream panels and metallic/gradient controls. */
+.native-team-page .roster-card-avatar{background:var(--native-soft)!important;color:var(--native-forest)!important}
+.founder-story,.product-layout{background:#fff!important;background-image:none!important}
+.applications-page .chat-reply{background:var(--native-soft)!important}
+.applications-page .chat-reply textarea{
+  background:#fff!important;border:1px solid var(--native-line)!important;border-radius:0!important;
+}
+.applications-page .chat-send{
+  min-height:42px!important;padding:0 16px!important;
+  background:var(--native-forest)!important;color:#fff!important;
+  border:1px solid var(--native-forest)!important;border-radius:0!important;
+  box-shadow:none!important;transform:none!important;
+}
+.applications-page .chat-send:hover{
+  background:var(--native-forest-mid)!important;color:#fff!important;
+  border-color:var(--native-forest-mid)!important;box-shadow:none!important;transform:none!important;
+}
+.chat-private-link{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:42px!important;padding:0 16px!important;
+  background:var(--native-forest)!important;color:#fff!important;
+  border:1px solid var(--native-forest)!important;border-radius:0!important;
+  box-shadow:none!important;transform:none!important;
+}
+.chat-copy-link{display:none!important}
+.conversation-shell{
+  max-width:1060px!important;margin:36px auto!important;padding:clamp(18px,3vw,32px)!important;
+  border:0!important;border-radius:0!important;background:#fff!important;
+  background-image:none!important;box-shadow:none!important;
+}
+.conversation-meta{
+  border:0!important;border-radius:0!important;
+  background:var(--native-forest-deep)!important;color:#fff!important;
+}
+.conversation-messages{
+  border:0!important;border-block:1px solid var(--native-line)!important;
+  border-radius:0!important;background:var(--native-soft)!important;
+}
+.conversation-message,.conversation-form textarea{border-radius:0!important}
+.conversation-message--applicant{background:#fff!important;border-color:var(--native-line)!important}
+.owner-body{
+  background:#fff!important;color:var(--native-ink)!important;
+  min-height:100vh;
+}
+.owner-header{background:var(--native-forest-deep)!important;color:#fff!important;border-bottom:1px solid var(--native-line)!important}
+.owner-header .brand,.owner-header-title strong{color:#fff!important}
+.owner-header-title span,.owner-exit{color:#e1ece4!important}
+.owner-main{background:#fff!important}
+.owner-sidebar{background:#fff!important;border-right:1px solid var(--native-line)!important}
+.owner-detail{background:#f7faf7!important;background-image:none!important}
+.owner-app-item{border-bottom:1px solid var(--native-line)!important}
+.owner-app-item.is-selected{
+  background:#eaf2ec!important;border-left:2px solid var(--native-forest)!important;color:var(--native-forest)!important;
+}
+.owner-app-item.is-selected .owner-app-reference,.owner-app-item.is-selected .owner-app-name,
+.owner-app-item.is-selected .owner-app-meta,.owner-app-item.is-selected .owner-app-preview{
+  color:var(--native-forest)!important;
+}
+.owner-save,.owner-website-toggle,.owner-archive{
+  border:1px solid var(--native-forest)!important;border-radius:0!important;
+  background:var(--native-forest)!important;color:#fff!important;
+  box-shadow:none!important;transform:none!important;
+}
+.owner-save:hover,.owner-website-toggle:hover,.owner-archive:hover{
+  border-color:var(--native-forest-mid)!important;background:var(--native-forest-mid)!important;
+  color:#fff!important;box-shadow:none!important;transform:none!important;
+}
+.owner-message--owner{background:var(--native-forest-deep)!important;color:#fff!important;border-radius:0!important}
+.owner-message--system{background:transparent!important;border-radius:0!important}
+@media(max-width:700px){
+  .owner-detail{background:#fff!important}
+  .conversation-shell{margin:20px auto!important;padding:16px 0!important}
+}
