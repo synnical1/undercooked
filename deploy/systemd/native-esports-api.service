@@ -9,6 +9,7 @@ Group=native-esports
 WorkingDirectory=/var/www/native-esports/current/server
 EnvironmentFile=/etc/native-esports/native.env
 EnvironmentFile=-/etc/native-esports/native-email.env
+EnvironmentFile=-/etc/native-esports/native-push.env
 ExecStart=/usr/bin/node /var/www/native-esports/current/server/server.mjs
 Restart=on-failure
 RestartSec=3

@@ -16,6 +16,7 @@
     'Declined': ['Decision recorded', 'The team has completed its review. Thank you for taking the time to apply to Native.']
   };
   const token = new URLSearchParams(location.hash.slice(1)).get('key') || '';
+  const referenceParam = new URLSearchParams(location.search).get('ref') || '';
   let busy = false;
   let lastMessageId = 0;
   const el = (tag, cls, value) => { const n = document.createElement(tag); if (cls) n.className = cls; if (value !== undefined) n.textContent = value; return n; };
@@ -24,7 +25,7 @@
     log.replaceChildren();
     messages.forEach(message => {
       const item = el('article', `conversation-message conversation-message--${message.sender}`);
-      item.append(el('span', 'conversation-speaker', message.sender === 'owner' ? 'NATIVE ESPORTS' : message.sender === 'applicant' ? 'YOU' : 'SYSTEM'));
+      item.append(el('span', 'conversation-speaker', message.sender === 'owner' ? 'SUPPORT TEAM' : message.sender === 'applicant' ? 'YOU' : 'SYSTEM'));
       item.append(el('p', '', message.body));
       item.append(el('time', '', new Date(message.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })));
       log.append(item);
@@ -33,14 +34,15 @@
     if (!keepPosition || nearBottom) log.scrollTop = log.scrollHeight;
   }
   async function load() {
-    if (!token) {
+    if (!token && !referenceParam) {
       status.textContent = 'LINK REQUIRED';
       log.replaceChildren(el('p', 'conversation-loading', 'This page needs your private conversation link. Open the link Native gave you after your application was submitted.'));
       form.hidden = true;
       return;
     }
     try {
-      const response = await fetch('/api/conversation', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const response = await fetch('/api/conversation' + (referenceParam ? '?ref=' + encodeURIComponent(referenceParam) : ''), { headers, credentials: 'same-origin', cache: 'no-store' });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not load this conversation.');
       reference.textContent = data.application.reference;
@@ -64,15 +66,15 @@
   }
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (busy || !token) return;
+    if (busy || (!token && !referenceParam)) return;
     const body = input.value.trim();
     if (!body) return;
     busy = true;
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
     try {
-      const response = await fetch('/api/conversation/messages', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      const response = await fetch('/api/conversation/messages' + (referenceParam ? '?ref=' + encodeURIComponent(referenceParam) : ''), {
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, credentials: 'same-origin',
         body: JSON.stringify({ body })
       });
       const data = await response.json();

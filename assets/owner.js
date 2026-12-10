@@ -6,6 +6,62 @@
   const main = document.querySelector('.owner-main');
   const mobileBack = document.getElementById('owner-mobile-back');
   const state = { filter: 'active', applications: [], selected: '', detail: null, page: 1, totalCount: 0, query: '', roleFilter: 'all', statusFilter: 'all', unreadOnly: false, contentItems: [], selectedContent: '', view: 'applications' };
+
+  const ownerNotificationButton = document.getElementById('owner-enable-notifications');
+  async function enableOwnerWebPush() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      throw new Error('This browser does not support background notifications.');
+    }
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') throw new Error('Allow notifications in your browser settings to receive owner alerts.');
+    const response = await fetch('/api/push/public-key', { cache: 'no-store' });
+    const data = await response.json();
+    if (!response.ok || !data.publicKey) throw new Error(data.error || 'Native push notifications are not configured.');
+    const padding = '='.repeat((4 - data.publicKey.length % 4) % 4);
+    const raw = atob((data.publicKey + padding).replace(/-/g, '+').replace(/_/g, '/'));
+    const applicationServerKey = Uint8Array.from(raw, character => character.charCodeAt(0));
+    const registration = await navigator.serviceWorker.register('/service-worker.js', { scope: '/' });
+    await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription() || await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey
+    });
+    const saved = await fetch('/api/push/owner', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ subscription: subscription.toJSON() })
+    });
+    const result = await saved.json();
+    if (!saved.ok) throw new Error(result.error || 'Unable to save owner notifications.');
+    return result;
+  }
+  ownerNotificationButton?.addEventListener('click', async () => {
+    ownerNotificationButton.disabled = true;
+    ownerNotificationButton.textContent = 'Enabling…';
+    try {
+      await enableOwnerWebPush();
+      ownerNotificationButton.textContent = 'Push alerts enabled';
+      ownerNotificationButton.title = 'New applicant and support replies can now notify this browser.';
+    } catch (error) {
+      ownerNotificationButton.textContent = 'Enable push alerts';
+      ownerNotificationButton.title = error.message;
+      showToast(error.message);
+    } finally {
+      ownerNotificationButton.disabled = false;
+    }
+  });
+  const requestedApplicationId = new URLSearchParams(location.search).get('app');
+  const previousUnreadCounts = new Map();
+  let notificationSnapshotReady = false;
+  function updateOwnerNotifications(applications) {
+    const next = new Map();
+    for (const app of applications) next.set(app.id, Number(app.unread) || 0);
+    previousUnreadCounts.clear();
+    for (const [id, unread] of next) previousUnreadCounts.set(id, unread);
+    notificationSnapshotReady = true;
+  }
+
   const el = (tag, cls, value) => { const n = document.createElement(tag); if (cls) n.className = cls; if (value !== undefined) n.textContent = value; return n; };
   async function api(url, options = {}) {
     const response = await fetch(url, { ...options, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }, cache: 'no-store' });
@@ -23,6 +79,7 @@
       const top = el('div', 'owner-app-top');
       top.append(el('span', 'owner-app-reference', app.reference));
       if (app.unread) top.append(el('span', 'owner-unread', `${app.unread} NEW`));
+      if (app.priority) top.append(el('span', 'owner-priority-badge', 'PRIORITY'));
       button.append(top);
       button.append(el('strong', 'owner-app-name', app.applicant || app.role));
       const meta = el('div', 'owner-app-meta');
@@ -49,6 +106,7 @@
       });
       const data = await api(`/api/owner/applications?${params.toString()}`);
       state.applications = data.applications || [];
+      updateOwnerNotifications(state.applications);
       state.totalCount = Number(data.totalCount) || 0;
       document.getElementById('active-count').textContent = state.filter === 'active' ? state.totalCount : '—';
       const pageCount = Math.max(1, Math.ceil(state.totalCount / (Number(data.pageSize) || 100)));
@@ -56,6 +114,14 @@
       document.getElementById('owner-page-prev').disabled = state.page <= 1;
       document.getElementById('owner-page-next').disabled = state.page >= pageCount;
       renderList();
+      if (requestedApplicationId) {
+        if (state.selected !== requestedApplicationId) {
+          state.selected = requestedApplicationId;
+          main?.classList.add('is-detail-open');
+        }
+        await loadDetail(requestedApplicationId);
+        return;
+      }
       const selectedStillExists = state.selected && state.applications.some(x => x.id === state.selected);
       if (selectedStillExists) {
         await loadDetail(state.selected);
@@ -88,7 +154,7 @@
       state.detail = data.application;
       empty.hidden = true; workspace.hidden = false;
       document.getElementById('detail-reference').textContent = `${data.application.reference} / ${(data.application.roleLabel || data.application.role).toUpperCase()}`;
-      const first = data.application.answers.find(x => /name|alias/i.test(x.question))?.answer || data.application.role;
+      const first = data.application.fullName || data.application.answers.find(x => /name|alias/i.test(x.question))?.answer || data.application.role;
       document.getElementById('detail-title').textContent = first;
       document.getElementById('detail-subtitle').textContent = `Submitted ${new Date(data.application.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}`;
       const emailLink = document.getElementById('detail-email');
@@ -123,7 +189,7 @@
     const root = document.getElementById('owner-messages'); root.replaceChildren();
     messages.forEach(message => {
       const item = el('article', `owner-message owner-message--${message.sender}`);
-      item.append(el('span', 'owner-message-speaker', message.sender === 'owner' ? 'NATIVE ESPORTS' : message.sender === 'applicant' ? 'APPLICANT' : 'SYSTEM'));
+      item.append(el('span', 'owner-message-speaker', message.sender === 'owner' ? 'SUPPORT TEAM' : message.sender === 'applicant' ? 'APPLICANT' : 'SYSTEM'));
       item.append(el('p', '', message.body));
       item.append(el('time', '', new Date(message.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })));
       root.append(item);
@@ -300,6 +366,9 @@
     } catch(error) { document.getElementById('website-content-status-message').textContent=error.message; }
   });
   loadList();
-  const polling = setInterval(() => { if (!document.hidden) { if (state.view === 'applications') loadList(); else loadWebsiteContent(); } }, 20000);
+  const polling = setInterval(() => { if (state.view === 'applications') loadList(); else loadWebsiteContent(); }, 20000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && state.view === 'applications') loadList();
+  });
   window.addEventListener('pagehide', () => clearInterval(polling));
 })();

@@ -4,11 +4,14 @@ RELEASE="${1:?release id required}"
 ARCHIVE="${2:?archive path required}"
 OWNER_IP_FILE="${3:?temporary owner allowlist file required}"
 EMAIL_CONFIG_FILE="${4:?temporary email configuration file required}"
+PUSH_CONFIG_FILE="${5:?temporary Web Push configuration file required}"
 BASE=/var/www/native-esports
 [[ "$RELEASE" =~ ^[A-Za-z0-9._-]+$ ]] || { echo 'Invalid release id' >&2; exit 2; }
 [[ -f "$ARCHIVE" ]] || { echo 'Release archive not found' >&2; exit 2; }
 [[ -f "$OWNER_IP_FILE" ]] || { echo 'Owner allowlist upload missing' >&2; exit 2; }
 [[ -f "$EMAIL_CONFIG_FILE" ]] || { echo 'Email configuration upload missing' >&2; exit 2; }
+[[ -f "$PUSH_CONFIG_FILE" ]] || { echo 'Web Push configuration upload missing' >&2; exit 2; }
+chmod 0600 "$OWNER_IP_FILE" "$EMAIL_CONFIG_FILE" "$PUSH_CONFIG_FILE"
 [[ -f /etc/letsencrypt/live/nativeesports.com/fullchain.pem ]] || { echo 'HTTPS certificate missing.' >&2; exit 2; }
 
 OWNER_ALLOWED_IPS="$(tr -d '\r\n' < "$OWNER_IP_FILE")"
@@ -25,6 +28,17 @@ install -d -o native-esports -g native-esports -m 0750 /var/lib/native-esports
 release_dir="$BASE/releases/$RELEASE"
 install -d -o root -g root -m 0755 "$release_dir"
 tar -xzf "$ARCHIVE" -C "$release_dir"
+
+# Native uses node:sqlite and the Web Push runtime; both require Node 22+.
+[[ -x /usr/bin/node ]] || { echo '/usr/bin/node is required by the Native systemd service.' >&2; exit 2; }
+NODE_VERSION="$(/usr/bin/node -p 'process.versions.node')"
+NODE_MAJOR="${NODE_VERSION%%.*}"
+[[ "$NODE_MAJOR" =~ ^[0-9]+$ ]] && (( NODE_MAJOR >= 22 )) || {
+  echo "Native requires Node.js 22 or newer; server has $NODE_VERSION." >&2
+  exit 2
+}
+command -v npm >/dev/null 2>&1 || { echo 'npm is required to install Native runtime dependencies.' >&2; exit 2; }
+npm install --prefix "$release_dir" --omit=dev --no-audit --no-fund
 
 # Keep brand photography and favicons provisioned on the VPS from the V7 static release.
 # New source files win; only missing binary assets are carried forward.
@@ -58,6 +72,23 @@ ENV
 else
   rm -f /etc/native-esports/native-email.env
 fi
+VAPID_PUBLIC_KEY="$(sed -n '1p' "$PUSH_CONFIG_FILE" | tr -d '\r')"
+VAPID_PRIVATE_KEY="$(sed -n '2p' "$PUSH_CONFIG_FILE" | tr -d '\r')"
+VAPID_SUBJECT="$(sed -n '3p' "$PUSH_CONFIG_FILE" | tr -d '\r')"
+if [[ -n "$VAPID_PUBLIC_KEY" || -n "$VAPID_PRIVATE_KEY" || -n "$VAPID_SUBJECT" ]]; then
+  [[ "$VAPID_PUBLIC_KEY" =~ ^[A-Za-z0-9_-]{80,100}$ ]] || { echo 'NATIVE_VAPID_PUBLIC_KEY is invalid.' >&2; exit 2; }
+  [[ "$VAPID_PRIVATE_KEY" =~ ^[A-Za-z0-9_-]{40,60}$ ]] || { echo 'NATIVE_VAPID_PRIVATE_KEY is invalid.' >&2; exit 2; }
+  [[ "$VAPID_SUBJECT" =~ ^mailto:[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] || { echo 'NATIVE_VAPID_SUBJECT must be a mailto address.' >&2; exit 2; }
+  cat > /etc/native-esports/native-push.env <<ENV
+NATIVE_VAPID_PUBLIC_KEY=$VAPID_PUBLIC_KEY
+NATIVE_VAPID_PRIVATE_KEY=$VAPID_PRIVATE_KEY
+NATIVE_VAPID_SUBJECT=$VAPID_SUBJECT
+ENV
+  chown root:native-esports /etc/native-esports/native-push.env
+  chmod 0640 /etc/native-esports/native-push.env
+else
+  rm -f /etc/native-esports/native-push.env
+fi
 : > /etc/nginx/snippets/native-esports-owner-allow.conf
 IFS=',' read -ra OWNER_IPS <<< "$OWNER_ALLOWED_IPS"
 for ip in "${OWNER_IPS[@]}"; do printf 'allow %s;\n' "${ip//[[:space:]]/}" >> /etc/nginx/snippets/native-esports-owner-allow.conf; done
@@ -78,7 +109,7 @@ mv -Tf "$BASE/current.next" "$BASE/current"
 nginx -t
 systemctl restart native-esports-api.service
 systemctl reload nginx
-rm -f "$ARCHIVE" "$OWNER_IP_FILE" "$EMAIL_CONFIG_FILE"
+rm -f "$ARCHIVE" "$OWNER_IP_FILE" "$EMAIL_CONFIG_FILE" "$PUSH_CONFIG_FILE"
 
 for attempt in $(seq 1 15); do
   if curl --fail --silent --show-error http://127.0.0.1:4177/api/health >/dev/null; then break; fi

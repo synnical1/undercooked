@@ -99,7 +99,7 @@
       if (item.summary) copy.append(make('p', '', item.summary));
       if (item.body) copy.append(make('p', '', item.body));
       if (item.url) {
-        const link = make('a', 'content-card-link', 'Open details ↗');
+        const link = make('a', 'content-card-link', 'View details');
         link.href = item.url;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';

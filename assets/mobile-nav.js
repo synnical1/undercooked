@@ -4,7 +4,7 @@
 
   const ownerLinks = [
     { label: 'Home', href: '/' },
-    { label: 'Team', href: '/team/' },
+    { label: 'Roster', href: '/team/' },
     { label: 'Matches', href: '/matches/' },
     { label: 'News', href: '/news/' },
     { label: 'Partners', href: '/partners/' },
@@ -24,7 +24,8 @@
       ? Array.from(sourceNav.querySelectorAll('a')).map(link => ({
           label: link.textContent.trim(),
           href: link.href,
-          current: link.getAttribute('aria-current')
+          current: link.getAttribute('aria-current'),
+          supportOpen: link.dataset.supportOpen === 'true'
         }))
       : ownerLinks;
 
@@ -52,6 +53,7 @@
       link.href = item.href;
       link.textContent = item.label;
       if (item.current) link.setAttribute('aria-current', item.current);
+      if (item.supportOpen) link.dataset.supportOpen = 'true';
       panel.append(link);
     });
 
@@ -98,6 +100,35 @@
     window.addEventListener('resize', () => {
       if (window.matchMedia('(min-width: 851px)').matches) close();
     }, { passive: true });
+
+
+    if (sourceNav && 'MutationObserver' in window) {
+      const addDynamicItem = node => {
+        if (!(node instanceof HTMLElement)) return;
+        if (node.matches('a')) {
+          if (Array.from(panel.querySelectorAll('a')).some(link => link.href === node.href)) return;
+          const link = document.createElement('a');
+          link.href = node.href;
+          link.textContent = node.textContent.trim();
+          if (node.getAttribute('aria-current')) link.setAttribute('aria-current', node.getAttribute('aria-current'));
+          if (node.dataset.nav) link.dataset.nav = node.dataset.nav;
+          if (node.dataset.supportOpen) link.dataset.supportOpen = 'true';
+          panel.append(link);
+        } else if (node.matches('.nav-notification-enable')) {
+          if (panel.querySelector('.mobile-nav-notification-enable')) return;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'mobile-nav-notification-enable';
+          button.textContent = node.textContent.trim();
+          button.addEventListener('click', () => node.click());
+          panel.append(button);
+        }
+      };
+      const navObserver = new MutationObserver(records => {
+        records.forEach(record => record.addedNodes.forEach(addDynamicItem));
+      });
+      navObserver.observe(sourceNav, { childList: true });
+    }
 
     header.append(toggle, panel);
   });

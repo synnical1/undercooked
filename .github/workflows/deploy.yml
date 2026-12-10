@@ -6,6 +6,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      confirm_deploy:
+        description: "Explicitly approve deployment to the Native Esports production VPS"
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -18,7 +24,7 @@ jobs:
   verify:
     name: Verify Native release
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,6 +33,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check server/server.mjs
+          node --check service-worker.js
           node --check assets/site.js
           node --check assets/mobile-nav.js
           node --check assets/application-chat.js
@@ -36,14 +43,46 @@ jobs:
           node --check assets/team-roster.js
           node --check assets/native-experience.js
           node --check assets/recruitment-countdown.js
-      - name: Run API and access-control tests
-        run: node --test server/test.mjs
+          node --check qa/native-layout.mjs
+          bash -n deploy/remote-release.sh
+      - name: Install API and browser test dependencies
+        run: npm install --no-save web-push@4.0.0 playwright@1.55.0
+      - name: Run API and access-control tests five times
+        shell: bash
+        run: |
+          for pass in 1 2 3 4 5; do
+            echo "::group::Regression pass ${pass}/5"
+            node --test server/test.mjs
+            echo "::endgroup::"
+          done
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Serve static website for browser QA
+        shell: bash
+        run: |
+          python3 -m http.server 4177 --bind 127.0.0.1 >/tmp/native-static.log 2>&1 &
+          for _ in {1..30}; do
+            if curl -fsS http://127.0.0.1:4177/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/native-static.log
+          exit 1
+      - name: Run cross-viewport browser tests five times
+        shell: bash
+        run: |
+          for pass in 1 2 3 4 5; do
+            echo "::group::Production browser QA pass ${pass}/5"
+            node qa/native-layout.mjs
+            echo "::endgroup::"
+          done
       - name: Validate release files
         run: |
           test -s assets/native-v23.css
           test -s assets/native-v23.css
-          grep -Fq 'FORTNITE ROSTER' assets/team-roster.js
-          ! grep -Fq 'NATIVE / NV8E' assets/team-roster.js
+          grep -Fq 'DUAL PLAYER' assets/team-roster.js
+          grep -Fq 'fortnite-player-grid' assets/team-roster.js
+          grep -Fq 'siege-player-grid' assets/team-roster.js
+          if grep -Fq 'NATIVE / NV8E' assets/team-roster.js; then echo 'Legacy NATIVE / NV8E roster label remains.'; exit 1; fi
           test -s assets/native-v22.css
           test -s assets/native-v20.css
           test -s assets/recruitment-countdown.js
@@ -57,6 +96,10 @@ jobs:
           test -s index.html
           test -s applications/index.html
           test -s conversation/index.html
+          test -s package.json
+          test -s service-worker.js
+          test -s qa/native-layout.mjs
+          grep -Fq '"web-push"' package.json
           test -s owner/index.html
           test -s about/index.html
           test -s merch/index.html
@@ -76,7 +119,7 @@ jobs:
 
   deploy:
     name: Deploy to Oracle VPS
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_deploy == true
     needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -87,6 +130,9 @@ jobs:
       NATIVE_OWNER_ALLOWED_IPS: ${{ secrets.NATIVE_OWNER_ALLOWED_IPS }}
       NATIVE_RESEND_API_KEY: ${{ secrets.NATIVE_RESEND_API_KEY }}
       NATIVE_FROM_EMAIL: ${{ secrets.NATIVE_FROM_EMAIL }}
+      NATIVE_VAPID_PUBLIC_KEY: ${{ secrets.NATIVE_VAPID_PUBLIC_KEY }}
+      NATIVE_VAPID_PRIVATE_KEY: ${{ secrets.NATIVE_VAPID_PRIVATE_KEY }}
+      NATIVE_VAPID_SUBJECT: ${{ secrets.NATIVE_VAPID_SUBJECT }}
     steps:
       - uses: actions/checkout@v4
       - name: Check required deployment secrets
@@ -108,6 +154,8 @@ jobs:
           chmod 600 "$RUNNER_TEMP/native-owner-ips"
           printf '%s\n%s\n' "$NATIVE_RESEND_API_KEY" "$NATIVE_FROM_EMAIL" > "$RUNNER_TEMP/native-email-config"
           chmod 600 "$RUNNER_TEMP/native-email-config"
+          printf '%s\n%s\n%s\n' "$NATIVE_VAPID_PUBLIC_KEY" "$NATIVE_VAPID_PRIVATE_KEY" "$NATIVE_VAPID_SUBJECT" > "$RUNNER_TEMP/native-push-config"
+          chmod 600 "$RUNNER_TEMP/native-push-config"
           printf 'RELEASE=%s\n' "$release" >> "$GITHUB_ENV"
       - name: Upload release and owner allowlist securely
         run: |
@@ -121,31 +169,46 @@ jobs:
             "$RUNNER_TEMP/native-email-config" \
             "$DEPLOY_USER@$DEPLOY_HOST:/home/$DEPLOY_USER/native-email-config-${GITHUB_RUN_ID}"
           scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o BatchMode=yes \
+            "$RUNNER_TEMP/native-push-config" \
+            "$DEPLOY_USER@$DEPLOY_HOST:/home/$DEPLOY_USER/native-push-config-${GITHUB_RUN_ID}"
+          scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o BatchMode=yes \
             deploy/remote-release.sh \
             "$DEPLOY_USER@$DEPLOY_HOST:/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh"
       - name: Install release and restart Native services
         run: |
           ssh -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o BatchMode=yes \
             "$DEPLOY_USER@$DEPLOY_HOST" \
-            "sudo -n bash '/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh' '$RELEASE' '/home/$DEPLOY_USER/native-${RELEASE}.tar.gz' '/home/$DEPLOY_USER/native-owner-ips-${GITHUB_RUN_ID}' '/home/$DEPLOY_USER/native-email-config-${GITHUB_RUN_ID}' && rm -f '/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh'"
+            "sudo -n bash '/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh' '$RELEASE' '/home/$DEPLOY_USER/native-${RELEASE}.tar.gz' '/home/$DEPLOY_USER/native-owner-ips-${GITHUB_RUN_ID}' '/home/$DEPLOY_USER/native-email-config-${GITHUB_RUN_ID}' '/home/$DEPLOY_USER/native-push-config-${GITHUB_RUN_ID}' && rm -f '/home/$DEPLOY_USER/native-remote-release-${GITHUB_RUN_ID}.sh'"
       - name: Verify public HTTPS routes and private owner lock
         run: |
           curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/?release-check=1' | grep -Fq 'NATIVE'
           curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' https://nativeesports.com/applications/ >/dev/null
+          curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' https://nativeesports.com/contact/ >/dev/null
           curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' https://nativeesports.com/merch/ >/dev/null
+          curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' https://nativeesports.com/service-worker.js >/dev/null
           team_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/team/?release-check=20')"
           home_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/?release-check=20')"
-          ! printf '%s' "$home_html" | grep -Fq 'home-featured'
-          ! printf '%s' "$home_html" | grep -Fq 'ROSTER SPOTLIGHT'
+          if printf '%s' "$home_html" | grep -Fq 'home-featured'; then echo 'Legacy featured home block remains.'; exit 1; fi
+          if printf '%s' "$home_html" | grep -Fq 'ROSTER SPOTLIGHT'; then echo 'Legacy roster spotlight label remains.'; exit 1; fi
           printf '%s' "$home_html" | grep -Fq 'native-v23.css'
+          printf '%s' "$home_html" | grep -Fq 'data-nav="merch"'
+          printf '%s' "$home_html" | grep -Fq 'id="teamwear"'
+          teamwear_position="$(printf '%s' "$home_html" | grep -bo 'id="teamwear"' | head -n1 | cut -d: -f1)"
+          contract_position="$(printf '%s' "$home_html" | grep -bo 'id="player-contract"' | head -n1 | cut -d: -f1)"
+          test "$teamwear_position" -lt "$contract_position"
+          if printf '%s' "$home_html" | grep -Fq 'href="applications/?role=player"'; then echo 'Duplicate player application CTA remains.'; exit 1; fi
+          if printf '%s' "$home_html" | grep -Eq 'Creators|Editors'; then echo 'Removed creator/editor route remains.'; exit 1; fi
           printf '%s' "$team_html" | grep -Fq 'team-roster.js?v=23-editorial-player-identity'
           printf '%s' "$team_html" | grep -Fq 'native-v22.css'
           printf '%s' "$team_html" | grep -Fq 'native-v23.css'
-          ! printf '%s' "$team_html" | grep -Fq 'id="featured-grid"'
+          if printf '%s' "$team_html" | grep -Fq 'id="featured-grid"'; then echo 'Legacy featured player grid remains.'; exit 1; fi
           printf '%s' "$team_html" | grep -Fq 'id="roster-profile-dialog"'
-          printf '%s' "$team_html" | grep -Fq 'id="roster-shuffle"'
-          ! printf '%s' "$team_html" | grep -Fq 'roster-preview-note'
-          ! printf '%s' "$team_html" | grep -Fq 'data-nav="media"'
+          printf '%s' "$team_html" | grep -Fq 'id="fortnite-player-grid"'
+          printf '%s' "$team_html" | grep -Fq 'id="siege-player-grid"'
+          printf '%s' "$team_html" | grep -Fq 'id="coach-grid"'
+          printf '%s' "$team_html" | grep -Fq 'id="staff-grid"'
+          if printf '%s' "$team_html" | grep -Fq 'roster-preview-note'; then echo 'Roster preview note remains.'; exit 1; fi
+          if printf '%s' "$team_html" | grep -Fq 'data-nav="media"'; then echo 'Legacy media navigation remains.'; exit 1; fi
           news_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/news/?release-check=20')"
           printf '%s' "$news_html" | grep -Fq 'id="player-recruitment"'
           printf '%s' "$news_html" | grep -Fq 'native-v22.css'

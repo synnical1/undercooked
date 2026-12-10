@@ -2,6 +2,8 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import * as webPushModule from 'web-push';
+const webPush = webPushModule.default || webPushModule;
 import { DatabaseSync } from 'node:sqlite';
 
 const HOST = process.env.HOST || '127.0.0.1';
@@ -11,13 +13,18 @@ const allowedIps = new Set((process.env.OWNER_ALLOWED_IPS || '').split(',').map(
 const email = 'nativeesports.com@gmail.com';
 const RESEND_API_KEY = process.env.NATIVE_RESEND_API_KEY || '';
 const FROM_EMAIL = process.env.NATIVE_FROM_EMAIL || '';
+const RESEND_API_URL = process.env.NATIVE_RESEND_API_URL || 'https://api.resend.com/emails';
+const VAPID_PUBLIC_KEY = process.env.NATIVE_VAPID_PUBLIC_KEY || '';
+const VAPID_PRIVATE_KEY = process.env.NATIVE_VAPID_PRIVATE_KEY || '';
+const VAPID_SUBJECT = process.env.NATIVE_VAPID_SUBJECT || 'mailto:nativeesports.com@gmail.com';
+const WEB_PUSH_CONFIGURED = Boolean(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY && VAPID_SUBJECT);
+if (WEB_PUSH_CONFIGURED) webPush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 const ROLE_CONFIG = {
   player: { storedRole: 'player', label: 'Fortnite Player' },
+  'siege-player': { storedRole: 'player', label: 'Rainbow Six Siege Player' },
   manager: { storedRole: 'manager', label: 'Manager' },
   coach: { storedRole: 'manager', label: 'Coach' },
   analyst: { storedRole: 'manager', label: 'Analyst' },
-  creator: { storedRole: 'manager', label: 'Content Creator' },
-  editor: { storedRole: 'manager', label: 'Video Editor' },
   sponsor: { storedRole: 'sponsor', label: 'Sponsor / Partner' },
 };
 const CONTENT_TYPES = new Set(['player', 'match', 'clip', 'news', 'partner', 'achievement']);
@@ -74,7 +81,7 @@ function emailEscape(value) {
 async function sendEmail(to, subject, textBody, htmlBody = '') {
   if (!RESEND_API_KEY || !FROM_EMAIL || !emailValid(to) || !emailValid(FROM_EMAIL)) return false;
   try {
-    const response = await fetch('https://api.resend.com/emails', {
+    const response = await fetch(RESEND_API_URL, {
       method: 'POST',
       headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from: FROM_EMAIL, to: [to], subject, text: textBody, ...(htmlBody ? { html: htmlBody } : {}) }),
@@ -112,6 +119,41 @@ function contentInput(input, defaults = {}) {
   return { type, title, slug, summary, body, tag, url, imageUrl, eventDate, status, featured };
 }
 function randomToken() { return crypto.randomBytes(32).toString('base64url'); }
+
+function pushSubscriptionInput(input) {
+  const endpoint = safeHttpsUrl(input?.endpoint, 2048);
+  const p256dh = cleanString(input?.keys?.p256dh, 256);
+  const auth = cleanString(input?.keys?.auth, 128);
+  if (!endpoint || !/^[A-Za-z0-9_-]{80,200}$/.test(p256dh) || !/^[A-Za-z0-9_-]{20,100}$/.test(auth)) {
+    throw Object.assign(new Error('The browser returned an invalid push subscription.'), { status: 400 });
+  }
+  return { endpoint, keys: { p256dh, auth } };
+}
+async function deliverPushToRows(rows, payload) {
+  if (!WEB_PUSH_CONFIGURED) return;
+  await Promise.all(rows.map(async row => {
+    try {
+      await webPush.sendNotification(JSON.parse(row.subscription_json), JSON.stringify(payload), { TTL: 3600 });
+    } catch (error) {
+      const code = Number(error?.statusCode || error?.status);
+      if (code === 404 || code === 410) {
+        db.prepare('DELETE FROM push_subscriptions WHERE id = ?').run(row.id);
+      } else {
+        console.error('[native-push] delivery failed:', code || error?.message || 'unknown error');
+      }
+    }
+  }));
+}
+async function sendPushToApplication(applicationId, payload) {
+  const rows = db.prepare(`SELECT p.id, p.subscription_json FROM push_subscriptions p
+    JOIN push_subscription_applications a ON a.subscription_id = p.id
+    WHERE p.kind = 'applicant' AND a.application_id = ?`).all(applicationId);
+  await deliverPushToRows(rows, payload);
+}
+async function sendPushToOwners(payload) {
+  const rows = db.prepare("SELECT id, subscription_json FROM push_subscriptions WHERE kind = 'owner'").all();
+  await deliverPushToRows(rows, payload);
+}
 function tokenHash(token) { return crypto.createHash('sha256').update(token).digest('hex'); }
 function parseBearer(req) {
   const match = /^Bearer\s+([A-Za-z0-9_-]{40,100})$/i.exec(req.headers.authorization || '');
@@ -164,6 +206,7 @@ db.exec(`
     status TEXT NOT NULL DEFAULT 'New' CHECK(status IN ('New','Under Review','Shortlisted','Declined')),
     private_note TEXT NOT NULL DEFAULT '',
     archived INTEGER NOT NULL DEFAULT 0,
+    priority INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     applicant_last_seen_at TEXT,
@@ -179,6 +222,28 @@ db.exec(`
     read_by_owner INTEGER NOT NULL DEFAULT 0,
     read_by_applicant INTEGER NOT NULL DEFAULT 0
   );
+  CREATE TABLE IF NOT EXISTS applicant_recovery_codes (
+    email TEXT PRIMARY KEY,
+    code_hash TEXT NOT NULL,
+    salt TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS push_subscriptions (
+    id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL CHECK(kind IN ('applicant','owner')),
+    endpoint TEXT NOT NULL UNIQUE,
+    subscription_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS push_subscription_applications (
+    subscription_id TEXT NOT NULL REFERENCES push_subscriptions(id) ON DELETE CASCADE,
+    application_id TEXT NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
+    PRIMARY KEY (subscription_id, application_id)
+  );
+  CREATE INDEX IF NOT EXISTS push_subscriptions_kind_idx ON push_subscriptions(kind);
+
   CREATE INDEX IF NOT EXISTS messages_application_idx ON messages(application_id, id);
   CREATE INDEX IF NOT EXISTS applications_activity_idx ON applications(archived, updated_at DESC);
   CREATE TABLE IF NOT EXISTS site_content (
@@ -196,6 +261,7 @@ if (!applicationColumns.some(column => column.name === 'chat_ended_at')) db.exec
 if (!applicationColumns.some(column => column.name === 'role_label')) db.exec("ALTER TABLE applications ADD COLUMN role_label TEXT NOT NULL DEFAULT ''");
 if (!applicationColumns.some(column => column.name === 'full_name')) db.exec("ALTER TABLE applications ADD COLUMN full_name TEXT NOT NULL DEFAULT ''");
 if (!applicationColumns.some(column => column.name === 'email')) db.exec("ALTER TABLE applications ADD COLUMN email TEXT NOT NULL DEFAULT ''");
+if (!applicationColumns.some(column => column.name === 'priority')) db.exec('ALTER TABLE applications ADD COLUMN priority INTEGER NOT NULL DEFAULT 0');
 
 const rateBuckets = new Map();
 function rateLimit(key, limit = 5, windowMs = 60 * 60 * 1000) {
@@ -213,11 +279,30 @@ setInterval(() => {
   for (const [key, bucket] of rateBuckets) if (bucket.resetAt <= t) rateBuckets.delete(key);
 }, 10 * 60 * 1000).unref();
 
+function sessionTokens(req) {
+  const tokens = [];
+  const bearer = parseBearer(req);
+  if (bearer) tokens.push(bearer);
+  const cookieHeader = String(req.headers.cookie || '');
+  const sessionPair = cookieHeader.split(';').map(part => part.trim()).find(part => part.startsWith('native_apps='));
+  if (sessionPair) {
+    const raw = sessionPair.slice('native_apps='.length);
+    for (const token of raw.split('.').filter(Boolean).slice(-30)) {
+      if (/^[A-Za-z0-9_-]{32,120}$/.test(token)) tokens.push(token);
+    }
+  }
+  return [...new Set(tokens)];
+}
 function authApplication(req) {
-  const token = parseBearer(req);
-  if (!token) return null;
-  return db.prepare(`SELECT id, reference, role, role_label, full_name, email, answers_json, status, created_at, updated_at, chat_ended_at
-    FROM applications WHERE token_hash = ?`).get(tokenHash(token)) || null;
+  const tokens = sessionTokens(req).reverse();
+  const requestUrl = new URL(req.url, 'http://native.local');
+  const wantedReference = cleanString(requestUrl.searchParams.get('ref') || '', 40);
+  for (const token of tokens) {
+    const row = db.prepare(`SELECT id, reference, role, role_label, full_name, email, answers_json, status, priority, created_at, updated_at, chat_ended_at
+      FROM applications WHERE token_hash = ?`).get(tokenHash(token));
+    if (row && (!wantedReference || row.reference === wantedReference)) return row;
+  }
+  return null;
 }
 function publicApplication(row) {
   return {
@@ -230,6 +315,7 @@ function publicApplication(row) {
     email: row.email || '',
     answers: JSON.parse(row.answers_json),
     status: row.status,
+    priority: Boolean(row.priority),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     chatEndedAt: row.chat_ended_at || null,
@@ -249,7 +335,7 @@ function applicationSummary(row) {
   return {
     id: row.id, reference: row.reference, role: roleLabel, roleKey: row.role,
     applicant: first, fullName: first, email: row.email || '',
-    status: row.status, archived: !!row.archived, unread,
+    status: row.status, archived: !!row.archived, priority: Boolean(row.priority), unread,
     chatEndedAt: row.chat_ended_at || null,
     createdAt: row.created_at, updatedAt: row.updated_at,
     lastMessage: last ? { sender: last.sender, body: last.body.slice(0, 120), createdAt: last.created_at } : null,
@@ -330,7 +416,7 @@ const server = http.createServer(async (req, res) => {
         const clause = where.join(' AND ');
         const totalCount = db.prepare(`SELECT COUNT(*) AS total FROM applications a WHERE ${clause}`).get(...params).total;
         const pageSize = 100;
-        const rows = db.prepare(`SELECT a.* FROM applications a WHERE ${clause} ORDER BY a.updated_at DESC LIMIT ? OFFSET ?`).all(...params,pageSize,(page-1)*pageSize);
+        const rows = db.prepare(`SELECT a.* FROM applications a WHERE ${clause} ORDER BY a.priority DESC, a.updated_at DESC LIMIT ? OFFSET ?`).all(...params,pageSize,(page-1)*pageSize);
         return json(res, 200, { applications: rows.map(applicationSummary), totalCount, page, pageSize });
       }
       const messageMatch = /^\/api\/owner\/applications\/([A-Za-z0-9-]+)\/messages$/.exec(pathname);
@@ -401,9 +487,157 @@ const server = http.createServer(async (req, res) => {
         const applicant = db.prepare('SELECT email, full_name, reference FROM applications WHERE id = ?').get(id);
         if (applicant?.email) void sendEmail(applicant.email, `New message from Native Esports — ${applicant.reference}`,
           `Hi ${applicant.full_name || 'there'}, Native Esports has sent you a new message. Open the private conversation link you saved after applying to read and reply. Reference: ${applicant.reference}.`);
+        void sendPushToApplication(id, { title: 'New reply from Native Support Team', body: 'Your Native conversation has a new message.', url: `/conversation/?ref=${encodeURIComponent(applicant?.reference || '')}`, tag: `native-app-${id}` });
         return json(res, 201, { ok: true });
       }
       return json(res, 404, { error: 'Owner endpoint not found.' });
+    }
+
+    if (pathname === '/api/support' && req.method === 'POST') {
+      const input = await readJson(req, 12000);
+      const firstName = cleanString(input.firstName, 60);
+      const lastName = cleanString(input.lastName, 60);
+      const fullName = (firstName + ' ' + lastName).trim();
+      const applicantEmail = cleanString(input.email, 254).toLowerCase();
+      const phone = cleanString(input.phone, 40);
+      const subject = cleanString(input.subject, 120);
+      const body = cleanString(input.message, 2500);
+      const affiliated = input.affiliated === 'yes';
+      const affiliationPosition = cleanString(input.affiliationPosition, 80);
+      const affiliationGame = cleanString(input.affiliationGame, 80);
+      if (!firstName || !lastName || !fullName || !emailValid(applicantEmail) || subject.length < 3 || body.length < 8) {
+        return json(res, 400, { error: 'Complete your name, valid email, subject and message before starting the chat.' });
+      }
+      if (affiliated && (!affiliationPosition || !affiliationGame)) {
+        return json(res, 400, { error: 'Add your Native position and department so the team can prioritise your enquiry.' });
+      }
+      const ip = clientIp(req);
+      if (!rateLimit(`support-start:${ip}`, 5, 20 * 60 * 1000)) {
+        return json(res, 429, { error: 'Too many support chats have been started from this network. Please try again later or email Native Support.' });
+      }
+      const id = crypto.randomUUID();
+      const reference = `NAT-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
+      const token = randomToken();
+      const time = now();
+      const answers = [
+        { question: 'Enquiry subject', answer: subject },
+        { question: 'Message', answer: body },
+        { question: 'Phone number', answer: phone || 'Not provided' },
+        { question: 'Currently affiliated with Native Esports', answer: affiliated ? 'Yes' : 'No' },
+        ...(affiliated ? [
+          { question: 'Native position', answer: affiliationPosition },
+          { question: 'Game or department', answer: affiliationGame }
+        ] : [])
+      ];
+      const insert = db.prepare(`INSERT INTO applications
+        (id, reference, role, role_label, full_name, email, answers_json, token_hash, status, priority, created_at, updated_at)
+        VALUES (?, ?, 'manager', 'Website Support', ?, ?, ?, ?, 'New', ?, ?, ?)`);
+      const initial = db.prepare(`INSERT INTO messages (application_id, sender, body, created_at, read_by_owner, read_by_applicant)
+        VALUES (?, 'system', ?, ?, 0, 1)`);
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        insert.run(id, reference, fullName, applicantEmail, JSON.stringify(answers), tokenHash(token), affiliated ? 1 : 0, time, time);
+        initial.run(id, 'Your support chat has started. A member of the Native Support Team will reply here.', time);
+        db.exec('COMMIT');
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+      const combinedTokens = [...sessionTokens(req), token].slice(-30);
+      res.setHeader('Set-Cookie', `native_apps=${combinedTokens.join('.')}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`);
+      const conversationPath = `/conversation/?ref=${encodeURIComponent(reference)}`;
+      void sendEmail(applicantEmail, 'Native Esports support chat started',
+        `Hi ${fullName}, your Native Support conversation has started. Return to nativeesports.com in this browser and open My Applications to continue the chat. Reference: ${reference}.`);
+      void sendEmail(email, `New Native support conversation — ${reference}`,
+        `New website support chat from ${fullName} (${applicantEmail}). Priority: ${affiliated ? 'YES — currently affiliated' : 'standard'}. Subject: ${subject}. Reference: ${reference}.`);
+      void sendPushToOwners({ title: affiliated ? 'Priority Native Support enquiry' : 'New Native Support enquiry', body: `${fullName}: ${subject}`, url: `/owner/?app=${encodeURIComponent(id)}`, tag: `native-owner-app-${id}` });
+      return json(res, 201, { ok: true, reference, priority: affiliated, conversationPath });
+    }
+
+    if (pathname === '/api/applications/recovery/request' && req.method === 'POST') {
+      const input = await readJson(req, 2048);
+      const applicantEmail = cleanString(input.email, 254).toLowerCase();
+      if (!emailValid(applicantEmail)) return json(res, 400, { error: 'Enter the email address used for your application.' });
+      const ip = clientIp(req);
+      if (!rateLimit(`recovery-ip:${ip}`, 5, 15 * 60 * 1000) || !rateLimit(`recovery-email:${applicantEmail}`, 3, 15 * 60 * 1000)) {
+        return json(res, 429, { error: 'Too many recovery requests. Please try again later.' });
+      }
+      if (!RESEND_API_KEY || !FROM_EMAIL) {
+        return json(res, 503, { error: 'Email recovery is not configured right now. Please contact Native Support for help.' });
+      }
+      const exists = db.prepare('SELECT COUNT(*) AS count FROM applications WHERE lower(email) = ?').get(applicantEmail)?.count || 0;
+      if (exists) {
+        const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+        const salt = crypto.randomBytes(16).toString('hex');
+        const codeHash = crypto.createHash('sha256').update(`${salt}:${applicantEmail}:${code}`).digest('hex');
+        const createdAt = now();
+        const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+        db.prepare(`INSERT INTO applicant_recovery_codes (email, code_hash, salt, expires_at, attempts, created_at)
+          VALUES (?, ?, ?, ?, 0, ?)
+          ON CONFLICT(email) DO UPDATE SET code_hash=excluded.code_hash, salt=excluded.salt,
+          expires_at=excluded.expires_at, attempts=0, created_at=excluded.created_at`)
+          .run(applicantEmail, codeHash, salt, expiresAt, createdAt);
+        const sent = await sendEmail(
+          applicantEmail,
+          'Your Native Esports application recovery code',
+          `Your Native Esports application recovery code is ${code}. It expires in 10 minutes. If you did not request this code, you can ignore this email.`,
+          `<p>Your Native Esports application recovery code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${code}</p><p>This code expires in 10 minutes. If you did not request it, ignore this email.</p>`
+        );
+        if (!sent) {
+          db.prepare('DELETE FROM applicant_recovery_codes WHERE email = ?').run(applicantEmail);
+          return json(res, 503, { error: 'We could not deliver a recovery code. Please contact Native Support.' });
+        }
+      }
+      return json(res, 200, { ok: true, message: 'If an application exists for that email address, a recovery code has been sent.' });
+    }
+
+    if (pathname === '/api/applications/recovery/verify' && req.method === 'POST') {
+      const input = await readJson(req, 2048);
+      const applicantEmail = cleanString(input.email, 254).toLowerCase();
+      const code = cleanString(input.code, 6);
+      if (!emailValid(applicantEmail) || !/^\d{6}$/.test(code)) {
+        return json(res, 400, { error: 'Enter the email address and six-digit code.' });
+      }
+      if (!rateLimit(`recovery-verify-ip:${clientIp(req)}`, 12, 15 * 60 * 1000)) {
+        return json(res, 429, { error: 'Too many verification attempts. Please request a new code later.' });
+      }
+      const record = db.prepare('SELECT code_hash, salt, expires_at, attempts FROM applicant_recovery_codes WHERE email = ?').get(applicantEmail);
+      if (!record || record.expires_at <= now() || record.attempts >= 5) {
+        db.prepare('DELETE FROM applicant_recovery_codes WHERE email = ?').run(applicantEmail);
+        return json(res, 400, { error: 'That recovery code is invalid or expired. Request a new code.' });
+      }
+      const candidate = crypto.createHash('sha256').update(`${record.salt}:${applicantEmail}:${code}`).digest('hex');
+      const candidateBuffer = Buffer.from(candidate, 'hex');
+      const expectedBuffer = Buffer.from(record.code_hash, 'hex');
+      if (candidateBuffer.length !== expectedBuffer.length || !crypto.timingSafeEqual(candidateBuffer, expectedBuffer)) {
+        const attempts = record.attempts + 1;
+        if (attempts >= 5) db.prepare('DELETE FROM applicant_recovery_codes WHERE email = ?').run(applicantEmail);
+        else db.prepare('UPDATE applicant_recovery_codes SET attempts = ? WHERE email = ?').run(attempts, applicantEmail);
+        return json(res, 400, { error: 'That recovery code is invalid or expired. Request a new code.' });
+      }
+      const rows = db.prepare('SELECT id, reference, role_label, status, updated_at, chat_ended_at FROM applications WHERE lower(email) = ? ORDER BY updated_at DESC LIMIT 30').all(applicantEmail);
+      if (!rows.length) {
+        db.prepare('DELETE FROM applicant_recovery_codes WHERE email = ?').run(applicantEmail);
+        return json(res, 400, { error: 'No applications were found for that email address.' });
+      }
+      const recoveredTokens = [];
+      const updateToken = db.prepare('UPDATE applications SET token_hash = ? WHERE id = ?');
+      for (const row of rows) {
+        const freshToken = randomToken();
+        updateToken.run(tokenHash(freshToken), row.id);
+        recoveredTokens.push(freshToken);
+      }
+      db.prepare('DELETE FROM applicant_recovery_codes WHERE email = ?').run(applicantEmail);
+      const combinedTokens = [...sessionTokens(req), ...recoveredTokens].slice(-30);
+      res.setHeader('Set-Cookie', `native_apps=${combinedTokens.join('.')}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`);
+      return json(res, 200, {
+        ok: true,
+        applications: rows.map(row => ({
+          reference: row.reference, role: row.role_label, status: row.status,
+          unread: db.prepare(`SELECT COUNT(*) AS count FROM messages WHERE application_id = ? AND sender = 'owner' AND read_by_applicant = 0`).get(row.id)?.count || 0,
+          chatEnded: Boolean(row.chat_ended_at)
+        }))
+      });
     }
 
     if (pathname === '/api/applications' && req.method === 'POST') {
@@ -413,12 +647,93 @@ const server = http.createServer(async (req, res) => {
       const roleConfig = ROLE_CONFIG[input.role];
       const role = roleConfig?.storedRole || '';
       const fullName = cleanString(input.fullName, 120);
+      const hasFirstAndLastName = fullName.trim().split(/\s+/).filter(Boolean).length >= 2;
       const applicantEmail = cleanString(input.email, 254).toLowerCase();
-      if (!role || !fullName || !emailValid(applicantEmail) || !Array.isArray(input.answers) || input.answers.length < 3 || input.answers.length > 14) {
-        return json(res, 400, { error: 'Add your full name, a valid email address and complete the application.' });
+      const applicantPhone = cleanString(input.phone, 40);
+      const phoneDigits = applicantPhone.replace(/\D/g, '');
+      const validPhone = /^[+()0-9 .-]{7,40}$/.test(applicantPhone) && phoneDigits.length >= 7 && phoneDigits.length <= 15;
+      if (!role || !hasFirstAndLastName || !emailValid(applicantEmail) || !validPhone || !Array.isArray(input.answers) || input.answers.length < 3 || input.answers.length > 18) {
+        return json(res, 400, { error: 'Add your first name, last name, valid email address and phone number, then complete the application.' });
+      }
+      const duplicate = db.prepare('SELECT reference, token_hash FROM applications WHERE lower(email) = ? AND role_label = ? ORDER BY created_at DESC LIMIT 1').get(applicantEmail, roleConfig.label);
+      if (duplicate) {
+        const currentSessionCanAccess = sessionTokens(req).some(value => tokenHash(value) === duplicate.token_hash);
+        return json(res, 409, {
+          error: 'You have already submitted an application for this role.',
+          existingReference: duplicate.reference,
+          requiresRecovery: !currentSessionCanAccess
+        });
       }
       const answers = input.answers.map(item => ({ question: cleanString(item?.question, 180), answer: cleanString(item?.answer, 2500) }));
       if (answers.some(a => !a.question || !a.answer)) return json(res, 400, { error: 'Please answer every question.' });
+
+      const discordAnswer = answers.find(item => /discord username/i.test(item.question));
+      if (!discordAnswer) return json(res, 400, { error: 'Add your Discord username so the recruitment team can contact you.' });
+
+      const isFortnitePlayer = roleConfig.label === 'Fortnite Player';
+      const isSiegePlayer = roleConfig.label === 'Rainbow Six Siege Player';
+      if (isFortnitePlayer || isSiegePlayer) {
+        const trackerAnswer = answers.find(item => {
+          const question = item.question.toLowerCase();
+          return question.includes('tracker') && (question.includes('profile') || question.includes('link'));
+        });
+        let trackerUrl = null;
+        try { trackerUrl = trackerAnswer ? new URL(trackerAnswer.answer) : null; } catch {}
+        const trackerHosts = isFortnitePlayer
+          ? ['tracker.gg']
+          : ['r6.tracker.network', 'tracker.gg'];
+        const trackerHostIsTrusted = Boolean(trackerUrl && trackerHosts.some(host =>
+          trackerUrl.hostname.toLowerCase() === host ||
+          trackerUrl.hostname.toLowerCase().endsWith('.' + host)
+        ));
+        const validTrackerUrl = Boolean(
+          trackerUrl &&
+          ['http:', 'https:'].includes(trackerUrl.protocol) &&
+          trackerHostIsTrusted &&
+          !trackerUrl.username &&
+          !trackerUrl.password
+        );
+        if (!validTrackerUrl) {
+          return json(res, 400, { error: 'Provide a valid public Tracker profile link for the game you are applying to.' });
+        }
+
+        const placementAnswer = answers.find(item => {
+          const question = item.question.toLowerCase();
+          return question.includes('tournament') && question.includes('placement') && !question.includes('result');
+        });
+        const tournamentAnswer = answers.find(item => {
+          const question = item.question.toLowerCase();
+          return question.includes('tournament') &&
+            (question.includes('tournament name') || question.startsWith('which tournament') || question.startsWith('what tournament')) &&
+            !question.includes('result');
+        });
+        if (!placementAnswer || !tournamentAnswer) {
+          return json(res, 400, { error: 'Provide your best tournament placement and the tournament name. Use “No tournament placements yet” and “Not applicable” if you have not competed.' });
+        }
+
+        if (isFortnitePlayer) {
+          const powerRanking = answers.find(item => item.question.toLowerCase().includes('power ranking'));
+          const normalisedRanking = powerRanking?.answer.replace(/[\s,]/g, '') || '';
+          if (!/^\d+(?:\.\d+)?$/.test(normalisedRanking)) {
+            return json(res, 400, { error: 'A numeric Fortnite Power Ranking (PR) is required.' });
+          }
+        }
+      }
+
+      if (isFortnitePlayer || isSiegePlayer) {
+        const gameName = isFortnitePlayer ? 'Fortnite' : 'Rainbow Six Siege';
+        const verificationAnswers = answers.filter(item =>
+          item.question.toLowerCase().includes('automated verification') &&
+          item.question.toLowerCase().includes(gameName.toLowerCase())
+        );
+        const allowedPreferences = [
+          'Yes — I consent if automated verification becomes available',
+          'No — manual verification please'
+        ];
+        if (verificationAnswers.length !== 1 || !allowedPreferences.includes(verificationAnswers[0].answer)) {
+          return json(res, 400, { error: 'Choose either automated public-stat verification consent or manual verification.' });
+        }
+      }
       const id = crypto.randomUUID();
       const reference = `NAT-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
       const token = randomToken();
@@ -430,20 +745,100 @@ const server = http.createServer(async (req, res) => {
       db.exec('BEGIN IMMEDIATE');
       try {
         tx.run(id, reference, role, roleConfig.label, fullName, applicantEmail, JSON.stringify(answers), tokenHash(token), time, time);
-        insertMessage.run(id, 'system', 'Your application has been received. This is your private conversation with Native Esports. Keep your conversation link private.', time, 0, 1);
+        insertMessage.run(id, 'system', 'Your application has been received. This is your private conversation with Native Esports. Return through My Applications in the browser you used to apply.', time, 0, 1);
         db.exec('COMMIT');
       } catch (error) {
         db.exec('ROLLBACK');
         throw error;
       }
-      const conversationPath = `/conversation/#key=${token}`;
-      const conversationUrl = `https://nativeesports.com${conversationPath}`;
+      const previousTokens = sessionTokens(req).filter(value => value !== token);
+      const sessionCookieTokens = [...previousTokens, token].slice(-30);
+      res.setHeader('Set-Cookie', `native_apps=${sessionCookieTokens.join('.')}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`);
+      const conversationPath = `/conversation/?ref=${encodeURIComponent(reference)}`;
       void sendEmail(applicantEmail, 'Native Esports application received',
-        `Hi ${fullName}, your ${roleConfig.label} application has been received. Reference: ${reference}. Save this private conversation link: ${conversationUrl}. Anyone with the link can access it, so keep it private.`,
-        `<p>Hi ${emailEscape(fullName)},</p><p>Your <strong>${emailEscape(roleConfig.label)}</strong> application has been received.</p><p>Reference: <strong>${reference}</strong></p><p><a href="${conversationUrl}">Open your private Native conversation</a></p><p>Anyone with this link can access the conversation. Keep it private.</p>`);
+        `Hi ${fullName}, your ${roleConfig.label} application has been received. Reference: ${reference}. Return to nativeesports.com in the browser you used to apply and open My Applications to continue the conversation. Your application session is stored in a secure browser cookie.`,
+        `<p>Hi ${emailEscape(fullName)},</p><p>Your <strong>${emailEscape(roleConfig.label)}</strong> application has been received.</p><p>Reference: <strong>${reference}</strong></p><p>Return to Native Esports in the browser you used to apply and open <strong>My Applications</strong> to continue the conversation.</p>`);
       void sendEmail(email, `New Native application — ${reference}`,
         `New ${roleConfig.label} application from ${fullName} (${applicantEmail}). Reference: ${reference}.`);
-      return json(res, 201, { ok: true, id, reference, accessToken: token, conversationPath, emailNotifications: Boolean(RESEND_API_KEY && FROM_EMAIL) });
+      void sendPushToOwners({ title: 'New Native application', body: `${fullName} submitted a ${roleConfig.label} application.`, url: `/owner/?app=${encodeURIComponent(id)}`, tag: `native-owner-app-${id}` });
+      return json(res, 201, { ok: true, id, reference, conversationPath, emailNotifications: Boolean(RESEND_API_KEY && FROM_EMAIL) });
+    }
+
+    if (pathname === '/api/push/public-key' && req.method === 'GET') {
+      if (!WEB_PUSH_CONFIGURED) return json(res, 503, { error: 'Browser push notifications are not configured yet.' });
+      return json(res, 200, { publicKey: VAPID_PUBLIC_KEY });
+    }
+    if (pathname === '/api/push/applicant' && req.method === 'POST') {
+      if (!WEB_PUSH_CONFIGURED) return json(res, 503, { error: 'Browser push notifications are not configured yet.' });
+      const application = authApplication(req);
+      if (!application) return json(res, 401, { error: 'Open your application before enabling notifications.' });
+      const input = await readJson(req, 8000);
+      const subscription = pushSubscriptionInput(input.subscription);
+      const existing = db.prepare('SELECT id FROM push_subscriptions WHERE endpoint = ?').get(subscription.endpoint);
+      const id = existing?.id || crypto.randomUUID();
+      db.prepare(`INSERT INTO push_subscriptions (id, kind, endpoint, subscription_json, created_at)
+        VALUES (?, 'applicant', ?, ?, ?)
+        ON CONFLICT(endpoint) DO UPDATE SET kind='applicant',
+          subscription_json=excluded.subscription_json, created_at=excluded.created_at`)
+        .run(id, subscription.endpoint, JSON.stringify(subscription), now());
+      const applications = sessionTokens(req).map(token =>
+        db.prepare('SELECT id FROM applications WHERE token_hash = ?').get(tokenHash(token))
+      ).filter(Boolean);
+      const linkApplication = db.prepare('INSERT OR IGNORE INTO push_subscription_applications (subscription_id, application_id) VALUES (?, ?)');
+      for (const item of applications) linkApplication.run(id, item.id);
+      return json(res, 201, { ok: true, linkedApplications: applications.length });
+    }
+    if (pathname === '/api/push/owner' && req.method === 'POST') {
+      if (!WEB_PUSH_CONFIGURED) return json(res, 503, { error: 'Browser push notifications are not configured yet.' });
+      if (!ownerAllowed(req)) return json(res, 403, { error: 'Owner access is restricted to the approved network.' });
+      const input = await readJson(req, 8000);
+      const subscription = pushSubscriptionInput(input.subscription);
+      const id = db.prepare('SELECT id FROM push_subscriptions WHERE endpoint = ?').get(subscription.endpoint)?.id || crypto.randomUUID();
+      db.prepare(`INSERT INTO push_subscriptions (id, kind, endpoint, subscription_json, created_at)
+        VALUES (?, 'owner', ?, ?, ?)
+        ON CONFLICT(endpoint) DO UPDATE SET kind='owner',
+          subscription_json=excluded.subscription_json, created_at=excluded.created_at`)
+        .run(id, subscription.endpoint, JSON.stringify(subscription), now());
+      db.prepare('DELETE FROM push_subscription_applications WHERE subscription_id = ?').run(id);
+      return json(res, 201, { ok: true });
+    }
+    if (pathname === '/api/push/unsubscribe' && req.method === 'POST') {
+      const input = await readJson(req, 3000);
+      const endpoint = safeHttpsUrl(input.endpoint, 2048);
+      if (!endpoint) return json(res, 400, { error: 'Subscription endpoint is invalid.' });
+      const application = authApplication(req);
+      const subscription = db.prepare('SELECT id, kind FROM push_subscriptions WHERE endpoint = ?').get(endpoint);
+      if (!subscription) return json(res, 200, { ok: true });
+      if (subscription.kind === 'applicant') {
+        if (!application || !db.prepare('SELECT subscription_id FROM push_subscription_applications WHERE subscription_id = ? AND application_id = ?').get(subscription.id, application.id)) {
+          return json(res, 403, { error: 'This notification subscription does not belong to your application.' });
+        }
+        db.prepare('DELETE FROM push_subscription_applications WHERE subscription_id = ? AND application_id = ?').run(subscription.id, application.id);
+        const remaining = db.prepare('SELECT COUNT(*) AS count FROM push_subscription_applications WHERE subscription_id = ?').get(subscription.id)?.count || 0;
+        if (!remaining) db.prepare('DELETE FROM push_subscriptions WHERE id = ?').run(subscription.id);
+      } else {
+        if (!ownerAllowed(req)) return json(res, 403, { error: 'Owner access is restricted to the approved network.' });
+        db.prepare('DELETE FROM push_subscriptions WHERE id = ?').run(subscription.id);
+      }
+      return json(res, 200, { ok: true });
+    }
+
+    if (pathname === '/api/applications/session' && req.method === 'GET') {
+      const applications = [];
+      for (const token of sessionTokens(req).reverse()) {
+        const row = db.prepare('SELECT id, reference, role_label, status, updated_at, chat_ended_at FROM applications WHERE token_hash = ?').get(tokenHash(token));
+        if (!row || applications.some(item => item.reference === row.reference)) continue;
+        const unread = db.prepare(`SELECT COUNT(*) AS count FROM messages WHERE application_id = ? AND sender = 'owner' AND read_by_applicant = 0`).get(row.id)?.count || 0;
+        applications.push({
+          reference: row.reference,
+          role: row.role_label,
+          status: row.status,
+          unread,
+          updatedAt: row.updated_at,
+          chatEnded: Boolean(row.chat_ended_at)
+        });
+      }
+      return json(res, 200, { applications });
     }
 
     if (pathname === '/api/conversation' && req.method === 'GET') {
@@ -465,6 +860,7 @@ const server = http.createServer(async (req, res) => {
       db.prepare(`INSERT INTO messages (application_id, sender, body, created_at, read_by_owner, read_by_applicant)
         VALUES (?, 'applicant', ?, ?, 0, 1)`).run(row.id, body, now());
       db.prepare('UPDATE applications SET updated_at = ? WHERE id = ?').run(now(), row.id);
+      void sendPushToOwners({ title: 'New Native application message', body: `${row.full_name || row.role_label} sent a reply.`, url: `/owner/?app=${encodeURIComponent(row.id)}`, tag: `native-owner-app-${row.id}` });
       return json(res, 201, { ok: true });
     }
 

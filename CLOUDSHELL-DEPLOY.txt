@@ -1,14 +1,9 @@
-NATIVE ESPORTS V8 — ONE-TIME GITHUB PUBLISH
+OBSOLETE — DO NOT RUN
 
-This is a one-time repository seed because the previous Synnical source and workflow are being replaced with a clean Native Esports snapshot. After this, normal main-branch pushes deploy automatically through GitHub Actions.
+This file describes an old one-time repository migration from Synnical to Native Esports. It is no longer the supported deployment procedure.
 
-1. Rename the existing repository in GitHub Settings → General to `native-esports`. Keep the same repo; do not delete it.
-2. Preserve the existing Actions secret `SYNNICAL_DEPLOY_SSH_KEY`.
-3. Add Actions secret `NATIVE_OWNER_ALLOWED_IPS` containing the IPv4 and IPv6 owner addresses shared in chat, comma-separated.
-4. Upload this ZIP to Oracle Cloud Shell and extract it.
-5. Run `cd native-esports-v8 && gh auth login` if Cloud Shell is not already authenticated with GitHub.
-6. Run `bash scripts/cloud-shell-publish.sh https://github.com/synnical1/native-esports.git`.
+Do not execute the old seed script or follow its destructive instructions to replace the main branch, delete branches or tags, or close pull requests. Those operations are not required for Native Esports and have not been approved.
 
-The script tests the API, checks the required Actions secrets, asks you to type RESET-NATIVE-MAIN, then pushes a new root commit to main, removes other branches and tags, and closes old open Synnical PRs. This rewrites the old Git history.
+The current workflow is .github/workflows/deploy.yml. It verifies changes on main but deploys to the production VPS only after a manually triggered workflow_dispatch on main with confirm_deploy=true. Work-branch pushes do not deploy.
 
-GitHub Actions then verifies the app and deploys it to the Oracle VPS using the existing SSH secret. For future changes, commit and push to main; no more Cloud Shell ZIP uploads are needed for ordinary releases.
+Production deployment, VPS changes, DNS changes and credential changes require separate explicit approval. No production deployment has been performed by this work.

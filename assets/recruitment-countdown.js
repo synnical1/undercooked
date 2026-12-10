@@ -41,7 +41,7 @@
       }
       if (intervalId !== null) window.clearInterval(intervalId);
     } else {
-      status.textContent = 'Two-week recruitment window · all PR levels welcome · UK time';
+      status.textContent = 'Fortnite applications · numeric PR required · UK time';
     }
   };
 
