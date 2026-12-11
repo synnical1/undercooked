@@ -188,37 +188,39 @@ jobs:
           curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' https://nativeesports.com/service-worker.js >/dev/null
           team_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/team/?release-check=20')"
           home_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/?release-check=20')"
-          if printf '%s' "$home_html" | grep -Fq 'home-featured'; then echo 'Legacy featured home block remains.'; exit 1; fi
-          if printf '%s' "$home_html" | grep -Fq 'ROSTER SPOTLIGHT'; then echo 'Legacy roster spotlight label remains.'; exit 1; fi
-          printf '%s' "$home_html" | grep -Fq 'native-v23.css'
-          printf '%s' "$home_html" | grep -Fq 'data-nav="merch"'
-          printf '%s' "$home_html" | grep -Fq 'id="teamwear"'
-          teamwear_position="$(printf '%s' "$home_html" | grep -bo 'id="teamwear"' | head -n1 | cut -d: -f1)"
-          contract_position="$(printf '%s' "$home_html" | grep -bo 'id="player-contract"' | head -n1 | cut -d: -f1)"
+          if grep -Fq 'home-featured' <<< "$home_html"; then echo 'Legacy featured home block remains.'; exit 1; fi
+          if grep -Fq 'ROSTER SPOTLIGHT' <<< "$home_html"; then echo 'Legacy roster spotlight label remains.'; exit 1; fi
+          grep -Fq 'native-v23.css' <<< "$home_html"
+          grep -Fq 'data-nav="merch"' <<< "$home_html"
+          grep -Fq 'class="new-jersey wrap"' <<< "$home_html"
+          grep -Fq 'First-year player contracts' <<< "$home_html"
+          grep -Fq 'native-redesign.css' <<< "$home_html"
+          teamwear_position="$(printf '%s' "$home_html" | grep -bo 'class="new-jersey wrap"' | head -n1 | cut -d: -f1)"
+          contract_position="$(printf '%s' "$home_html" | grep -bo 'class="new-opportunity"' | head -n1 | cut -d: -f1)"
           test "$teamwear_position" -lt "$contract_position"
-          if printf '%s' "$home_html" | grep -Fq 'href="applications/?role=player"'; then echo 'Duplicate player application CTA remains.'; exit 1; fi
-          if printf '%s' "$home_html" | grep -Eq 'Creators|Editors'; then echo 'Removed creator/editor route remains.'; exit 1; fi
-          printf '%s' "$team_html" | grep -Fq 'team-roster.js?v=23-editorial-player-identity'
-          printf '%s' "$team_html" | grep -Fq 'native-v22.css'
-          printf '%s' "$team_html" | grep -Fq 'native-v23.css'
-          if printf '%s' "$team_html" | grep -Fq 'id="featured-grid"'; then echo 'Legacy featured player grid remains.'; exit 1; fi
-          printf '%s' "$team_html" | grep -Fq 'id="roster-profile-dialog"'
-          printf '%s' "$team_html" | grep -Fq 'id="fortnite-player-grid"'
-          printf '%s' "$team_html" | grep -Fq 'id="siege-player-grid"'
-          printf '%s' "$team_html" | grep -Fq 'id="coach-grid"'
-          printf '%s' "$team_html" | grep -Fq 'id="staff-grid"'
-          if printf '%s' "$team_html" | grep -Fq 'roster-preview-note'; then echo 'Roster preview note remains.'; exit 1; fi
-          if printf '%s' "$team_html" | grep -Fq 'data-nav="media"'; then echo 'Legacy media navigation remains.'; exit 1; fi
+          if grep -Fq 'href="applications/?role=player"' <<< "$home_html"; then echo 'Duplicate player application CTA remains.'; exit 1; fi
+          if grep -Eq 'Creators|Editors' <<< "$home_html"; then echo 'Removed creator/editor route remains.'; exit 1; fi
+          grep -Fq 'team-roster.js?v=23-editorial-player-identity' <<< "$team_html"
+          grep -Fq 'native-v22.css' <<< "$team_html"
+          grep -Fq 'native-v23.css' <<< "$team_html"
+          if grep -Fq 'id="featured-grid"' <<< "$team_html"; then echo 'Legacy featured player grid remains.'; exit 1; fi
+          grep -Fq 'id="roster-profile-dialog"' <<< "$team_html"
+          grep -Fq 'id="fortnite-player-grid"' <<< "$team_html"
+          grep -Fq 'id="siege-player-grid"' <<< "$team_html"
+          grep -Fq 'id="coach-grid"' <<< "$team_html"
+          grep -Fq 'id="staff-grid"' <<< "$team_html"
+          if grep -Fq 'roster-preview-note' <<< "$team_html"; then echo 'Roster preview note remains.'; exit 1; fi
+          if grep -Fq 'data-nav="media"' <<< "$team_html"; then echo 'Legacy media navigation remains.'; exit 1; fi
           news_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/news/?release-check=20')"
-          printf '%s' "$news_html" | grep -Fq 'id="player-recruitment"'
-          printf '%s' "$news_html" | grep -Fq 'native-v22.css'
-          printf '%s' "$news_html" | grep -Fq 'native-v23.css'
-          printf '%s' "$news_html" | grep -Fq '19 DEC 2026'
+          grep -Fq 'id="player-recruitment"' <<< "$news_html"
+          grep -Fq 'native-v22.css' <<< "$news_html"
+          grep -Fq 'native-v23.css' <<< "$news_html"
+          grep -Fq 'numeric Power Ranking' <<< "$news_html"
           matches_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/matches/?release-check=22')"
-          printf '%s' "$matches_html" | grep -Fq 'data-match-filter="upcoming"'
-          printf '%s' "$matches_html" | grep -Fq 'data-match-filter="live"'
-          printf '%s' "$matches_html" | grep -Fq 'data-match-filter="results"'
-          printf '%s' "$matches_html" | grep -Fq 'native-v23.css'
+          grep -Fq 'data-match-filter="upcoming"' <<< "$matches_html"
+          grep -Fq 'data-match-filter="live"' <<< "$matches_html"
+          grep -Fq 'data-match-filter="results"' <<< "$matches_html"
+          grep -Fq 'native-v23.css' <<< "$matches_html"
           for route in team matches news partners achievements faq privacy; do
             curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://nativeesports.com/$route/?release-check=20" >/dev/null
           done

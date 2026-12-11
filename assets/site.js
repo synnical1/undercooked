@@ -196,6 +196,7 @@
   }
   let cookieOverlay = null;
   function openCookieSettings() {
+    const previousFocus = document.activeElement;
     const saved = readConsent();
     if (cookieOverlay) cookieOverlay.remove();
     const overlay = document.createElement('div');
@@ -213,7 +214,7 @@
     brand.textContent = 'NATIVE ESPORTS / PRIVACY';
     const title = document.createElement('h2');
     title.id = 'cookie-consent-title';
-    title.textContent = 'Your privacy matters.';
+    title.textContent = 'Your cookie choices.';
     const copy = document.createElement('p');
     copy.textContent = 'Essential cookies keep the website and application sessions secure. Optional analytics or marketing cookies will only be used if those features are enabled and you choose to allow them.';
     const essential = document.createElement('div');
@@ -287,6 +288,7 @@
       writeConsent(analyticsAllowed, marketingAllowed);
       overlay.remove();
       cookieOverlay = null;
+      if (previousFocus?.isConnected) previousFocus.focus();
     };
     accept.addEventListener('click', () => close(true, true));
     decline.addEventListener('click', () => close(false, false));
