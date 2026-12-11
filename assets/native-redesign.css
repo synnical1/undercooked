@@ -772,3 +772,14 @@ body[data-design] .applications-page .chat-shell {
 body[data-design] .applications-page .chat-privacy {
   margin-top: 40px !important;
 }
+body[data-design] .applications-page .chat-aside {
+  display: block !important;
+}
+@media (max-width: 1000px) {
+  body[data-design] .applications-page .chat-shell {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  body[data-design] .applications-page .chat-aside {
+    position: static !important;
+  }
+}
