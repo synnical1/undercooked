@@ -761,3 +761,14 @@ body[data-design] .applications-page .chat-option:hover {
   transition: background-color .2s ease !important;
   opacity: 1 !important;
 }
+/* Fixed row spacing keeps the stacked form within its document height. */
+body[data-design] .applications-page .chat-shell {
+  column-gap: 8% !important;
+  row-gap: 40px !important;
+  transform: none !important;
+  transition: none !important;
+  opacity: 1 !important;
+}
+body[data-design] .applications-page .chat-privacy {
+  margin-top: 40px !important;
+}
