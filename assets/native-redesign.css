@@ -1,0 +1,763 @@
+/* Shared visual system. Existing route and interaction hooks remain available. */
+body[data-design] {
+  --native-paper: #fff;
+  --native-ink: #102a22;
+  --native-forest: #174b3a;
+  --native-muted: #62736a;
+  background: #fff !important;
+  color: #102a22 !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+body[data-design] .wrap {
+  width: min(1280px, calc(100% - 80px)) !important;
+}
+body[data-design] :is(h1, h2, h3) {
+  font-family: Arial, Helvetica, sans-serif !important;
+  text-transform: none !important;
+  letter-spacing: -0.055em !important;
+}
+body[data-design] :is(h1, h2) em {
+  font-style: normal !important;
+  color: #39745a !important;
+}
+body[data-design]
+  :is(button, .nav-apply, .product-button, .chat-send, .round-link) {
+  border-radius: 999px !important;
+}
+body[data-design]
+  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  border-radius: 14px !important;
+  border: 1px solid #cbd8d0 !important;
+  background: #f6f9f6 !important;
+  color: #102a22 !important;
+  padding: 14px 18px !important;
+}
+body[data-design] :is(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid #72a58b !important;
+  outline-offset: 4px !important;
+}
+body[data-design] .site-header {
+  position: sticky !important;
+  top: 0 !important;
+  height: 88px !important;
+  min-height: 88px !important;
+  padding: 0 40px !important;
+  background: #ffffffed !important;
+  backdrop-filter: blur(16px);
+  color: #123f30 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+body[data-design] .brand {
+  color: #163e30 !important;
+  letter-spacing: -0.06em !important;
+  font-size: 27px !important;
+}
+body[data-design] .brand small {
+  color: #39745a !important;
+  letter-spacing: 0.28em !important;
+  font-size: 9px !important;
+}
+body[data-design] .site-header .nav {
+  gap: 23px !important;
+}
+body[data-design] .site-header .nav a {
+  color: #294b3c !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  border: 0 !important;
+  padding: 10px 0 !important;
+  background: transparent !important;
+}
+body[data-design] .site-header .nav a:hover {
+  color: #102a22 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 7px;
+}
+body[data-design] .nav-apply {
+  padding: 13px 22px !important;
+  background: #174b3a !important;
+  color: #fff !important;
+  border: 0 !important;
+  font-size: 13px !important;
+  text-transform: none !important;
+}
+body[data-design] .mobile-nav-toggle {
+  border-radius: 50% !important;
+  background: #eef4ef !important;
+  border: 0 !important;
+}
+body[data-design] .mobile-nav-toggle span {
+  background: #174b3a !important;
+}
+body[data-design] .mobile-nav-panel {
+  background: #fff !important;
+  border: 0 !important;
+  border-radius: 0 0 24px 24px !important;
+  box-shadow: 0 20px 40px #102a2214 !important;
+}
+body[data-design] .mobile-nav-panel a {
+  color: #174b3a !important;
+  border: 0 !important;
+  padding: 13px 24px !important;
+}
+body[data-design] .eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #39745a;
+  margin: 0 0 24px;
+}
+body[data-design] .round-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 35px;
+  background: #174b3a;
+  color: #fff;
+  padding: 18px 25px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  border: 0;
+}
+body[data-design] .round-link span {
+  font-size: 24px;
+  font-weight: 400;
+  transition: transform 0.25s;
+}
+body[data-design] .round-link:hover span {
+  transform: translate(3px, -3px);
+}
+body[data-design] .opening {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 55px;
+  align-items: center;
+  padding: 35px 40px 70px;
+  max-width: 1600px;
+  margin: auto;
+}
+body[data-design] .opening h1 {
+  font-size: clamp(64px, 7.8vw, 120px);
+  line-height: 0.94;
+  margin: 0 0 30px;
+  font-weight: 700;
+}
+body[data-design] .opening-copy > p:not(.eyebrow) {
+  font-size: 17px;
+  line-height: 1.7;
+  color: #62736a;
+  margin-bottom: 30px;
+}
+body[data-design] .opening-photo {
+  height: 650px;
+  position: relative;
+  margin: 0;
+  border-radius: 48% 48% 24px 24px;
+  overflow: hidden;
+  background: #0c261a;
+}
+body[data-design] .opening-photo img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: 56% center;
+  transition: transform 0.8s;
+}
+body[data-design] .opening-photo:hover img {
+  transform: scale(1.035);
+}
+body[data-design] .opening-photo figcaption {
+  position: absolute;
+  bottom: 22px;
+  left: 25px;
+  right: 25px;
+  color: #fff;
+  text-align: center;
+  font-size: 13px;
+  text-shadow: 0 1px 8px #000;
+}
+body[data-design] .new-home h2 {
+  font-size: clamp(40px, 5vw, 72px);
+  line-height: 1.02;
+  margin: 0 0 30px;
+  font-weight: 600;
+}
+body[data-design] .new-divisions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12%;
+  padding: 100px 0;
+}
+body[data-design] .division-links > a,
+body[data-design] .new-explore nav > a {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid #dce5de;
+  padding: 25px 0;
+  font-size: clamp(22px, 3vw, 38px);
+  letter-spacing: -0.04em;
+  transition:
+    color 0.2s,
+    padding 0.2s;
+}
+body[data-design] .division-links > a:hover,
+body[data-design] .new-explore nav > a:hover {
+  color: #39745a;
+  padding-left: 12px;
+}
+body[data-design] .division-links p {
+  color: #62736a;
+  line-height: 1.7;
+  font-size: 15px;
+  max-width: 420px;
+}
+body[data-design] .new-jersey {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 10%;
+  align-items: center;
+  padding: 40px 0 130px;
+}
+body[data-design] .jersey-photo {
+  display: block;
+  border-radius: 50%;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: #eef3ee;
+}
+body[data-design] .jersey-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s;
+}
+body[data-design] .jersey-photo:hover img {
+  transform: scale(1.05);
+}
+body[data-design] .new-jersey p {
+  line-height: 1.7;
+  color: #62736a;
+}
+body[data-design] .new-jersey .new-price {
+  font-size: 24px;
+  color: #174b3a;
+  margin-bottom: 25px;
+}
+body[data-design] .new-opportunity {
+  background: #edf4ed;
+  border-radius: 70px 70px 0 0;
+  padding: 100px 0;
+}
+body[data-design] .new-opportunity .wrap {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 0 10%;
+}
+body[data-design] .new-opportunity .eyebrow {
+  grid-column: 1/-1;
+}
+body[data-design] .opportunity-copy p {
+  font-size: 16px;
+  line-height: 1.8;
+  color: #52685a;
+  margin: 0 0 22px;
+}
+body[data-design] .new-explore {
+  padding: 100px 0 120px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10%;
+}
+body[data-design] .page-head {
+  padding: 65px 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+body[data-design] .page-head::after,
+body[data-design] section::before,
+body[data-design] section::after,
+body[data-design] .n21-scroll-progress {
+  display: none !important;
+}
+body[data-design] .page-head h1 {
+  font-size: clamp(54px, 7vw, 96px) !important;
+  line-height: 1 !important;
+  font-weight: 600 !important;
+}
+body[data-design] .page-head-grid {
+  gap: 8% !important;
+}
+body[data-design] .page-head p {
+  font-size: 17px !important;
+  line-height: 1.7 !important;
+}
+body[data-design] .kicker {
+  font-size: 11px !important;
+  letter-spacing: 0.08em !important;
+  color: #52725f !important;
+}
+body[data-design]
+  :is(
+    .content-card,
+    .faq-item,
+    .route-row,
+    .native-roster-card,
+    .chat-aside,
+    .chat-panel,
+    .applicant-identification,
+    .application-recovery-entry,
+    .chat-options,
+    .social-fieldset,
+    .chat-topline,
+    .native-roster-tools
+  ) {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+body[data-design] .content-card-image {
+  border-radius: 24px !important;
+}
+body[data-design] .content-card h2 {
+  font-size: 28px !important;
+}
+body[data-design] .content-card p,
+body[data-design] .faq-item p {
+  font-size: 16px !important;
+  line-height: 1.8 !important;
+}
+body[data-design] .faq-list {
+  max-width: 850px !important;
+}
+body[data-design] .faq-item {
+  padding: 30px 0 !important;
+}
+body[data-design] .faq-item h2 {
+  font-size: 26px !important;
+  font-weight: 600 !important;
+}
+body[data-design] .native-roster-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0 55px !important;
+}
+body[data-design] .native-team-page .native-roster-card {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  min-height: 170px !important;
+  padding: 30px 0 !important;
+  border-bottom: 1px solid #dce5de !important;
+  color: #102a22 !important;
+  transform: none !important;
+  transition: padding 0.25s !important;
+}
+body[data-design] .native-team-page .native-roster-card:hover {
+  padding-left: 16px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body[data-design] .native-roster-card::before,
+body[data-design] .native-roster-card::after,
+body[data-design] .roster-card-number,
+body[data-design] .roster-card-open-label,
+body[data-design] .roster-card-role {
+  display: none !important;
+}
+body[data-design] .native-team-page .roster-card-name {
+  font-size: clamp(22px, 2.4vw, 32px) !important;
+  color: #102a22 !important;
+  line-height: 1.2 !important;
+  overflow-wrap: anywhere;
+}
+body[data-design] .roster-card-marker {
+  font-size: 11px !important;
+  letter-spacing: 0.06em !important;
+  color: #52725f !important;
+}
+body[data-design] .roster-card-game-logos {
+  position: static !important;
+  order: 3 !important;
+  display: flex !important;
+  justify-content: flex-start !important;
+  gap: 18px !important;
+  margin-top: 18px !important;
+  height: 28px !important;
+  min-height: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+body[data-design] .roster-card-game-logo {
+  height: 24px !important;
+  width: 80px !important;
+  object-fit: contain !important;
+  filter: none !important;
+  opacity: 0.8 !important;
+}
+body[data-design] .native-game-heading-logo {
+  filter: none !important;
+  max-width: 180px !important;
+  height: 60px !important;
+  object-fit: contain !important;
+}
+body[data-design] .native-roster-heading {
+  border: 0 !important;
+  padding: 24px 0 !important;
+}
+body[data-design] .native-roster-heading h2 {
+  font-size: 38px !important;
+}
+body[data-design] .native-roster-section {
+  margin-bottom: 50px !important;
+}
+body[data-design] .roster-search {
+  border-radius: 999px !important;
+  background: #f1f5f0 !important;
+  border: 0 !important;
+}
+body[data-design]
+  :is(
+    .roster-profile-dialog,
+    .native-support-dialog,
+    .application-recovery-panel
+  ) {
+  border-radius: 28px !important;
+  border: 0 !important;
+  box-shadow: 0 24px 80px #102a2220 !important;
+  background: #fff !important;
+}
+body[data-design] .applications-page .chat-shell {
+  grid-template-columns: 0.7fr 1.3fr !important;
+  gap: 8% !important;
+}
+body[data-design] .applications-page .chat-aside h1 {
+  font-size: clamp(45px, 5vw, 72px) !important;
+  line-height: 1.03 !important;
+}
+body[data-design] .applications-page .chat-aside::before {
+  display: none !important;
+}
+body[data-design] .applications-page .chat-panel {
+  padding: 0 !important;
+}
+body[data-design] .applications-page .identity-grid {
+  gap: 20px !important;
+}
+body[data-design] .applications-page .chat-option {
+  border-radius: 18px !important;
+  border: 0 !important;
+  border-bottom: 1px solid #dce5de !important;
+  background: #f5f8f3 !important;
+  padding: 24px !important;
+  margin-bottom: 12px !important;
+  color: #174b3a !important;
+}
+body[data-design] .applications-page .chat-option:hover {
+  background: #e8f1e7 !important;
+  transform: translateX(4px) !important;
+}
+body[data-design] .chat-option-number {
+  display: none !important;
+}
+body[data-design] .applications-page .social-platform {
+  border-radius: 999px !important;
+}
+body[data-design] .applications-page .chat-message {
+  border-radius: 20px !important;
+  background: #f0f5ef !important;
+  color: #174b3a !important;
+}
+body[data-design] .cookie-consent-overlay {
+  place-items: end center !important;
+  background: #102a2240 !important;
+  backdrop-filter: blur(3px) !important;
+  padding: 24px !important;
+}
+body[data-design] .cookie-consent-dialog {
+  width: min(760px, 100%) !important;
+  border-radius: 28px !important;
+  padding: 30px 36px !important;
+  max-height: 85dvh !important;
+  box-shadow: 0 12px 70px #102a2220 !important;
+}
+body[data-design] .cookie-consent-top {
+  gap: 12px !important;
+}
+body[data-design] .cookie-consent-top h2 {
+  font-size: 30px !important;
+}
+body[data-design] .cookie-consent-top p {
+  font-size: 14px !important;
+}
+body[data-design] .cookie-consent-category {
+  margin-top: 12px !important;
+  padding: 12px 0 !important;
+  border: 0 !important;
+}
+body[data-design] .cookie-consent-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  margin-top: 18px !important;
+}
+body[data-design] .cookie-consent-actions button {
+  flex: 1;
+  min-width: 140px;
+  border-radius: 999px !important;
+  background: #edf4ed !important;
+  border: 0 !important;
+  color: #174b3a !important;
+}
+body[data-design] .cookie-consent-actions button:hover {
+  background: #174b3a !important;
+  color: white !important;
+}
+body[data-design] .cookie-consent-actions .cookie-consent-manage {
+  background: transparent !important;
+}
+body[data-design] .cookie-consent-note {
+  margin-top: 12px !important;
+  font-size: 11px !important;
+}
+body[data-design] .footer {
+  padding: 65px 40px 25px !important;
+  background: #123d2f !important;
+  border-radius: 40px 40px 0 0 !important;
+}
+body[data-design] .footer-brand {
+  font-size: 35px !important;
+  letter-spacing: -0.06em !important;
+}
+body[data-design] .footer-links a {
+  font-size: 14px !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+body[data-design] .footer-main {
+  gap: 35px !important;
+}
+body[data-design] .owner-sidebar {
+  background: #f5f8f3 !important;
+  border-radius: 24px !important;
+}
+body[data-design] .owner-detail {
+  background: white !important;
+  padding: 30px !important;
+}
+body[data-design] .owner-app-item {
+  border: 0 !important;
+  border-radius: 16px !important;
+  margin: 5px !important;
+}
+body[data-design] .owner-app-item.is-selected {
+  background: #e7f0e5 !important;
+}
+body[data-design] .conversation-shell {
+  border-radius: 28px !important;
+  background: #f5f8f3 !important;
+  padding: 30px !important;
+}
+@media (max-width: 1100px) {
+  body[data-design] .site-header .nav {
+    display: none !important;
+  }
+  body[data-design] .mobile-nav-toggle {
+    display: flex !important;
+  }
+  body[data-design] .opening {
+    gap: 30px;
+  }
+  body[data-design] .opening-photo {
+    height: 520px;
+  }
+}
+@media (max-width: 700px) {
+  body[data-design] .wrap {
+    width: calc(100% - 40px) !important;
+  }
+  body[data-design] .site-header {
+    height: 72px !important;
+    min-height: 72px !important;
+    padding: 0 20px !important;
+  }
+  body[data-design] .opening {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 35px 20px 40px;
+    gap: 35px;
+  }
+  body[data-design] .opening h1 {
+    font-size: clamp(56px, 13vw, 85px);
+  }
+  body[data-design] .opening-photo {
+    height: 430px;
+    max-height: 65vh;
+    border-radius: 45% 45% 20px 20px;
+  }
+  body[data-design] .new-divisions,
+  body[data-design] .new-jersey,
+  body[data-design] .new-explore,
+  body[data-design] .new-opportunity .wrap {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  body[data-design] .new-divisions,
+  body[data-design] .new-explore {
+    padding: 55px 0;
+  }
+  body[data-design] .new-jersey {
+    padding: 20px 0 65px;
+  }
+  body[data-design] .new-opportunity {
+    padding: 60px 0;
+    border-radius: 35px 35px 0 0;
+  }
+  body[data-design] .page-head {
+    padding: 40px 0 !important;
+  }
+  body[data-design] .native-roster-grid {
+    grid-template-columns: 1fr !important;
+  }
+  body[data-design] .applications-page .chat-shell {
+    grid-template-columns: 1fr !important;
+  }
+  body[data-design] .cookie-consent-overlay {
+    padding: 10px !important;
+  }
+  body[data-design] .cookie-consent-dialog {
+    padding: 24px !important;
+    border-radius: 24px !important;
+  }
+  body[data-design] .cookie-consent-actions {
+    gap: 8px !important;
+  }
+  body[data-design] .cookie-consent-actions button {
+    min-width: 110px;
+    font-size: 12px !important;
+  }
+  body[data-design] .footer {
+    padding: 45px 20px 25px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-design] *,
+  body[data-design] *::before,
+  body[data-design] *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+body[data-design]::before,
+body[data-design]::after,
+body[data-design] .footer::before,
+body[data-design] .footer::after {
+  display: none !important;
+  content: none !important;
+}
+body[data-design] .opening h1 {
+  font-size: clamp(60px, 6.4vw, 100px) !important;
+  max-width: none !important;
+  width: auto !important;
+  letter-spacing: -0.065em !important;
+}
+body[data-design] .new-home h2 {
+  max-width: none !important;
+  letter-spacing: -0.05em !important;
+}
+body[data-design] .footer-main {
+  display: grid !important;
+  grid-template-columns: 150px 1fr !important;
+}
+body[data-design] .footer-email {
+  grid-column: 2;
+  font-size: 14px !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 700px) {
+  body[data-design] .opening h1 {
+    font-size: clamp(56px, 13vw, 85px) !important;
+  }
+  body[data-design] .footer-main {
+    grid-template-columns: 1fr !important;
+  }
+  body[data-design] .footer-email {
+    grid-column: 1;
+    white-space: normal !important;
+  }
+}
+body[data-design] :is(h1, h2, h3) em {
+  -webkit-text-fill-color: currentColor !important;
+  background: none !important;
+  opacity: 1 !important;
+}
+body[data-design] .roster-card-top {
+  margin-bottom: 8px !important;
+}
+body[data-design] .native-roster-card--staff {
+  min-height: 130px !important;
+}
+body[data-design] .native-roster-card--staff .roster-card-monogram {
+  display: none !important;
+}
+body[data-design] [hidden] {
+  display: none !important;
+}
+body[data-design] .applications-page .chat-option {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 20px !important;
+  width: 100% !important;
+  min-height: 120px !important;
+  text-align: left !important;
+}
+body[data-design] .applications-page .chat-option-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  flex: 1 !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+body[data-design] .applications-page .chat-option-copy strong {
+  font-size: 20px !important;
+  line-height: 1.3 !important;
+  word-break: normal !important;
+}
+body[data-design] .applications-page .chat-option-copy small {
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+  word-break: normal !important;
+}
+body[data-design] .applications-page .application-game-logo {
+  position: static !important;
+  width: 110px !important;
+  height: 38px !important;
+  object-fit: contain !important;
+  filter: none !important;
+}
+body[data-design] .applications-page .chat-aside h1 {
+  display: block !important;
+  color: #174b3a !important;
+}
+body[data-design] .model-showcase--product {border-radius:48% 48% 24px 24px!important;overflow:hidden!important;background:#edf4ed!important}
+body[data-design] .match-status-card,body[data-design] .directory-cta {background:transparent!important;border:0!important;box-shadow:none!important}
+body[data-design] .round-link {transition:background .2s,transform .2s}
+body[data-design] .round-link:hover {background:#286449;transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){body[data-design] .round-link:hover{transform:none!important}}
+body[data-design] .applications-page .chat-option,
+body[data-design] .applications-page .chat-option:hover {
+  animation: none !important;
+  transform: none !important;
+  transition: background-color .2s ease !important;
+  opacity: 1 !important;
+}

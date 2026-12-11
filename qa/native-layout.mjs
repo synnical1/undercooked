@@ -51,12 +51,12 @@ try {
       record(response?.status() === 200, viewport.name + ': ' + route + ' responds');
       if (route !== '/owner/') {
         if (route === '/') {
-          const homeCopy = await page.locator('.intro-copy p').innerText();
-          record(homeCopy.includes('Fortnite Player applications require a numeric Power Ranking'), viewport.name + ': homepage states PR is required for Fortnite');
+          const homeCopy = await page.locator('.opportunity-copy').innerText();
+          record(homeCopy.includes('Fortnite applications require a numeric Power Ranking'), viewport.name + ': homepage states PR is required for Fortnite');
           record(!/Power Ranking is not a barrier|PR is optional|PR does not decide/i.test(homeCopy), viewport.name + ': homepage contains no optional-PR wording');
         }
         if (route === '/') {
-          const contractCopy = (await page.locator('#player-contract').innerText()).toLowerCase();
+          const contractCopy = (await page.locator('.new-opportunity').innerText()).toLowerCase();
           record(!/£500|£900|two-year contract|per week/.test(contractCopy), viewport.name + ': homepage makes no unconfirmed salary or contract-duration promise');
           record(contractCopy.includes('written agreement'), viewport.name + ': contract terms are confirmed in writing');
         }
@@ -174,40 +174,23 @@ try {
       record(!state.visibleArrows, viewport.name + ': ' + route + ' contains no decorative arrow glyphs');
       if (route === '/') {
         const hierarchy = await page.evaluate(() => {
-          const hero = document.querySelector('.hero');
-          const teamwear = document.querySelector('#teamwear');
-          const contract = document.querySelector('#player-contract');
-          const nav = document.querySelector('.site-header .nav');
-          const involvement = document.querySelector('.section');
+          const sections = [...document.querySelectorAll('.new-home > section')];
           return {
-            heroEnd: hero?.getBoundingClientRect().bottom,
-            teamwearTop: teamwear?.getBoundingClientRect().top,
-            teamwearBeforeContract: Boolean(teamwear && contract && (teamwear.compareDocumentPosition(contract) & Node.DOCUMENT_POSITION_FOLLOWING)),
-            merchNav: Boolean(nav?.querySelector('[data-nav="merch"]')),
-            playerApplyLinks: document.querySelectorAll('.contract-feature a[href*="applications"]').length,
-            routeRows: involvement?.querySelectorAll('.route-row').length || 0,
-            routeTags: [...(involvement?.querySelectorAll('.route-row') || [])].map(row => row.tagName),
-            routeCursors: [...(involvement?.querySelectorAll('.route-row') || [])].map(row => getComputedStyle(row).cursor),
-            routeBeforeDisplay: [...(involvement?.querySelectorAll('.route-row') || [])].map(row => getComputedStyle(row, '::before').display),
-            routeActions: involvement?.querySelectorAll('.route-action').length || 0,
-            creatorEditorLabels: /Creators|Editors/.test(involvement?.innerText || '')
+            sections: sections.map(section => section.classList[0]),
+            roster: document.querySelector('.opening a')?.getAttribute('href'),
+            jersey: document.querySelector('.new-jersey a')?.getAttribute('href'),
+            divisions: [...document.querySelectorAll('.division-links a')].map(link => link.getAttribute('href'))
           };
         });
-        record(hierarchy.teamwearTop >= hierarchy.heroEnd - 1 && hierarchy.teamwearTop <= hierarchy.heroEnd + 32, viewport.name + ': jersey section immediately follows the hero', JSON.stringify(hierarchy));
-        record(hierarchy.teamwearBeforeContract, viewport.name + ': jersey section precedes player contract');
-        record(hierarchy.merchNav, viewport.name + ': Merch appears in primary navigation');
-        record(hierarchy.playerApplyLinks === 0, viewport.name + ': no duplicate player application CTA in contract section');
-        record(hierarchy.routeRows === 5 && !hierarchy.creatorEditorLabels, viewport.name + ': homepage shows only five current involvement routes');
-        const captionFits = await page.evaluate(() => {
-          const caption = document.querySelector('.model-showcase-bottom');
-          const showcase = caption?.closest('.model-showcase');
-          if (!caption || !showcase) return false;
-          const a = caption.getBoundingClientRect(), b = showcase.getBoundingClientRect();
-          return a.top >= b.top - 1 && a.bottom <= b.bottom + 1 && a.left >= b.left - 1 && a.right <= b.right + 1;
+        record(hierarchy.sections.join(',') === 'opening,new-divisions,new-jersey,new-opportunity,new-explore', viewport.name + ': homepage uses the new section layout');
+        record(hierarchy.roster === 'team/' && hierarchy.jersey === 'merch/', viewport.name + ': homepage roster and jersey links work');
+        record(hierarchy.divisions.includes('team/#fortnite-heading') && hierarchy.divisions.includes('team/#siege-heading'), viewport.name + ': both competitive divisions are linked');
+        const captionFits = await page.locator('.opening-photo').evaluate(figure => {
+          const caption = figure.querySelector('figcaption');
+          const a = caption.getBoundingClientRect(), b = figure.getBoundingClientRect();
+          return a.top >= b.top && a.bottom <= b.bottom && a.left >= b.left && a.right <= b.right;
         });
-        record(captionFits, viewport.name + ': jersey caption stays inside its image panel');
-        record(hierarchy.routeTags.every(tag => tag === 'DIV') && hierarchy.routeActions === 0, viewport.name + ': involvement rows are informational, not links');
-        record(hierarchy.routeCursors.every(cursor => cursor === 'default') && hierarchy.routeBeforeDisplay.every(display => display === 'none'), viewport.name + ': involvement rows have no button-style hover panel');
+        record(captionFits, viewport.name + ': opening caption fits inside the photo');
       }
       if (route === '/conversation/') {
         const conversationPalette = await page.evaluate(() => {
@@ -217,8 +200,8 @@ try {
           return {background:style.backgroundColor,radius:style.borderRadius,shadow:style.boxShadow};
         });
         record(Boolean(conversationPalette), viewport.name + ': applicant conversation shell exists');
-        record(conversationPalette?.background === 'rgb(255, 255, 255)', viewport.name + ': applicant conversation uses white base');
-        record(conversationPalette?.radius === '0px', viewport.name + ': applicant conversation has no rounded card shell');
+        record(conversationPalette?.background === 'rgb(245, 248, 243)', viewport.name + ': applicant conversation uses soft green base');
+        record(conversationPalette?.radius === '28px', viewport.name + ': applicant conversation uses rounded shell');
         record(conversationPalette?.shadow === 'none', viewport.name + ': applicant conversation has no card shadow');
       }
       if (route === '/applications/' || route === '/conversation/') {
@@ -231,7 +214,7 @@ try {
           chatBox.y + chatBox.height <= supportBox.y;
         record(supportClear, viewport.name + ': navigation Support does not overlap the application chat');
       }
-      if (route === '/' && viewport.width <= 850) {
+      if (route === '/' && viewport.width <= 1100) {
         const menuButton = page.locator('.mobile-nav-toggle');
         record(await menuButton.isVisible(), viewport.name + ': mobile navigation toggle is visible');
         await menuButton.click();
@@ -295,7 +278,7 @@ try {
         record(await page.locator('#chat-choice-consent').isVisible(), viewport.name + ': Fortnite verification uses an agreement checkbox');
         record(await page.locator('#chat-choice-manual').isVisible(), viewport.name + ': Fortnite offers manual verification');
         const currentSiegeLogo = await page.locator('.application-game-logo--siege').getAttribute('src');
-        record(currentSiegeLogo?.includes('R6_Siege_Logo_V2_header.png'), viewport.name + ': application uses current Ubisoft Rainbow Six Siege wordmark');
+        record(currentSiegeLogo?.includes('assets/games/siege.png'), viewport.name + ': application uses current Ubisoft Rainbow Six Siege wordmark');
         await page.locator('#chat-choice-consent').check();
         record(await page.locator('#chat-choice-manual').getAttribute('aria-pressed') === 'false', viewport.name + ': agreeing selects automated verification preference');
         await page.locator('#chat-choice-manual').click();
@@ -330,9 +313,9 @@ try {
           saveBackgroundImage: getComputedStyle(document.querySelector('.owner-save')).backgroundImage
         }));
         record(ownerPalette.body === 'rgb(255, 255, 255)', viewport.name + ': owner dashboard uses white base');
-        record(ownerPalette.sidebar === 'rgb(255, 255, 255)', viewport.name + ': owner sidebar uses white base');
-        record(ownerPalette.detail === 'rgb(247, 250, 247)' || viewport.width <= 700 && ownerPalette.detail === 'rgb(255, 255, 255)', viewport.name + ': owner detail uses white/soft-green surface');
-        record(ownerPalette.refreshRadius === '0px', viewport.name + ': owner Refresh control has square editorial styling');
+        record(ownerPalette.sidebar === 'rgb(245, 248, 243)', viewport.name + ': owner sidebar uses soft green base');
+        record(ownerPalette.detail === 'rgb(255, 255, 255)', viewport.name + ': owner detail uses white/soft-green surface');
+        record(ownerPalette.refreshRadius === '999px', viewport.name + ': owner Refresh control uses pill styling');
         record(ownerPalette.saveBackgroundImage === 'none', viewport.name + ': owner action buttons use solid colour, not gradients');
         if (viewport.width <= 850 && viewport.width > 700) {
           const ownerLayout = await page.evaluate(() => ({
@@ -364,7 +347,7 @@ try {
         }));
         record(counts.fortnite === 5 && counts.siege === 6, viewport.name + ': roster split is five Fortnite and six Siege', JSON.stringify(counts));
         const currentRosterSiegeLogo = await page.locator('.native-game-heading-logo--siege').getAttribute('src');
-        record(currentRosterSiegeLogo?.includes('R6_Siege_Logo_V2_header.png'), viewport.name + ': roster uses current Ubisoft Rainbow Six Siege wordmark');
+        record(currentRosterSiegeLogo?.includes('assets/games/siege.png'), viewport.name + ': roster uses current Ubisoft Rainbow Six Siege wordmark');
         record(counts.fortniteLabels, viewport.name + ': Fortnite cards display Player');
         record(counts.siegeDualLabels, viewport.name + ': Siege cards display Dual Player');
         await page.locator('#roster-role-filter').selectOption('coach');
@@ -384,7 +367,7 @@ try {
     }
 
     await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
-    if (viewport.width <= 850) {
+    if (viewport.width <= 1100) {
       await page.locator('.mobile-nav-toggle').click();
       record(await page.locator('.mobile-nav-panel [data-support-open]').count() === 1, viewport.name + ': mobile menu includes Support');
       await page.locator('.mobile-nav-panel [data-support-open]').click();
