@@ -57,7 +57,7 @@ try {
         }
         if (route === '/') {
           const contractCopy = (await page.locator('.new-opportunity').innerText()).toLowerCase();
-          record(!/£500|£900|two-year contract|per week/.test(contractCopy), viewport.name + ': homepage makes no unconfirmed salary or contract-duration promise');
+          record(contractCopy.includes('£5,000 or more during your first year as a signed native player') && contractCopy.includes('can be considered for a contract paying £900 or more per week'), viewport.name + ': homepage explains conditional first-year contract eligibility');
           record(contractCopy.includes('written agreement'), viewport.name + ': contract terms are confirmed in writing');
         }
         if (route === '/faq/') {
