@@ -2,12 +2,10 @@
  const find = selector => document.querySelector(selector);
  const film = find('dialog video'), dialog = find('dialog'), loop = find('.opening video');
  const image = find('.opening img'), home = find('.new-home'), toggle = find('.motion');
- const ticker = find('.ticker');
- for(let i=0;i<3;i++) ticker.append(ticker.firstElementChild.cloneNode(true));
  const slides = [
-   ['Competitive gaming','Native','Esports','native','Meet the roster','team/'],
-   ['Official teamwear','Wear','Native','kit','Explore the kit','merch/','native-jersey-showcase'],
-   ['Recruitment','Join','Native','native','Applications','applications/','native-fabric-banner']
+   ['Fortnite & Rainbow Six Siege','Native','Esports.','native','View roster','team/'],
+   ['Official teamwear','Wear','Native.','kit','Explore the kit','merch/','native-jersey-showcase'],
+   ['Recruitment','Join','Native.','native','Applications','applications/','native-fabric-banner']
  ];
  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
  let index = 0, paused = reduced.matches, visible = true;

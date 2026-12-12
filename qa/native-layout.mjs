@@ -335,28 +335,31 @@ try {
       }
 
       if (route === '/team/') {
-        await page.waitForFunction(() =>
-          document.querySelectorAll('#fortnite-player-grid .native-roster-card--player').length === 5 &&
-          document.querySelectorAll('#siege-player-grid .native-roster-card--player').length === 6
-        );
-        const counts = await page.evaluate(() => ({
-          fortnite: document.querySelectorAll('#fortnite-player-grid .native-roster-card--player').length,
-          siege: document.querySelectorAll('#siege-player-grid .native-roster-card--player').length,
-          fortniteLabels: [...document.querySelectorAll('#fortnite-player-grid .roster-card-marker')].every(el => el.textContent.trim() === 'PLAYER'),
-          siegeDualLabels: [...document.querySelectorAll('#siege-player-grid .roster-card-marker')].every(el => el.textContent.trim() === 'DUAL PLAYER')
-        }));
-        record(counts.fortnite === 5 && counts.siege === 6, viewport.name + ': roster split is five Fortnite and six Siege', JSON.stringify(counts));
+        await page.waitForSelector('#fortnite-player-grid .native-roster-card--player');
+        const counts = await page.evaluate(() => {
+          const names = id => [...document.querySelectorAll('#'+id+'-player-grid .native-roster-card--player')].map(card=>card.dataset.name);
+          const f = names('fortnite'), s = names('siege');
+          return { fortnite:f.length, siege:s.length, unique:new Set([...f,...s]).size,
+            dual:[...document.querySelectorAll('.native-roster-card--player .roster-card-marker')].filter(el=>el.textContent==='DUAL PLAYER').length };
+        });
+        record(counts.fortnite===72 && counts.siege===71 && counts.unique===143 && counts.dual===20, viewport.name + ': unique primary teams and dual roster', JSON.stringify(counts));
         const currentRosterSiegeLogo = await page.locator('.native-game-heading-logo--siege').getAttribute('src');
         record(currentRosterSiegeLogo?.includes('assets/games/siege.png'), viewport.name + ': roster uses current Ubisoft Rainbow Six Siege wordmark');
-        record(counts.fortniteLabels, viewport.name + ': Fortnite cards display Player');
-        record(counts.siegeDualLabels, viewport.name + ': Siege cards display Dual Player');
+        await page.locator('#roster-role-filter').selectOption('dual player');
+        record(await page.locator('#dual-grid article').count()===20,viewport.name + ': dual player filter');
+        await page.locator('#clear-roster').click();
+        for (const [game,n] of [['fortnite',82],['siege',81]]) {
+          await page.locator('#division').selectOption(game);
+          record(await page.locator('#'+game+'-player-grid article').count()===n,viewport.name + ': cross-game filter '+game);
+        }
+        await page.locator('#clear-roster').click();
         await page.locator('#roster-role-filter').selectOption('coach');
         record(await page.locator('#coach-grid .native-roster-card--staff').count() === 3, viewport.name + ': coach role filter returns exactly three coaches');
         await page.locator('#roster-role-filter').selectOption('');
         await page.locator('#fortnite-player-grid .native-roster-card--player').first().click();
         const profileRows = await page.locator('#roster-profile-games .roster-profile-game').count();
         record(profileRows === 2, viewport.name + ': Fortnite player profile shows both game affiliations');
-        record((await page.locator('#roster-profile-department').innerText()).trim() === 'PLAYER', viewport.name + ': Fortnite profile uses the Player label');
+        record((await page.locator('#roster-profile-department').innerText()).trim() === 'DUAL PLAYER', viewport.name + ': dual Fortnite profile uses the Dual Player label');
         record((await page.locator('#roster-profile-games').innerText()).includes('Contracted Player for Fortnite'), viewport.name + ': profile states Fortnite contract status explicitly');
         record((await page.locator('#roster-profile-games').innerText()).includes('Player for Siege'), viewport.name + ': profile states Siege player status explicitly');
         await page.locator('.roster-profile-close').click().catch(() => {});
