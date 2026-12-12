@@ -207,7 +207,9 @@ try {
         });
         record(captionFits, viewport.name + ': opening caption fits inside the photo');
         record(await page.locator('.opening video[autoplay][muted][playsinline][loop]').count() === 1 && await page.locator('.opening [data-film]').count() === 0, viewport.name + ': autoplay hero without redundant film action');
-        await checkScrollLock(page, page.locator('#films [data-film]').first(), 'dialog [aria-label="Close video"]', viewport.name + ': video');
+        record(await page.locator('#films, a[href$="#films"]').count() === 0, viewport.name + ': retired video section and links removed');
+        const prices = await page.locator('.garments a > span').allTextContents();
+        record(prices.join(',') === '£25.00,£20.00,£25.00,£40.00,£10.00', viewport.name + ': latest kit prices');
       }
       if (route === '/conversation/') {
         const conversationPalette = await page.evaluate(() => {
