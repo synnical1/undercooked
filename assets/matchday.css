@@ -231,3 +231,6 @@ body[data-design] :is(dialog[open],.native-support-dialog,.cookie-consent-overla
 }
 body[data-design] .new-jersey img{display:block;aspect-ratio:3/2}
 @media(max-width:700px){html{scroll-padding-top:80px}}
+
+/* Preserve the full campaign frame at every breakpoint. */
+.opening .opening-photo{aspect-ratio:16/9;align-self:center;height:auto}
