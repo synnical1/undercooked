@@ -8,7 +8,8 @@
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = matchMedia('(pointer: fine)').matches;
-  const progress = !document.body.classList.contains('application-body') && !document.body.classList.contains('owner-body')
+  const matchday = !!document.querySelector('link[href*="matchday"]');
+  const progress = !matchday && !document.body.classList.contains('application-body') && !document.body.classList.contains('owner-body')
     ? (() => {
         const bar = document.createElement('div');
         bar.className = 'scroll-progress';
@@ -37,9 +38,11 @@
       queued = false;
     });
   };
-  window.addEventListener('scroll', updateScroll, { passive: true });
-  window.addEventListener('resize', updateScroll, { passive: true });
-  updateScroll();
+  if (!matchday || heroImage) {
+    window.addEventListener('scroll', updateScroll, { passive: true });
+    window.addEventListener('resize', updateScroll, { passive: true });
+    updateScroll();
+  }
 
   // The merchandise spotlight follows the pointer and the two model cut-outs
   // move by a few pixels in opposite directions. No custom cursor or forced scroll.
@@ -291,7 +294,7 @@
       writeConsent(analyticsAllowed, marketingAllowed);
       overlay.remove();
       cookieOverlay = null;
-      if (previousFocus?.isConnected) previousFocus.focus();
+      if (!inline && previousFocus?.isConnected) previousFocus.focus({preventScroll:true});
     };
     accept.addEventListener('click', () => close(true, true));
     decline.addEventListener('click', () => close(false, false));
@@ -305,6 +308,11 @@
     overlay.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
         event.preventDefault();
+        if (!inline && saved) {
+          overlay.remove();
+          cookieOverlay = null;
+          previousFocus?.focus({preventScroll:true});
+        }
         return;
       }
       if (inline || event.key !== 'Tab') return;

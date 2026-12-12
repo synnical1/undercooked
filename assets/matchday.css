@@ -218,3 +218,22 @@ body[data-design] .native-team-page .native-roster-card--player{cursor:pointer}
 @media(max-width:700px){body[data-design] .new-home h1{font-size:18.5vw!important}}
 body[data-design] .model-showcase.model-showcase--product{border-radius:0!important;background:#eef4ef!important}
 body[data-design] .model-showcase--product .model-showcase-kicker{font:700 12px Arial!important;letter-spacing:.08em!important}
+
+/* Keep one page scroller. Only an open overlay gets its own scroll area. */
+html {scrollbar-gutter:stable;scroll-padding-top:98px;scroll-behavior:auto}
+body.application-body {overflow-y:visible!important}
+body[data-design] .new-home {overflow:clip}
+body[data-design] .cookie-consent-overlay.consent-inline,
+body[data-design] .consent-inline .cookie-consent-dialog{
+  overflow:visible!important;overscroll-behavior:auto!important
+}
+html:has(dialog[open],.native-support-overlay:not([hidden]),.cookie-consent-overlay:not(.consent-inline),.site-header.mobile-nav-open){
+  overflow:hidden!important;overscroll-behavior:none
+}
+body[data-design] :is(dialog[open],.native-support-dialog,.cookie-consent-overlay:not(.consent-inline) .cookie-consent-dialog,.mobile-nav-panel){
+  overscroll-behavior:contain;overflow-y:auto;max-height:calc(100dvh - 32px)
+}
+body[data-design] .new-home dialog[open]{position:fixed;inset:0;max-height:94dvh}
+body[data-design] .new-home dialog video{display:block;max-height:calc(94dvh - 110px)}
+body[data-design] .new-jersey img{display:block;aspect-ratio:3/2}
+@media(max-width:700px){html{scroll-padding-top:80px}}

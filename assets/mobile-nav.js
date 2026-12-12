@@ -73,7 +73,7 @@
       toggle.classList.remove('is-open');
       toggle.setAttribute('aria-expanded', 'false');
       toggle.setAttribute('aria-label', 'Open navigation');
-      if (restoreFocus) toggle.focus();
+      if (restoreFocus) toggle.focus({preventScroll:true});
     };
 
     toggle.addEventListener('click', () => {
@@ -98,7 +98,7 @@
     });
 
     window.addEventListener('resize', () => {
-      if (window.matchMedia('(min-width: 851px)').matches) close();
+      if (window.matchMedia('(min-width: 1101px)').matches) close();
     }, { passive: true });
 
 

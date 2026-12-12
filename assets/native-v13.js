@@ -47,9 +47,11 @@
         queued = false;
       });
     };
-    window.addEventListener('scroll', updateDepth, { passive: true });
-    window.addEventListener('resize', updateDepth, { passive: true });
-    updateDepth();
+    if (parallax.length) {
+      window.addEventListener('scroll', updateDepth, { passive: true });
+      window.addEventListener('resize', updateDepth, { passive: true });
+      updateDepth();
+    }
   }
 
   // Ambient light also follows a very slow automatic drift. Pointer movement merely

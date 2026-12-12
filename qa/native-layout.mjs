@@ -27,6 +27,21 @@ function record(condition, label, detail = '') {
   }
 }
 
+async function checkScrollLock(page, trigger, close, label) {
+  await trigger.scrollIntoViewIfNeeded();
+  const y = await page.evaluate(() => scrollY);
+  await trigger.click();
+  await page.locator(close).waitFor({ state: 'visible' });
+  await page.mouse.move(4, 120);
+  await page.mouse.wheel(0, 520);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  record(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY === 'hidden') &&
+    await page.evaluate(() => scrollY) === y, label + ' keeps the background still');
+  await page.locator(close).click();
+  record(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY !== 'hidden') &&
+    await page.evaluate(() => scrollY) === y, label + ' restores page scrolling at the original position');
+}
+
 const browser = await chromium.launch({ headless: true });
 try {
   for (const viewport of viewports) {
@@ -191,6 +206,7 @@ try {
           return a.top >= b.top && a.bottom <= b.bottom && a.left >= b.left && a.right <= b.right;
         });
         record(captionFits, viewport.name + ': opening caption fits inside the photo');
+        await checkScrollLock(page, page.locator('.actions [data-film]'), 'dialog [aria-label="Close video"]', viewport.name + ': video');
       }
       if (route === '/conversation/') {
         const conversationPalette = await page.evaluate(() => {
@@ -356,6 +372,7 @@ try {
         await page.locator('#roster-role-filter').selectOption('coach');
         record(await page.locator('#coach-grid .native-roster-card--staff').count() === 3, viewport.name + ': coach role filter returns exactly three coaches');
         await page.locator('#roster-role-filter').selectOption('');
+        await checkScrollLock(page, page.locator('#fortnite-player-grid article').nth(8), '.roster-profile-close', viewport.name + ': player profile');
         await page.locator('#fortnite-player-grid .native-roster-card--player').first().click();
         const profileRows = await page.locator('#roster-profile-games .roster-profile-game').count();
         record(profileRows === 2, viewport.name + ': Fortnite player profile shows both game affiliations');
