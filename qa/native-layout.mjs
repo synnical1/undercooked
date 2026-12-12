@@ -206,7 +206,8 @@ try {
           return a.top >= b.top && a.bottom <= b.bottom && a.left >= b.left && a.right <= b.right;
         });
         record(captionFits, viewport.name + ': opening caption fits inside the photo');
-        await checkScrollLock(page, page.locator('.actions [data-film]'), 'dialog [aria-label="Close video"]', viewport.name + ': video');
+        record(await page.locator('.opening video[autoplay][muted][playsinline][loop]').count() === 1 && await page.locator('.opening [data-film]').count() === 0, viewport.name + ': autoplay hero without redundant film action');
+        await checkScrollLock(page, page.locator('#films [data-film]').first(), 'dialog [aria-label="Close video"]', viewport.name + ': video');
       }
       if (route === '/conversation/') {
         const conversationPalette = await page.evaluate(() => {

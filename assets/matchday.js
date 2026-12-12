@@ -8,7 +8,7 @@
    toggle.setAttribute('aria-label',paused ? 'Resume motion' : 'Pause motion');
    home.classList.toggle('paused',paused);
    if (paused || !visible || dialog.open || document.hidden) loop.pause();
-   else loop.play().catch(()=>{});
+   else loop.play().catch(()=>{if(visible && !dialog.open && !document.hidden && loop.paused && !paused){paused=true;sync()}});
  }
  toggle.onclick=()=>{ paused=!paused; sync() };
  reduced.onchange=()=>{ paused=reduced.matches; sync() };

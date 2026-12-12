@@ -14,8 +14,8 @@ body.collection[data-design] .mobile-nav-panel a{display:block;padding:13px!impo
 .collection .opening{height:100svh;padding:0}
 .collection .opening-photo video{width:100%;height:100%;object-position:center}
 .collection .opening-photo:after{background:linear-gradient(#0007,transparent 22%,transparent 64%,#0009)}
-body.collection .opening figcaption{inset:auto 3vw 4%;height:auto;justify-content:space-between;color:white}
-body.collection .opening figcaption :is(a,button[data-film]){font:700 clamp(10px,1vw,14px)/1.3 Arial!important;letter-spacing:.06em;text-transform:uppercase;color:white!important;background:none!important;border:0!important;padding:12px 0!important}
+body.collection .opening figcaption{inset:auto 3vw 4%;height:auto;justify-content:flex-end;color:white}
+body.collection .opening figcaption a{font:700 clamp(10px,1vw,14px)/1.3 Arial!important;letter-spacing:.06em;text-transform:uppercase;color:white!important;background:none!important;border:0!important;padding:12px 0!important}
 .collection .opening figcaption a{position:absolute;left:50%;transform:translateX(-50%);bottom:0;text-align:center;white-space:nowrap}
 .collection figcaption i{display:block;width:13px;height:13px;transform:rotate(45deg);border:solid white;border-width:0 1.5px 1.5px 0;margin:-4px auto 0;animation:blink 1.6s infinite}
 .collection figcaption i:first-child{margin-top:12px}
