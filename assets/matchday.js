@@ -17,9 +17,9 @@
  document.querySelectorAll('[data-film]').forEach(btn=>btn.onclick=()=>{
    const id=btn.dataset.film;
    film.src='assets/'+id+'.mp4';
-   const title=id==='kit'?'The match jersey':'We are Native';
+   const title=id==='atrium'?'The Native collection':id==='kit'?'The match jersey':'We are Native';
    film.setAttribute('aria-label',title);
-   find('dialog details span').textContent=id==='kit'?'Instrumental beat. Front and back views of the black Native jersey, followed by the Native wordmark on fabric.':'Instrumental beat. Native players in team jerseys, a close-up of the kit and the words “Two games. One team. Native Esports.”';
+   find('dialog details span').textContent=id==='atrium'?'Three chrome figures in Native teamwear beneath an arched skylight. Close-ups of a hood seam and a spinning whistle.':id==='kit'?'Instrumental beat. Front and back views of the black Native jersey, followed by the Native wordmark on fabric.':'Instrumental beat. Native players in team jerseys, a close-up of the kit and the words “Two games. One team. Native Esports.”';
    dialog.showModal();
    sync();
    film.play().catch(()=>{});

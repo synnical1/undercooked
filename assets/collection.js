@@ -2,7 +2,9 @@
  const shop=document.body.classList.contains('shop');
  const products=[
   ['jersey','Match jersey','£45.00','Black with deep green panels and the Native wordmark.','match-shirt','teamwear'],
-  ['hoodie','Native hoodie','Enquire for price','White with forest green sleeves, a lined hood and front pouch.','hoodie','teamwear'],
+  ['zip','Grey zip-up hoodie','Enquire for price','Heather grey zip-up with the Native crest, split pockets and ribbed cuffs.','zip','layers'],
+  ['joggers','Grey joggers','Enquire for price','Matching heather grey joggers with a drawcord waist, cuffed ankles and Native marks on both thighs.','joggers','layers'],
+  ['hoodie','Native hoodie','Enquire for price','White with forest green sleeves, a lined hood and front pouch.','hoodie','layers'],
   ['beanie','Native beanie','Enquire for price','Green and white ribbed knit with a folded cuff and embroidered Native lettering.','beanie','accessories']
  ];
  const grid=document.querySelector('.garments');
@@ -24,6 +26,7 @@
    link.hidden=button.dataset.type!=='all' && link.dataset.group!==button.dataset.type;
    if(!link.hidden)count++;
   }
+  grid.classList.toggle('filtered',count!==products.length);
   document.querySelector('.categories output').textContent=count+' product'+(count===1?'':'s');
  });
  function show(){

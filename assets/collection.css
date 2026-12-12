@@ -74,3 +74,27 @@ body.collection .order button{background:none!important;padding:12px 0!important
 body.collection .order button[hidden]{display:none!important}
 body.collection .studio .jersey.reverse img{left:-100%}
 .cut.jersey.reverse img{clip-path:polygon(53.52% 41.41%,55.73% 24.41%,57.03% 19.34%,58.59% 16.21%,67.97% 10.35%,69.40% 8.01%,80.73% 8.01%,82.29% 9.96%,91.41% 16.02%,93.23% 19.53%,94.66% 28.32%,96.48% 41.60%,88.15% 45.31%,87.24% 39.84%,86.72% 53.52%,87.24% 70.31%,89.06% 88.67%,87.63% 90.43%,79.56% 91.99%,68.75% 91.80%,62.24% 90.23%,61.20% 88.67%,62.89% 65.43%,63.02% 50.78%,62.37% 40.62%,61.72% 45.31%)}
+
+/* Grey collection */
+body.collection{--mint:#07523d;--night:#081711}
+body.collection .site-header.mobile-nav-open .mobile-nav-panel:not([hidden]){background:#061e17fa!important}
+body.collection .studio{background:#eeefef}
+body.collection .categories button[aria-pressed=true]{box-shadow:0 2px #134738!important;color:#134738!important}
+.lookbook{display:block;overflow:hidden;background:#061e17}
+.lookbook img{display:block;width:100%;height:clamp(260px,39vw,75svh);object-fit:cover;object-position:50% 44%}
+.cut.zip{width:85%}
+.cut.joggers{width:96%}
+@media(min-width:1050px){
+ .garments:not(.filtered){grid-template-columns:repeat(5,minmax(0,1fr))}
+ .garments strong{font-size:clamp(11px,.9vw,14px)}
+}
+@media(max-width:700px){
+ .categories{padding:17px 3vw;gap:5px;font-size:clamp(9px,2.7vw,11px)}
+ .categories a{display:none}
+ .garments:not(.filtered) a:last-child{grid-column:1/-1}
+ .garments:not(.filtered) a:last-child .studio{aspect-ratio:1.72}
+ .garments:not(.filtered) a:last-child .cut{width:38%}
+ .lookbook img{height:53svh}
+}
+.cut.zip img{clip-path:polygon(27.113% 16.507%,27.033% 14.115%,28.549% 8.453%,30.542% 6.858%,36.204% 4.785%,43.939% 3.589%,50.239% 3.030%,60.367% 3.907%,66.507% 5.502%,70.973% 8.134%,72.488% 14.912%,71.850% 16.667%,75.518% 18.421%,78.549% 21.930%,82.217% 30.144%,85.965% 41.707%,92.026% 66.427%,95.136% 83.094%,94.418% 89.553%,92.185% 91.148%,92.504% 96.651%,84.290% 97.927%,82.137% 92.584%,80.144% 91.228%,74.960% 76.475%,73.604% 82.935%,72.727% 84.689%,72.648% 89.474%,57.735% 92.663%,57.337% 94.657%,56.619% 94.657%,56.539% 88.038%,43.222% 88.038%,42.504% 92.663%,26.874% 89.553%,26.077% 84.290%,24.721% 76.874%,19.697% 90.909%,17.943% 92.424%,15.869% 97.767%,8.134% 96.651%,8.293% 91.388%,6.539% 90.032%,5.024% 84.290%,6.220% 75.120%,14.115% 40.829%,19.378% 24.242%,21.611% 20.734%,24.561% 18.182%)}
+.cut.joggers img{clip-path:polygon(34.797% 2.113%,65.041% 2.113%,66.423% 6.651%,68.618% 11.581%,70.244% 23.161%,72.114% 41.393%,72.520% 55.790%,71.870% 66.119%,71.463% 79.890%,70.650% 82.473%,71.463% 87.872%,70.650% 91.784%,68.293% 94.679%,67.480% 97.105%,58.780% 97.027%,58.049% 95.070%,56.260% 93.427%,54.959% 88.889%,54.878% 84.038%,55.528% 81.221%,54.472% 76.761%,55.122% 70.892%,54.797% 60.720%,52.846% 43.505%,50.732% 31.455%,50.000% 31.377%,46.829% 48.513%,44.553% 63.615%,45.285% 75.978%,43.577% 84.977%,44.390% 88.576%,43.171% 93.271%,41.789% 94.679%,41.138% 97.027%,32.114% 96.948%,31.463% 94.679%,28.943% 92.097%,28.862% 84.898%,27.398% 79.656%,28.293% 70.579%,27.236% 63.693%,27.967% 38.028%,29.593% 22.926%,31.626% 11.268%,33.415% 6.964%)}
