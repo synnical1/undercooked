@@ -195,7 +195,7 @@
     cookieFooter.append(settingsLink);
   }
   let cookieOverlay = null;
-  function openCookieSettings() {
+  function openCookieSettings(inline = false) {
     const previousFocus = document.activeElement;
     const saved = readConsent();
     if (cookieOverlay) cookieOverlay.remove();
@@ -205,7 +205,7 @@
     const panel = document.createElement('section');
     panel.className = 'cookie-consent-dialog';
     panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-modal', String(!inline));
     panel.setAttribute('aria-labelledby', 'cookie-consent-title');
     const top = document.createElement('div');
     top.className = 'cookie-consent-top';
@@ -281,7 +281,10 @@
     top.append(brand, title, copy);
     panel.append(top, essential, preferences, actions, notice);
     overlay.append(panel);
-    document.body.append(overlay);
+    if (inline) {
+      overlay.classList.add('consent-inline');
+      document.querySelector('.footer').before(overlay);
+    } else document.body.append(overlay);
     cookieOverlay = overlay;
 
     const close = (analyticsAllowed, marketingAllowed) => {
@@ -304,7 +307,7 @@
         event.preventDefault();
         return;
       }
-      if (event.key !== 'Tab') return;
+      if (inline || event.key !== 'Tab') return;
       const focusable = [...panel.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled])')]
         .filter(element => !element.hidden && element.getClientRects().length > 0);
       if (!focusable.length) return;
@@ -318,7 +321,7 @@
         first.focus();
       }
     });
-    accept.focus();
+    if (!inline) accept.focus();
   }
   document.querySelectorAll('[data-cookie-open]').forEach(link => {
     link.addEventListener('click', event => {
@@ -428,5 +431,5 @@
     });
   }
 
-  if (!readConsent()) openCookieSettings();
+  if (!readConsent()) openCookieSettings(Boolean(document.querySelector('.footer') && document.querySelector('link[href*="matchday"]')));
 })();

@@ -2,26 +2,50 @@
 <html lang="en-GB">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#080a0b">
   <meta name="description" content="Native Esports — compete, improve, win.">
   <title>Home | Native Esports</title><link rel="icon" type="image/svg+xml" href="favicon.svg?v=10-mono"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2026"><link rel="manifest" href="site.webmanifest"><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/native-v10.css"><link rel="stylesheet" href="assets/native-v11.css"><link rel="stylesheet" href="assets/native-v12.css"><link rel="stylesheet" href="assets/native-v13.css"><link rel="stylesheet" href="assets/native-v14.css"><link rel="stylesheet" href="assets/native-v15.css"><link rel="stylesheet" href="assets/native-v16.css">
-<link rel="stylesheet" href="assets/native-v17.css"><link rel="stylesheet" href="assets/native-v21.css"><link rel="stylesheet" href="assets/native-v22.css"><link rel="stylesheet" href="assets/native-v23.css"><link rel="stylesheet" href="assets/native-redesign.css"></head>
+<link rel="stylesheet" href="assets/native-v17.css"><link rel="stylesheet" href="assets/native-v21.css"><link rel="stylesheet" href="assets/native-v22.css"><link rel="stylesheet" href="assets/native-v23.css"><link rel="stylesheet" href="assets/native-redesign.css"><link rel="stylesheet" href="assets/matchday.css"></head>
 <body data-design="native">
 <header class="site-header">
   <a class="brand" href="index.html" aria-label="Native Esports home">NATIVE<small>ESPORTS</small></a>
-  <nav class="nav" aria-label="Main navigation"><a href="index.html" data-nav="home">Home</a><a href="team/" data-nav="team">Roster</a><a href="merch/" data-nav="merch">Merch</a><a href="matches/" data-nav="matches">Matches</a><a href="news/" data-nav="news">News</a><a href="partners/" data-nav="partners">Partners</a><a href="applications/" data-nav="applications">Applications</a></nav>
-  <a class="nav-apply" href="applications/">Apply to join</a>
+  <nav class="nav" aria-label="Main navigation"><a href="index.html" data-nav="home">Home</a><a href="team/" data-nav="team">Roster</a><a href="merch/" data-nav="merch">Merch</a><a href="matches/" data-nav="matches">Matches</a><a href="news/" data-nav="news">News</a><a href="partners/" data-nav="partners">Partners</a><a href="#films">Videos</a></nav>
+  <a class="nav-apply" href="applications/">Join Native</a>
 </header>
 <main class="new-home">
-<section class="opening">
- <div class="opening-copy"><p class="eyebrow">NATIVE ESPORTS</p><h1>Make your<br>next move.</h1><p>Fortnite. Rainbow Six Siege.<br>A place to compete, improve and belong.</p><a class="round-link" href="team/">Meet the roster</a></div>
- <figure class="opening-photo"><img src="assets/native-team-banner.webp" alt="Native Esports players wearing the team jersey"><figcaption>Built together. Played together.</figcaption></figure>
+<section class="opening" aria-label="Native Esports features">
+ <figure class="opening-photo">
+   <video muted loop playsinline preload="none" poster="assets/lineup.webp" src="assets/lineup.mp4" aria-hidden="true"></video>
+   <img hidden alt="">
+   <figcaption><button class="motion" aria-label="Pause motion"></button><span class="count">01</span><span class="track"></span>03</figcaption>
+ </figure>
+ <div class="headline" aria-live="polite">
+   <div class="tag"><i></i><span>Competitive gaming</span></div>
+   <h1><span>Native</span> <span>Esports</span></h1>
+   <div class="actions"><button class="cta" data-film="native"><b></b>Watch film</button><a class="cta outline" href="team/">Meet the roster</a></div>
+ </div>
+ <div class="slides"><button aria-label="Previous slide"></button><button aria-label="Next slide"></button></div>
 </section>
-<section class="new-divisions wrap"><div class="section-intro"><p class="eyebrow">OUR GAMES</p><h2>Two games.<br>One Native.</h2></div><div class="division-links"><a href="team/#fortnite-heading"><span>Fortnite</span></a><a href="team/#siege-heading"><span>Rainbow Six Siege</span></a><p>Meet the players, explore their profiles and find your competitive division.</p></div></section>
-<section class="new-jersey wrap"><a class="jersey-photo" href="merch/"><img src="assets/native-jersey-showcase.webp" alt="Native Esports official jersey" loading="lazy"></a><div><p class="eyebrow">WEAR NATIVE</p><h2>Part of<br>the team.</h2><p>The official Native Esports match jersey.</p><p class="new-price">£45.00</p><a class="round-link" href="merch/">Explore the jersey</a></div></section>
-<section class="new-opportunity"><div class="wrap"><p class="eyebrow">RECRUITMENT</p><h2>Join Native.</h2><div class="opportunity-copy"><p>We welcome players, coaches, analysts, managers and partners who want to help Native grow.</p><p>Fortnite applications require a numeric Power Ranking, a public Tracker profile and tournament history.</p><h3 style="font-size:clamp(22px,2.3vw,32px);margin:28px 0 12px;color:#174b3a">First-year player contracts</h3><p>Earn <strong>£5,000</strong> or more during your first year as a signed Native player and you can be considered for a contract paying <strong>£900 or more per week</strong>. If Native makes an offer, the weekly pay and other terms will be set out in a written agreement.</p><a class="round-link" href="applications/">Apply to Native</a></div></div></section>
-<section class="new-explore wrap"><h2>Inside Native.</h2><nav aria-label="Explore Native"><a href="matches/">Fixtures & results</a><a href="news/">Latest news</a><a href="partners/">Our partners</a><a href="achievements/">Achievements</a></nav></section>
+<div class="ticker" aria-hidden="true"><div><span>Fortnite</span><i></i><span>Rainbow Six Siege</span><i></i><span>Native Esports</span><i></i></div></div>
+<section class="new-divisions wrap">
+ <div class="heading"><h2>Our teams</h2><a href="team/">Full roster</a></div>
+ <div class="division-links pair">
+ <a href="team/#fortnite-heading"><img src="assets/fortnite.webp" alt=""><strong>Fortnite</strong></a>
+ <a href="team/#siege-heading"><img src="assets/siege.webp" alt=""><strong>Rainbow Six Siege</strong></a>
+ </div>
+</section>
+<div class="wrap" id="films">
+ <div class="heading"><h2>Native TV</h2></div>
+ <div class="pair">
+ <button data-film="native"><img loading="lazy" src="assets/lineup.webp" alt=""><b></b><strong>We are Native</strong><time>0:14</time></button>
+ <button data-film="kit"><img loading="lazy" src="assets/native-jersey-front.webp" alt=""><b></b><strong>The match jersey</strong><time>0:10</time></button>
+ </div>
+</div>
+<dialog aria-label="Native TV"><button aria-label="Close video">×</button><video controls playsinline></video><details><summary>Video description</summary><span></span></details></dialog>
+<section class="new-jersey wrap"><a href="merch/"><img src="assets/native-jersey-showcase.webp" alt="Native Esports match jersey, front and back" loading="lazy"></a><div><div class="tag"><i></i>Teamwear</div><h2>Wear Native</h2><p>Official match jersey · £45.00</p><a class="cta" href="merch/">Explore the jersey</a></div></section>
+<section class="new-opportunity"><div class="wrap"><p class="eyebrow">RECRUITMENT</p><h2>Join Native.</h2><div class="opportunity-copy"><p>We welcome players, coaches, analysts, managers and partners who want to help Native grow.</p><p>Fortnite applications require a numeric Power Ranking, a public Tracker profile and tournament history.</p><h3 >First-year player contracts</h3><p>Earn <strong>£5,000</strong> or more during your first year as a signed Native player and you can be considered for a contract paying <strong>£900 or more per week</strong>. If Native makes an offer, the weekly pay and other terms will be set out in a written agreement.</p><a class="round-link" href="applications/">Apply to Native</a></div></div></section>
+<section class="new-explore wrap"><h2>Explore</h2><nav aria-label="Explore Native"><a href="matches/">Fixtures & results</a><a href="news/">Latest news</a><a href="partners/">Our partners</a><a href="achievements/">Achievements</a></nav></section>
 </main>
-<footer class="footer"><div class="footer-main"><div class="footer-brand">NATIVE<br><span style="font-size:8px;letter-spacing:.45em;color:#a9c7b2">ESPORTS</span></div><nav class="footer-links"><a href="about/">About</a><a href="team/">Roster</a><a href="matches/">Matches</a><a href="news/">News</a><a href="partners/">Partners</a><a href="achievements/">Achievements</a><a href="applications/">Applications</a><a href="merch/">Merch</a><a href="faq/">FAQ</a><a href="contact/">Contact</a> <a href="privacy/">Privacy</a></nav><a class="footer-email" href="mailto:nativeesports.com@gmail.com?subject=Native%20Esports%20Enquiry">nativeesports.com@gmail.com</a></div><div class="footer-bottom"><span>© 2026 Native Esports</span><span>Fortnite Esports Organisation</span></div></footer>
+<footer class="footer"><div class="footer-main"><div class="footer-brand">NATIVE<br><span style="font-size:8px;letter-spacing:.45em;color:#a9c7b2">ESPORTS</span></div><nav class="footer-links"><a href="about/">About</a><a href="team/">Roster</a><a href="matches/">Matches</a><a href="news/">News</a><a href="partners/">Partners</a><a href="achievements/">Achievements</a><a href="applications/">Applications</a><a href="merch/">Merch</a><a href="faq/">FAQ</a><a href="contact/">Contact</a> <a href="privacy/">Privacy</a></nav><a class="footer-email" href="mailto:nativeesports.com@gmail.com?subject=Native%20Esports%20Enquiry">nativeesports.com@gmail.com</a></div><div class="footer-bottom"><span>© 2026 Native Esports</span><span>Fortnite &amp; Rainbow Six Siege</span></div></footer>
 <script src="assets/site.js" defer></script><script src="assets/native-v11.js" defer></script><script src="assets/native-v13.js" defer></script>
-<script src="assets/mobile-nav.js" defer></script><script src="assets/native-experience.js?v=22-gold" defer></script></body></html>
+<script src="assets/mobile-nav.js" defer></script><script src="assets/native-experience.js?v=22-gold" defer></script><script src="assets/matchday.js" defer></script></body></html>
