@@ -1,44 +1,19 @@
 (() => {
  const find = selector => document.querySelector(selector);
  const film = find('dialog video'), dialog = find('dialog'), loop = find('.opening video');
- const image = find('.opening img'), home = find('.new-home'), toggle = find('.motion');
- const slides = [
-   ['Fortnite & Rainbow Six Siege','Native','Esports.','native','View roster','team/'],
-   ['Official teamwear','Wear','Native.','kit','Explore the kit','merch/','native-jersey-showcase'],
-   ['Recruitment','Join','Native.','native','Applications','applications/','native-fabric-banner']
- ];
+ const home = find('.new-home'), toggle = find('.motion');
  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
- let index = 0, paused = reduced.matches, visible = true;
+ let paused = reduced.matches, visible = true;
  function sync() {
    toggle.setAttribute('aria-label',paused ? 'Resume motion' : 'Pause motion');
    home.classList.toggle('paused',paused);
-   if (paused || index || !visible || dialog.open || document.hidden) loop.pause();
+   if (paused || !visible || dialog.open || document.hidden) loop.pause();
    else loop.play().catch(()=>{});
  }
  toggle.onclick=()=>{ paused=!paused; sync() };
  reduced.onchange=()=>{ paused=reduced.matches; sync() };
  document.addEventListener('visibilitychange',sync);
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(loop);
- function change(step) {
-   index=(index+step+slides.length)%slides.length;
-   const [tag,line1,line2,id,label,url,src]=slides[index];
-   find('.headline .tag span').textContent=tag;
-   find('.headline h1 span').textContent=line1;
-   find('.headline h1 span+span').textContent=line2;
-   find('.actions button').dataset.film=id;
-   find('.actions a').href=url;
-   find('.actions a').textContent=label;
-   find('.count').textContent='0'+(index+1);
-   find('.track').style.setProperty('--offset',index*100+'%');
-   image.hidden=!index;
-   loop.hidden=!!index;
-   if(src) image.src='assets/'+src+'.webp';
-   if(!paused) for(const el of [find('.headline'),find('.opening-photo')])
-     el.animate([{opacity:.25,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:480,easing:'ease-out'});
-   sync();
- }
- find('.slides button').onclick=()=>change(-1);
- find('.slides button+button').onclick=()=>change(1);
  document.querySelectorAll('[data-film]').forEach(btn=>btn.onclick=()=>{
    const id=btn.dataset.film;
    film.src='assets/'+id+'.mp4';

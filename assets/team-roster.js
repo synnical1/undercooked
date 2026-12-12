@@ -20,8 +20,8 @@
     fortnite: '../assets/games/fortnite.svg',
     siege: '../assets/games/siege.png'
   };
-  // Original handles from b9d8c3dc7, excluding non-player departments.
-  // Preview assignments only. The 11 existing profiles document both games.
+  // Fixed draw of ten dual players from each primary division.
+  // The archived handles retain their primary games when the page reloads.
   const data = {
   "coaches": [
     {
@@ -159,29 +159,36 @@
   ],
   "both": [
     "NV8E Synnical",
+    "NV8E baba esgin",
+    "NV8E ibrr",
+    "NV8E orab",
+    "NV8E Chill Ragist シ",
+    "NV8E HIRO",
+    "NV8E Pikus61",
+    "NV8E baptetclem2921",
+    "NV8E 7070707070707...",
+    "NV8E mirooz!",
+    "NV8E BÉÀRY",
+    "NV8E Obli",
+    "NV8E Pixyy.",
+    "NV8E 007 ASER",
+    "NV8E alex",
+    "NV8E ALEX Nm",
+    "NV8E luca goty",
+    "NV8E RAZVAN07",
+    "NV8E KvKs",
+    "NV8E SLONECZNIK"
+  ],
+  "fortniteOnly": [
     "NV8E 2LLOOSE, Thirty4.",
     "NV8E Leon Is Back浪人",
     "NV8E Luka",
-    "NV8E baptetclem2921",
-    "NV8E cayzж",
-    "NV8E POYO",
-    "NV8E Adi jufka",
-    "NV8E adiad.",
-    "NV8E b3rserk 9",
-    "NV8E bardingo dorthe",
     "NV8E Flicks",
     "NV8E Ashen",
     "NV8E defonotspun",
     "NV8E 2077",
     "NV8E OPA",
-    "NV8E macseni",
-    "NV8E Usama",
-    "NV8E ALEX Nm",
-    "NV8E alex"
-  ],
-  "fortniteOnly": [
     "NV8E Snack",
-    "NV8E Chill Ragist シ",
     "NV8E Damusreyli 43!",
     "NV8E Dasa Prelog Leks",
     "NV8E DiNo",
@@ -190,7 +197,6 @@
     "NV8E KAMILEK",
     "NV8E SEBA",
     "NV8E edi king",
-    "NV8E ibrr",
     "NV8E Děků",
     "NV8E ALUCARDシ",
     "NV8E BOH TU",
@@ -198,10 +204,7 @@
     "NV8E oxy ツ",
     "NV8E 32FlokiĨ",
     "NV8E sekaygOd",
-    "NV8E mirooz!",
     "NV8E 6Pasha",
-    "NV8E orab",
-    "NV8E Pikus61",
     "NV8E Szumich.",
     "NV8E twin jonix",
     "NV8E Xdrisss 4",
@@ -210,7 +213,6 @@
     "NV8E 00zเตค7",
     "NV8E 07 czystej",
     "NV8E 07 Lucas!",
-    "NV8E HIRO",
     "NV8E OFlo",
     "NV8E 17.Levan",
     "NV8E 17YAS GAlent aki",
@@ -223,7 +225,6 @@
     "NV8E 2016ChinoHills",
     "NV8E Kroma",
     "NV8E Nekroz",
-    "NV8E 7070707070707...",
     "NV8E Rxnnyツ",
     "NV8E Gyro",
     "NV8E H",
@@ -233,7 +234,6 @@
     "NV8E asx raghal",
     "NV8E ZØD1B0tta-.gO_h4rd",
     "NV8E blljer",
-    "NV8E baba esgin",
     "NV8E Babsi On Crr",
     "NV8E BaNzal_off",
     "NV8E baquélélé",
@@ -244,6 +244,14 @@
     "NV8E Ben on hight 7ツ"
   ],
   "siegeOnly": [
+    "NV8E cayzж",
+    "NV8E POYO",
+    "NV8E Adi jufka",
+    "NV8E adiad.",
+    "NV8E b3rserk 9",
+    "NV8E bardingo dorthe",
+    "NV8E macseni",
+    "NV8E Usama",
     "NV8E OVY",
     "NV8E Clumpy!",
     "NV8E Retraс",
@@ -251,10 +259,8 @@
     "NV8E evo bekas",
     "NV8E 私ŁARVVA 神",
     "NV8E 2 ymcd1!",
-    "NV8E SLONECZNIK",
     "NV8E בר",
     "NV8E Frytafv",
-    "NV8E BÉÀRY",
     "NV8E NIKLXZZZ",
     "NV8E Шлл",
     "NV8E LOCOCRISdios",
@@ -262,19 +268,16 @@
     "NV8E W RyZex ау лол",
     "NV8E Bad_Mate",
     "NV8E LitrOL",
-    "NV8E KvKs",
     "NV8E 2k20",
     "NV8E Boomskip.",
     "NV8E sablisback",
     "NV8E Tik 7rsh",
     "NV8E polegche",
     "NV8E xey garfield.",
-    "NV8E 007 ASER",
     "NV8E 00PV",
     "NV8E 02REYZZ 81",
     "NV8E Mały chuj",
     "NV8E ブイプブ",
-    "NV8E Obli",
     "NV8E 1606Baro",
     "NV8E 17s 189",
     "NV8E 18998199",
@@ -285,13 +288,10 @@
     "NV8E 2001Q Sharke",
     "NV8E 200IQRILEY",
     "NV8E 2022-Antho",
-    "NV8E luca goty",
     "NV8E neptron",
-    "NV8E Pixyy.",
     "NV8E Thsiss",
     "NV8E VAZEЕл",
     "NV8E Adam mamoa ga...",
-    "NV8E RAZVAN07",
     "NV8E Aditooo011",
     "NV8E Astrolopiteco 12",
     "NV8E afasonda",
@@ -331,7 +331,7 @@
   }
   const players = [
     ...data.both.map((name,index)=>player(name,'both',
-      (index < 5 || (index >= 11 && index < 16)) ? 'fortnite' : 'siege')),
+      index < 10 ? 'fortnite' : 'siege')),
     ...data.fortniteOnly.map(name=>player(name,'fortnite')),
     ...data.siegeOnly.map(name=>player(name,'siege'))
   ];
@@ -371,7 +371,7 @@
     profileMonogram.textContent = initials(item.name);
     profileDepartment.textContent = item.marker;
     document.querySelector('.roster-profile-kicker').textContent = 'NATIVE / ' + item.marker + ' PROFILE';
-    profileDescription.textContent = item.confirmed ? 'Listed for Fortnite and Rainbow Six Siege.' : 'Game assignment awaiting confirmation.';
+    profileDescription.textContent = item.confirmed && item.game==='both' ? 'Listed for Fortnite and Rainbow Six Siege.' : 'Game assignment awaiting confirmation.';
     profileGames.replaceChildren();
     [
       {game:'fortnite',label:'FORTNITE',status:item.fortniteStatus},

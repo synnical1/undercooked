@@ -1,0 +1,76 @@
+.blind{position:absolute!important;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+body.collection[data-design]{padding:0!important}
+body.collection[data-design] .site-header{position:fixed!important;inset:0 0 auto!important;display:flex!important;justify-content:space-between!important;align-items:center!important;height:70px!important;min-height:70px!important;padding:0 3vw!important;background:white!important;color:#101413;border:0!important;transition:background .3s;z-index:1000!important}
+body.collection.campaign:not(.past) .site-header:not(.mobile-nav-open){background:transparent!important;color:white}
+body.collection[data-design] .site-header :is(.nav,.nav-apply,.brand small){display:none!important}
+body.collection[data-design] .site-header .brand{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;font-size:0!important;padding:0!important;width:40px!important;height:34px!important;color:inherit!important}
+body.collection[data-design] .site-header .brand:before{width:100%;background:currentColor!important}
+body.collection[data-design] .site-header .bag{order:2;color:inherit!important;display:grid;place-items:center;width:44px;height:44px}
+body.collection[data-design] .site-header .mobile-nav-toggle{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:44px;height:44px;color:inherit!important;border:none!important}
+body.collection[data-design] .site-header .mobile-nav-toggle span{display:block;width:24px;height:2px;background:currentColor!important}
+body.collection[data-design] .site-header .mobile-nav-panel:not([hidden]){position:absolute!important;inset:100% auto auto 0!important;width:min(90vw,430px)!important;display:grid!important;grid-template-columns:1fr!important;padding:24px 32px!important;background:#101914fa!important;box-shadow:0 0 0 100vmax #0005;animation:drawer .3s ease-out}
+body.collection[data-design] .mobile-nav-panel a{display:block;padding:13px!important;font:bold 16px Arial;text-transform:uppercase}
+@keyframes drawer{from{transform:translateX(-100%)}}
+.collection .opening{height:100svh;padding:0}
+.collection .opening-photo video{width:100%;height:100%;object-position:center}
+.collection .opening-photo:after{background:linear-gradient(#0007,transparent 22%,transparent 64%,#0009)}
+body.collection .opening figcaption{inset:auto 3vw 4%;height:auto;justify-content:space-between;color:white}
+body.collection .opening figcaption :is(a,button[data-film]){font:700 clamp(10px,1vw,14px)/1.3 Arial!important;letter-spacing:.06em;text-transform:uppercase;color:white!important;background:none!important;border:0!important;padding:12px 0!important}
+.collection .opening figcaption a{position:absolute;left:50%;transform:translateX(-50%);bottom:0;text-align:center;white-space:nowrap}
+.collection figcaption i{display:block;width:13px;height:13px;transform:rotate(45deg);border:solid white;border-width:0 1.5px 1.5px 0;margin:-4px auto 0;animation:blink 1.6s infinite}
+.collection figcaption i:first-child{margin-top:12px}
+.collection figcaption i+i{animation-delay:.2s}
+.collection figcaption i+i+i{animation-delay:.4s}
+@keyframes blink{50%{opacity:.19}}
+.collection .paused i{animation:none}
+body.shop .new-home{padding-top:70px!important}
+body.collection .new-home #collection{display:block!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important;background:white;scroll-margin-top:70px}
+.categories,.garments a{font:600 13px Arial;text-transform:uppercase;color:#101413!important}
+.categories{display:flex;align-items:center;gap:3vw;padding:25px 4vw}
+.categories output{margin-left:auto;font-size:11px}
+body.collection .categories button,.categories a{background:none!important;color:inherit!important;padding:8px 0!important;border:0!important;font:inherit!important;text-transform:inherit}
+body.collection .categories button[aria-pressed=true]{box-shadow:0 2px #006438!important;color:#006438!important}
+.garments{display:grid;grid-template-columns:repeat(3,1fr);gap:1px}
+.garments a{text-align:center;padding-bottom:32px}
+.garments a[hidden]{display:none!important}
+.garments strong{display:block;margin:22px auto 8px}
+.garments a>span{font-weight:400;font-size:12px}
+.studio{position:relative;overflow:hidden;display:grid;place-items:center;background:#eff1f1;aspect-ratio:1/1.17}
+.cut{width:79%;display:block;position:relative;transition:transform .75s cubic-bezier(.2,.7,.25,1);filter:drop-shadow(0 9px 6px #14252017)}
+.cut.beanie{width:71%}
+.cut.jersey{aspect-ratio:3/4}
+body.collection .studio .cut img{width:100%;height:auto;display:block;transform:none!important;max-width:none!important}
+body.collection .studio .jersey img{position:absolute;width:200%;left:-7.6%;top:0}
+@media(hover:hover){.garments a:hover .cut{transform:scale(2.05) translateY(8%)}}
+.product-view{display:grid;grid-template-columns:1fr 1fr;align-items:center;scroll-margin-top:70px;border-top:1px solid #eee}
+.product-view .studio{width:min(100%,68svh);margin:auto}
+.order{padding:5vw}
+.order p{margin:24px 0;max-width:42ch}
+@media(max-width:700px){
+ .garments{grid-template-columns:repeat(2,1fr)}
+ .categories,.garments a{font-size:11px}
+ .categories output{display:none}
+ .categories{justify-content:space-between}
+ .product-view{display:block}
+ .product-view .studio{width:min(100%,42svh)}
+ .collection .opening{height:88svh}
+ .collection figcaption a{margin-bottom:45px}
+}
+@media(prefers-reduced-motion:reduce){.collection *{animation:none!important;transition:none!important}}
+.cut.jersey img{clip-path:polygon(4.69% 41.60%,6.38% 29.10%,7.68% 20.12%,8.59% 16.21%,10.16% 13.28%,20.18% 8.01%,21.74% 6.45%,27.08% 7.03%,36.20% 6.45%,37.89% 8.20%,46.48% 13.09%,48.31% 15.04%,49.87% 20.70%,52.86% 41.41%,44.79% 45.31%,43.75% 40.43%,42.58% 51.76%,42.71% 63.48%,43.49% 75.39%,44.79% 89.26%,40.36% 91.21%,29.69% 92.19%,19.79% 91.41%,13.41% 89.26%,14.97% 77.54%,15.76% 65.82%,15.49% 50.59%,14.45% 41.60%,14.06% 45.31%,8.46% 43.36%)}
+.cut.hoodie img{clip-path:polygon(31.02% 16.99%,30.94% 15.79%,32.70% 9.49%,34.21% 5.90%,36.44% 4.55%,41.15% 3.03%,47.45% 2.23%,53.43% 2.23%,59.41% 3.11%,63.32% 4.47%,66.11% 6.46%,67.15% 9.01%,68.98% 16.43%,68.82% 17.07%,77.11% 21.85%,80.94% 25.12%,83.25% 30.38%,85.89% 39.00%,87.72% 49.44%,89.00% 61.40%,88.44% 72.33%,87.24% 77.99%,86.28% 83.49%,87.40% 85.49%,87.00% 88.60%,85.89% 90.51%,84.61% 96.89%,76.56% 95.69%,76.00% 90.35%,75.44% 89.15%,75.68% 87.16%,74.40% 83.01%,74.48% 80.30%,75.20% 76.56%,74.00% 73.92%,73.52% 68.66%,72.89% 63.24%,72.97% 56.70%,74.00% 49.04%,75.52% 43.30%,74.32% 39.95%,73.60% 46.01%,73.13% 54.23%,72.73% 63.40%,73.60% 69.22%,73.29% 76.95%,73.92% 84.61%,72.41% 89.63%,72.25% 95.85%,27.43% 95.77%,27.27% 89.71%,25.52% 84.85%,26.40% 75.44%,26.24% 69.38%,27.43% 63.00%,27.11% 54.23%,26.16% 44.66%,25.76% 39.79%,24.72% 43.30%,27.19% 52.71%,27.59% 58.21%,27.27% 64.35%,26.08% 67.70%,25.28% 71.37%,26.00% 73.13%,24.64% 77.27%,24.00% 81.58%,24.24% 84.53%,24.80% 87.32%,23.84% 89.31%,24.00% 95.22%,15.47% 96.25%,14.35% 89.87%,13.24% 88.76%,13.40% 86.28%,11.80% 83.65%,13.96% 79.43%,12.68% 76.48%,12.20% 73.52%,13.24% 71.93%,11.56% 66.27%,11.40% 60.53%,12.04% 51.83%,14.11% 38.52%,16.51% 30.46%,18.98% 25.04%,21.69% 22.65%,26.87% 19.46%)}
+.cut.beanie img{clip-path:polygon(10.52% 84.07%,11.74% 65.30%,11.59% 62.30%,12.50% 60.47%,14.86% 59.80%,14.63% 54.38%,15.17% 51.04%,16.84% 47.79%,15.40% 42.12%,15.78% 39.12%,18.60% 35.11%,20.96% 27.36%,24.16% 20.93%,27.21% 16.85%,31.48% 13.01%,37.27% 9.42%,42.61% 7.26%,50.30% 6.17%,57.09% 7.01%,63.80% 9.76%,69.89% 14.51%,75.91% 20.60%,79.95% 27.44%,82.47% 35.03%,83.99% 43.79%,86.05% 51.13%,86.43% 60.72%,88.72% 62.39%,89.33% 64.97%,88.64% 72.31%,89.25% 83.99%,88.87% 87.49%,87.42% 89.49%,82.47% 90.99%,62.20% 91.99%,39.18% 91.49%,20.66% 90.08%,12.04% 87.91%)}
+.collection .opening{display:block;background:#060e0b}
+.collection .opening-photo{position:absolute;inset:0;aspect-ratio:auto;height:100%;width:100%}
+body.collection .studio .cut img{aspect-ratio:auto!important}
+.cut.hoodie{width:89%}
+body.collection .categories button{border-radius:0!important}
+html:has(body.collection){scroll-padding-top:70px}
+body.collection .new-home #collection,.collection .product-view{scroll-margin-top:0}
+body.collection.campaign:not(.past) .site-header:not(.mobile-nav-open){color:white!important;backdrop-filter:none!important}
+body.collection.campaign:not(.past) .site-header:not(.mobile-nav-open) :is(.brand,.bag,.mobile-nav-toggle){color:white!important}
+body.collection.campaign:not(.past) .site-header:not(.mobile-nav-open) .mobile-nav-toggle span{background:white!important}
+body.collection .order button{background:none!important;padding:12px 0!important;color:#064f35!important;text-decoration:underline;border:none!important}
+body.collection .order button[hidden]{display:none!important}
+body.collection .studio .jersey.reverse img{left:-100%}
+.cut.jersey.reverse img{clip-path:polygon(53.52% 41.41%,55.73% 24.41%,57.03% 19.34%,58.59% 16.21%,67.97% 10.35%,69.40% 8.01%,80.73% 8.01%,82.29% 9.96%,91.41% 16.02%,93.23% 19.53%,94.66% 28.32%,96.48% 41.60%,88.15% 45.31%,87.24% 39.84%,86.72% 53.52%,87.24% 70.31%,89.06% 88.67%,87.63% 90.43%,79.56% 91.99%,68.75% 91.80%,62.24% 90.23%,61.20% 88.67%,62.89% 65.43%,63.02% 50.78%,62.37% 40.62%,61.72% 45.31%)}

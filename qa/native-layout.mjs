@@ -192,12 +192,12 @@ try {
           const sections = [...document.querySelectorAll('.new-home > section')];
           return {
             sections: sections.map(section => section.classList[0]),
-            roster: document.querySelector('.opening a')?.getAttribute('href'),
+            roster: document.querySelector('.nav [data-nav=team]')?.getAttribute('href'),
             jersey: document.querySelector('.new-jersey a')?.getAttribute('href'),
             divisions: [...document.querySelectorAll('.division-links a')].map(link => link.getAttribute('href'))
           };
         });
-        record(hierarchy.sections.join(',') === 'opening,new-divisions,new-jersey,new-opportunity,new-explore', viewport.name + ': homepage uses the new section layout');
+        record(hierarchy.sections.join(',') === 'opening,new-jersey,new-divisions,new-opportunity,new-explore', viewport.name + ': homepage uses the new section layout');
         record(hierarchy.roster === 'team/' && hierarchy.jersey === 'merch/', viewport.name + ': homepage roster and jersey links work');
         record(hierarchy.divisions.includes('team/#fortnite-heading') && hierarchy.divisions.includes('team/#siege-heading'), viewport.name + ': both competitive divisions are linked');
         const captionFits = await page.locator('.opening-photo').evaluate(figure => {
@@ -362,6 +362,10 @@ try {
         const currentRosterSiegeLogo = await page.locator('.native-game-heading-logo--siege').getAttribute('src');
         record(currentRosterSiegeLogo?.includes('assets/games/siege.png'), viewport.name + ': roster uses current Ubisoft Rainbow Six Siege wordmark');
         await page.locator('#roster-role-filter').selectOption('dual player');
+        const dualNames = await page.locator('#dual-grid .roster-card-name').allTextContents();
+        record(new Set(dualNames).size===20 && dualNames.includes('NV8E Synnical') &&
+          ['NV8E Flicks','NV8E defonotspun','NV8E Ashen'].every(name=>!dualNames.includes(name)),
+          viewport.name + ': dual players meet the required inclusions and exclusions');
         record(await page.locator('#dual-grid article').count()===20,viewport.name + ': dual player filter');
         await page.locator('#clear-roster').click();
         for (const [game,n] of [['fortnite',82],['siege',81]]) {
@@ -387,7 +391,7 @@ try {
     }
 
     await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
-    if (viewport.width <= 1100) {
+    if (await page.locator('.mobile-nav-toggle').isVisible()) {
       await page.locator('.mobile-nav-toggle').click();
       record(await page.locator('.mobile-nav-panel [data-support-open]').count() === 1, viewport.name + ': mobile menu includes Support');
       await page.locator('.mobile-nav-panel [data-support-open]').click();
