@@ -6,6 +6,9 @@
   "engines": {
     "node": ">=22"
   },
+  "scripts": {
+    "prepare": "node deploy/prepare-loom.mjs"
+  },
   "dependencies": {
     "web-push": "4.0.0"
   }
