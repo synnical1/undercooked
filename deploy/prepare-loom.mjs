@@ -5,8 +5,8 @@ import {createReadStream, createWriteStream} from 'node:fs';
 import {rename, rm} from 'node:fs/promises';
 import {pipeline} from 'node:stream/promises';
 
-const expected = '7e1d0e06eb0661f1044cfc36fa6ccbce379442b61c7bedc8a5e841e810518e7c';
-const output = new URL('../assets/Native-Loom-1080p.mp4', import.meta.url);
+const expected = '643146293e562054d87fcb6040945aba52c87a99cc48c91e5d0068173b7e3815';
+const output = new URL('../assets/Native-Glasshouse-II-1080p.mp4', import.meta.url);
 const temporary = new URL(output.href + '.' + process.pid + '.tmp');
 async function* parts() {
   const hash = createHash('sha256');
@@ -17,7 +17,7 @@ async function* parts() {
       yield chunk;
     }
   }
-  if (hash.digest('hex') !== expected) throw new Error('Loom video checksum mismatch');
+  if (hash.digest('hex') !== expected) throw new Error('Glasshouse II video checksum mismatch');
 }
 
 try {

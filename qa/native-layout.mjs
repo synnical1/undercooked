@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 
 const base = process.env.NATIVE_QA_BASE || 'http://127.0.0.1:4177';
 // CI installs specific test packages, which can skip the root prepare hook.
-if (!process.env.NATIVE_QA_BASE && !existsSync(new URL('../assets/Native-Loom-1080p.mp4', import.meta.url))) {
+if (!process.env.NATIVE_QA_BASE && !existsSync(new URL('../assets/Native-Glasshouse-II-1080p.mp4', import.meta.url))) {
   await import('../deploy/prepare-loom.mjs');
 }
 const viewports = [
@@ -211,7 +211,7 @@ try {
           return a.top >= b.top && a.bottom <= b.bottom && a.left >= b.left && a.right <= b.right;
         });
         record(captionFits, viewport.name + ': opening caption fits inside the photo');
-        record(await page.locator('.opening video[src="assets/Native-Loom-1080p.mp4"][poster="assets/loom.webp"]').count() === 1, viewport.name + ': Loom master and campaign poster');
+        record(await page.locator('.opening video[src="assets/Native-Glasshouse-II-1080p.mp4"][poster="assets/glasshouse-ii.webp"]').count() === 1, viewport.name + ': Glasshouse II film and campaign poster');
         record(await page.locator('.opening video[autoplay][muted][playsinline][loop]').count() === 1 && await page.locator('.opening [data-film]').count() === 0, viewport.name + ': autoplay hero without redundant film action');
         record(await page.locator('#films, a[href$="#films"]').count() === 0, viewport.name + ': retired video section and links removed');
         const prices = await page.locator('.garments a > span').allTextContents();
