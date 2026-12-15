@@ -413,9 +413,9 @@
     top.append(make('span','roster-card-marker',item.marker || item.role.toUpperCase()));
     const identity = make('div','roster-card-copy');
     identity.append(make('h3','roster-card-name',item.name));
-    const arrow = make('span','roster-card-arrow','↗');
-    arrow.setAttribute('aria-hidden','true');
-    card.append(top,identity,arrow);
+    const action = make('span','roster-card-action','Profile');
+    action.setAttribute('aria-hidden','true');
+    card.append(top,identity,action);
     return card;
   }
 

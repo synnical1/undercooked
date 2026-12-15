@@ -53,15 +53,17 @@
 body[data-design] .native-team-page .native-roster-card[role="button"] {
   position: relative;
   cursor: pointer !important;
-  padding: 18px 44px 18px 10px !important;
+  padding: 18px 76px 18px 10px !important;
   justify-content: center !important;
 }
-.native-roster-card .roster-card-arrow {
+.native-roster-card .roster-card-action {
   position: absolute;
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  font: 22px/1 Arial, sans-serif;
+  font: bold 13px/1 Arial, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 4px;
   color: #00623c;
 }
 body[data-design] .native-team-page .native-roster-card:focus-visible,
