@@ -322,11 +322,12 @@
 };
   function player(name, game, primary=game) {
     const dual = game === 'both';
+    const documented = data.documented.includes(name);
     return {
       name, game, primary, category:'player', marker:dual?'DUAL PLAYER':'PLAYER',
-      role:dual?'Dual Player':'Player', confirmed:data.documented.includes(name),
-      fortniteStatus: game==='siege' ? null : data.documented.includes(name) ? 'Contracted Player for Fortnite' : 'Provisional assignment',
-      siegeStatus: game==='fortnite' ? null : data.documented.includes(name) ? 'Player for Siege' : 'Provisional assignment'
+      role:dual?'Dual Player':'Player',
+      fortniteStatus: game==='siege' ? null : documented ? 'Contracted Player for Fortnite' : 'Player',
+      siegeStatus: game==='fortnite' ? null : documented ? 'Player for Siege' : 'Player'
     };
   }
   const players = [
@@ -339,11 +340,11 @@
   const division = document.getElementById('division');
   const controls = document.querySelector('.native-player-controls');
   const section = grid => grid.closest('section');
-  function showGroup(grid, items, label, staff=false) {
+  function showGroup(grid, items, label) {
     const group = section(grid);
     group.hidden = !items.length;
     group.querySelector('.roster-section-count').textContent = items.length+' '+label+(items.length===1?'':label==='COACH'?'ES':'S');
-    render(grid,items,'No matches',staff);
+    render(grid,items);
   }
   const make = (tag, className, content) => {
     const element = document.createElement(tag);
@@ -366,12 +367,16 @@
     return image;
   };
 
+  const departments = {
+    coach: 'Coaching', analyst: 'Match analysis', manager: 'Management', news: 'News'
+  };
   function openProfile(item) {
     profileName.textContent = item.name;
     profileMonogram.textContent = initials(item.name);
-    profileDepartment.textContent = item.marker;
-    document.querySelector('.roster-profile-kicker').textContent = 'NATIVE / ' + item.marker + ' PROFILE';
-    profileDescription.textContent = item.confirmed && item.game==='both' ? 'Listed for Fortnite and Rainbow Six Siege.' : 'Game assignment awaiting confirmation.';
+    profileDepartment.textContent = item.marker || item.role.toUpperCase();
+    const isPlayer = item.category === 'player';
+    profileDescription.textContent = isPlayer ? 'Competitive roster' : departments[item.category];
+    profileGames.hidden = !isPlayer;
     profileGames.replaceChildren();
     [
       {game:'fortnite',label:'FORTNITE',status:item.fortniteStatus},
@@ -389,54 +394,33 @@
     else profileDialog.setAttribute('open','');
   }
 
-  function createPlayerCard(item,index) {
-    const card=make('article','native-roster-card native-roster-card--player');
-    card.tabIndex=0;
+  function createCard(item) {
+    const isPlayer = item.category === 'player';
+    const kind = isPlayer ? 'player' : 'staff';
+    const card = make('article','native-roster-card native-roster-card--'+kind);
+    card.tabIndex = 0;
     card.setAttribute('role','button');
     card.setAttribute('aria-haspopup','dialog');
-    card.setAttribute('aria-label','Open player profile for '+item.name);
-    card.dataset.name=item.name.toLowerCase();
-    const open=()=>openProfile(item);
+    card.setAttribute('aria-controls',profileDialog.id);
+    card.setAttribute('aria-label','Open '+item.role.toLowerCase()+' profile for '+item.name);
+    card.dataset.name = item.name.toLowerCase();
+    const open = () => openProfile(item);
     card.addEventListener('click',open);
     card.addEventListener('keydown',event=>{
       if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}
     });
-    const top=make('div','roster-card-top');
-    top.append(make('span','roster-card-marker',item.marker));
-    top.append(make('span','roster-card-number',String(index+1).padStart(2,'0')));
-    card.append(top);
-    const logos=make('div','roster-card-game-logos');
-    if(item.fortniteStatus) logos.append(logo('fortnite','roster-card-game-logo roster-card-game-logo--fortnite'));
-    if(item.siegeStatus) logos.append(logo('siege','roster-card-game-logo roster-card-game-logo--siege'));
-    card.append(logos);
-    const identity=make('div','roster-card-copy');
+    const top = make('div','roster-card-top');
+    top.append(make('span','roster-card-marker',item.marker || item.role.toUpperCase()));
+    const identity = make('div','roster-card-copy');
     identity.append(make('h3','roster-card-name',item.name));
-    identity.append(make('p','roster-card-role',item.marker));
-    card.append(identity);
-    card.append(make('span','roster-card-open-label','VIEW PLAYER PROFILE'));
+    const arrow = make('span','roster-card-arrow','↗');
+    arrow.setAttribute('aria-hidden','true');
+    card.append(top,identity,arrow);
     return card;
   }
 
-  function createStaffCard(item,index) {
-    const card=make('article','native-roster-card native-roster-card--staff');
-    const top=make('div','roster-card-top');
-    top.append(make('span','roster-card-marker',item.role.toUpperCase()));
-    top.append(make('span','roster-card-number',String(index+1).padStart(2,'0')));
-    card.append(top);
-    const profile=make('div','roster-card-profile');
-    profile.append(make('div','roster-card-avatar',initials(item.name)));
-    card.append(profile);
-    const copy=make('div','roster-card-copy');
-    copy.append(make('h3','roster-card-name',item.name));
-    copy.append(make('p','roster-card-role',item.role.toUpperCase()));
-    card.append(copy);
-    return card;
-  }
-
-  function render(container,items,emptyText,staff=false) {
-    container.replaceChildren();
-    if(!items.length){container.append(make('div','roster-no-results',emptyText));return;}
-    items.forEach((item,index)=>container.append(staff?createStaffCard(item,index):createPlayerCard(item,index)));
+  function render(container,items) {
+    container.replaceChildren(...items.map(createCard));
   }
   const roles=[...new Set(['Player','Dual Player',...data.coaches.map(item=>item.role),...data.staff.map(item=>item.role)])].sort();
   roleFilter.replaceChildren(new Option('All roles',''));
@@ -461,19 +445,30 @@
     showGroup(fortniteGrid,game==='siege' || dualOnly?[]:fortnite,'PLAYER');
     showGroup(siegeGrid,game==='fortnite' || dualOnly?[]:siege,'PLAYER');
     showGroup(document.getElementById('dual-grid'),dualOnly?dual:[],'PLAYER');
-    showGroup(coachGrid,coaches,'COACH',true);
-    showGroup(staffGrid,staff,'STAFF MEMBER',true);
+    showGroup(coachGrid,coaches,'COACH');
+    showGroup(staffGrid,staff,'STAFF MEMBER');
     const total=filtered.length+staff.length+coaches.length;
     resultLabel.textContent=total ? total+' matching '+(total===1?'member':'members') : 'No matches. Try another name or filter.';
-    playerCount.textContent=filtered.length+' players · '+dual.length+' dual';
+    playerCount.textContent=filtered.length ? filtered.length+' player'+(filtered.length===1?'':'s')+' · '+dual.length+' dual' : '';
+    controls.querySelector('.division-counts').hidden = !filtered.length;
     controls.querySelector('.division-counts').textContent=game ? filtered.length+' including dual players' : fortnite.length+' Fortnite / '+siege.length+' Siege';
   }
-  division.addEventListener('change',applyFilters);
+  // A game selection applies to competitors only. Honour the most recent filter.
+  const staffRole = () => roleFilter.value && !['player','dual player'].includes(roleFilter.value);
+  division.addEventListener('change',()=>{
+    if (division.value && staffRole()) roleFilter.value = '';
+    applyFilters();
+  });
+  roleFilter.addEventListener('change',()=>{
+    if (staffRole()) division.value = '';
+    applyFilters();
+  });
   document.getElementById('clear-roster').onclick=()=>{
     searchInput.value=division.value=roleFilter.value='';
     applyFilters();
     searchInput.focus();
   };
+  const initialCount = allNames.size;
   // Merge published additions only when the live service supplies a game.
   fetch('/api/content/player',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(payload=>{
     for(const entry of payload?.items || []){
@@ -486,17 +481,19 @@
       players.push(player(name,mapped,mapped==='both'?'fortnite':mapped));
       allNames.add(name.toLowerCase());
     }
-    if(payload?.items?.length)applyFilters();
+    if(allNames.size > initialCount)applyFilters();
   }).catch(()=>{});
   searchInput.addEventListener('input',applyFilters);
-  roleFilter.addEventListener('change',applyFilters);
   profileClose?.addEventListener('click',()=>profileDialog.close());
-  profileDialog?.addEventListener('click',event=>{if(event.target===profileDialog)profileDialog.close();});
+  profileDialog?.addEventListener('click',event=>{
+    if(event.target!==profileDialog)return;
+    const box=profileDialog.getBoundingClientRect();
+    if(event.clientX<box.left || event.clientX>box.right || event.clientY<box.top || event.clientY>box.bottom)profileDialog.close();});
   searchInput.addEventListener('keydown',event=>{if(event.key==='Escape'){searchInput.value='';applyFilters();}});
   document.addEventListener('keydown',event=>{
     const target=event.target;
     const typing=target&&(target.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(target.tagName));
-    if(event.key==='/'&&!typing){event.preventDefault();searchInput.focus();}
+    if(event.key==='/'&&!typing&&!profileDialog.open){event.preventDefault();searchInput.focus();}
   });
   applyFilters();
 })();

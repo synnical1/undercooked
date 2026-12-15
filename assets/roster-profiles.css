@@ -1,0 +1,71 @@
+/* Keep profile text and controls on the same light palette as the roster. */
+#roster-profile-dialog {
+  --ink: #102a22;
+  --green: #00623c;
+  color-scheme: light;
+  color: var(--ink);
+  background: #fff !important;
+  width: min(460px, 92vw);
+  padding: clamp(22px, 5vw, 36px);
+  border-radius: 12px !important;
+  overscroll-behavior: contain;
+}
+#roster-profile-dialog::backdrop { background: rgb(3 22 14 / 62%); }
+#roster-profile-dialog .roster-profile-close {
+  color: var(--ink);
+  background: #eef5ef;
+  border: 0;
+  height: 40px !important;
+  width: 40px !important;
+  line-height: 1;
+}
+#roster-profile-dialog .roster-profile-close:hover { background: #dcebe1; }
+#roster-profile-dialog :is(.roster-profile-kicker,.roster-profile-department) {
+  font: 800 12px/1.3 Arial, sans-serif;
+  letter-spacing: .09em;
+  margin: 0;
+  color: var(--green);
+}
+#roster-profile-dialog .roster-profile-kicker { color: var(--ink); padding-right: 40px; }
+#roster-profile-dialog .roster-profile-monogram {
+  color: white;
+  background: #08432d;
+  border: 0;
+  border-radius: 50%;
+  font: bold 28px/1 Arial, sans-serif;
+  letter-spacing: -.04em;
+}
+#roster-profile-name {
+  color: #102a22 !important;
+  font: 750 clamp(26px, 6vw, 36px)/1.12 Arial, sans-serif;
+  letter-spacing: -.045em;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+#roster-profile-description { margin: 0; font: 16px/1.5 Arial, sans-serif; color: #42584d; }
+#roster-profile-games[hidden], .native-player-controls .division-counts[hidden] { display: none !important; }
+#roster-profile-games .roster-profile-game-logo {
+  width: clamp(62px, 20vw, 108px) !important;
+  filter: brightness(0) !important;
+}
+#roster-profile-games .roster-profile-game-name { color: #42584d !important; font-size: 11px !important; }
+#roster-profile-games .roster-profile-game-status { color: #08432d !important; font-size: 15px !important; }
+body[data-design] .native-team-page .native-roster-card[role="button"] {
+  position: relative;
+  cursor: pointer !important;
+  padding: 18px 44px 18px 10px !important;
+  justify-content: center !important;
+}
+.native-roster-card .roster-card-arrow {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 22px/1 Arial, sans-serif;
+  color: #00623c;
+}
+body[data-design] .native-team-page .native-roster-card:focus-visible,
+#roster-profile-dialog .roster-profile-close:focus-visible {
+  outline: 3px solid #00623c !important;
+  outline-offset: 2px;
+}

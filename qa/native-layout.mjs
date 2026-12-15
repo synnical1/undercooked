@@ -381,18 +381,48 @@ try {
           await page.locator('#division').selectOption(game);
           record(await page.locator('#'+game+'-player-grid article').count()===n,viewport.name + ': cross-game filter '+game);
         }
-        await page.locator('#clear-roster').click();
-        await page.locator('#roster-role-filter').selectOption('coach');
-        record(await page.locator('#coach-grid .native-roster-card--staff').count() === 3, viewport.name + ': coach role filter returns exactly three coaches');
+        const profile = page.locator('#roster-profile-dialog');
+        const legible = () => profile.evaluate(dialog => {
+          const colour = selector => getComputedStyle(dialog.querySelector(selector)).color;
+          return getComputedStyle(dialog).backgroundColor === 'rgb(255, 255, 255)'
+            && colour('#roster-profile-name') === 'rgb(16, 42, 34)'
+            && colour('.roster-profile-close') === 'rgb(16, 42, 34)'
+            && colour('#roster-profile-department') === 'rgb(0, 98, 60)'
+            && colour('#roster-profile-description') === 'rgb(66, 88, 77)';
+        });
+        for (const [role,n] of [['analyst',7],['manager',4],['news team',12],['coach',3]]) {
+          await page.locator('#roster-role-filter').selectOption(role);
+          const cards = page.locator('.native-roster-card--staff[aria-haspopup="dialog"]');
+          record(await cards.count() === n && await page.locator('#division').inputValue() === '',
+            viewport.name + ': staff filter and cards for ' + role);
+          const name = await cards.first().locator('h3').textContent();
+          if (role === 'analyst') await cards.first().press('Enter');
+          else await cards.first().click();
+          await profile.waitFor({state:'visible'});
+          record(await profile.locator('h2').textContent() === name &&
+            await profile.locator('#roster-profile-department').textContent() === role.toUpperCase() &&
+            await profile.locator('#roster-profile-games').isHidden() && await legible(),
+            viewport.name + ': readable staff profile for ' + role);
+          await page.keyboard.press('Escape');
+          await profile.waitFor({state:'hidden'});
+        }
         await page.locator('#roster-role-filter').selectOption('');
         await checkScrollLock(page, page.locator('#fortnite-player-grid article').nth(8), '.roster-profile-close', viewport.name + ': player profile');
         await page.locator('#fortnite-player-grid .native-roster-card--player').first().click();
+        record(await legible() && await profile.locator('#roster-profile-games').isVisible(),
+          viewport.name + ': player profile contrast and restored game details');
         const profileRows = await page.locator('#roster-profile-games .roster-profile-game').count();
         record(profileRows === 2, viewport.name + ': Fortnite player profile shows both game affiliations');
         record((await page.locator('#roster-profile-department').innerText()).trim() === 'DUAL PLAYER', viewport.name + ': dual Fortnite profile uses the Dual Player label');
         record((await page.locator('#roster-profile-games').innerText()).includes('Contracted Player for Fortnite'), viewport.name + ': profile states Fortnite contract status explicitly');
         record((await page.locator('#roster-profile-games').innerText()).includes('Player for Siege'), viewport.name + ': profile states Siege player status explicitly');
         await page.locator('.roster-profile-close').click().catch(() => {});
+        await page.locator('#fortnite-player-grid article').last().press('Space');
+        await profile.waitFor({state:'visible'});
+        record(!/provisional|awaiting confirmation|contracted/i.test(await profile.innerText()) &&
+          !/provisional/i.test(await page.locator('main').innerText()),
+          viewport.name + ': neutral status for a player without documented contract details');
+        await page.locator('.roster-profile-close').click();
         await page.locator('#siege-player-grid .native-roster-card--player').first().click();
         record((await page.locator('#roster-profile-department').innerText()).trim() === 'DUAL PLAYER', viewport.name + ': Siege profile uses the Dual Player label');
         await page.locator('.roster-profile-close').click().catch(() => {});
