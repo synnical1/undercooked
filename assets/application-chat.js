@@ -3,9 +3,6 @@
   const options = document.getElementById('chat-options');
   const form = document.getElementById('chat-reply');
   const input = document.getElementById('chat-input');
-  const choice = document.getElementById('chat-choice');
-  const consentCheckbox = document.getElementById('chat-choice-consent');
-  const manualChoiceButton = document.getElementById('chat-choice-manual');
   const back = document.getElementById('chat-back');
   const status = document.getElementById('chat-status');
   const submitButton = form?.querySelector('.chat-send');
@@ -33,34 +30,6 @@
   };
 
   const routes = {
-    player: { label: 'Fortnite Player', questions: [
-      ['What is your Epic Games username?', 'Enter the display name shown on your Fortnite account.', 'short'],
-      ['What is your Fortnite Tracker profile link?', 'Paste the public profile URL for the account you compete on.', 'url'],
-      ['Which platform do you compete on?', 'For example, PC, PlayStation or Xbox.', 'short'],
-      ['Which region do you compete in?', 'For example, EU or NA.', 'short'],
-      ['What is your current competitive rank?', 'Enter your current rank or competitive division.', 'short'],
-      ['What is your Power Ranking (PR)?', 'Enter the numeric Power Ranking shown on your competitive profile.', 'numeric'],
-      ['What is your best tournament placement?', 'Enter the placement, or write “No tournament placements yet”.', 'short'],
-      ['Which tournament did you achieve that placement in?', 'Give the event name, or write “Not applicable”.', 'short'],
-      ['Can you provide a link to the tournament result?', 'A public result link is preferred. Write “Not available” if you do not have one.', 'short'],
-      ['What is your weekly availability?', 'Share realistic days, times and your time zone.', 'long'],
-      ['Why do you want to represent Native Esports?', 'Tell us what you would bring to the Fortnite roster.', 'long'],
-      ['Would you consent to automated verification of your publicly available Fortnite statistics if a supported verification service is enabled?', 'This records your preference only; no automated Fortnite verification is connected yet. If a supported service is enabled later, it would use public profile data only. Your profile can be reviewed manually in the meantime. We will never ask for your Epic password.', 'choice']
-    ]},
-    'siege-player': { label: 'Rainbow Six Siege Player', questions: [
-      ['What is your Ubisoft username?', 'Enter the username shown on your Rainbow Six Siege account.', 'short'],
-      ['What is your Rainbow Six Siege Tracker profile link?', 'Paste the public profile URL for the account you compete on.', 'url'],
-      ['Which platform do you compete on?', 'For example, PC, PlayStation or Xbox.', 'short'],
-      ['Which region do you compete in?', 'For example, EU, NA, APAC or another region.', 'short'],
-      ['What is your current ranked rank?', 'Enter your current ranked division.', 'short'],
-      ['What is your best tournament placement?', 'Enter the placement, or write “No tournament placements yet”.', 'short'],
-      ['Which tournament did you achieve that placement in?', 'Give the event name, or write “Not applicable”.', 'short'],
-      ['Can you provide a link to the tournament result?', 'A public result link is preferred. Write “Not available” if you do not have one.', 'short'],
-      ['What is your preferred competitive role?', 'For example, entry, flex, support, hard support or IGL.', 'short'],
-      ['What is your weekly availability?', 'Share realistic days, times and your time zone.', 'long'],
-      ['Why do you want to represent Native Esports?', 'Tell us what you would bring to the Siege roster.', 'long'],
-      ['Would you consent to automated verification of your publicly available Rainbow Six Siege statistics if a supported verification service is enabled?', 'This records your preference only; no automated Siege verification is connected yet. If a supported service is enabled later, it would use public profile data only. Your profile can be reviewed manually in the meantime. We will never ask for your Ubisoft password.', 'choice']
-    ]},
     manager: { label: 'Manager', questions: [
       ['Which game or department would you like to manage?', 'Choose Fortnite, Rainbow Six Siege, both games or organisation-wide operations.', 'short'],
       ['What relevant experience do you have?', 'Include management, recruitment or team experience where possible.', 'long'],
@@ -93,9 +62,6 @@
 
   let identity = null;
   let role = '';
-  let verificationChoice = '';
-  const verificationYes = 'Yes — I consent if automated verification becomes available';
-  const verificationNo = 'No — manual verification please';
   let step = 0;
   let answers = [];
   let busy = false;
@@ -123,20 +89,6 @@
   };
   function socialData() {
     const result = [];
-    consentCheckbox?.addEventListener('change', () => {
-    if (consentCheckbox.checked) {
-      verificationChoice = verificationYes;
-      manualChoiceButton.setAttribute('aria-pressed', 'false');
-    } else {
-      verificationChoice = '';
-    }
-  });
-  manualChoiceButton?.addEventListener('click', () => {
-    verificationChoice = verificationNo;
-    consentCheckbox.checked = false;
-    manualChoiceButton.setAttribute('aria-pressed', 'true');
-  });
-
   document.querySelectorAll('[data-social-select]').forEach(check => {
       if (!check.checked) return;
       const platform = check.dataset.socialSelect;
@@ -297,30 +249,18 @@
     bubble('native', question);
     const hintNode = node('p', 'chat-current-hint', hint);
     status.replaceChildren(hintNode);
-    const isChoice = kind === 'choice';
-    input.hidden = isChoice;
-    input.required = !isChoice;
-    choice.hidden = !isChoice;
-    if (isChoice) {
-      verificationChoice = answers[step] || '';
-      consentCheckbox.checked = verificationChoice === verificationYes;
-      manualChoiceButton.setAttribute('aria-pressed', String(verificationChoice === verificationNo));
-    } else {
-      verificationChoice = '';
-      input.value = answers[step] || '';
-      input.placeholder = kind === 'long' ? 'Write your answer…' : kind === 'url' ? 'https://…' : kind === 'numeric' ? 'For example, 1200' : 'Type your answer…';
-      input.rows = kind === 'long' ? 4 : 2;
-      input.inputMode = kind === 'numeric' ? 'decimal' : kind === 'url' ? 'url' : 'text';
-      input.autocomplete = 'off';
-    }
+    input.value = answers[step] || '';
+    input.placeholder = kind === 'long' ? 'Write your answer…' : kind === 'url' ? 'https://…' : 'Type your answer…';
+    input.rows = kind === 'long' ? 4 : 2;
+    input.inputMode = kind === 'url' ? 'url' : 'text';
+    input.autocomplete = 'off';
     form.hidden = false;
     back.hidden = false;
     back.textContent = step === 0 ? 'Change application' : 'Back';
     submitButton.disabled = false;
     submitButton.textContent = step === route.questions.length - 1 ? 'Submit application' : 'Continue';
     scrollLog();
-    if (isChoice) consentCheckbox.focus({ preventScroll: true });
-    else input.focus({ preventScroll: true });
+    input.focus({ preventScroll: true });
   }
 
   async function submitApplication() {
@@ -432,19 +372,11 @@
     if (busy || !role) return;
     const route = routes[role];
     const [question, , kind] = route.questions[step];
-    const value = kind === 'choice' ? verificationChoice : input.value.trim();
+    const value = input.value.trim();
     if (!value) {
-      status.textContent = kind === 'choice' ? 'Choose a verification preference before continuing.' : 'Add an answer before continuing.';
-      if (kind === 'choice') consentCheckbox.focus(); else input.focus();
+      status.textContent = 'Add an answer before continuing.';
+      input.focus();
       return;
-    }
-    if (kind === 'numeric') {
-      const normalised = value.replace(/[\s,]/g, '');
-      if (!/^\d+(?:\.\d+)?$/.test(normalised)) {
-        status.textContent = 'Enter your Power Ranking as a number, for example 1200.';
-        input.focus();
-        return;
-      }
     }
     if (kind === 'url') {
       try {

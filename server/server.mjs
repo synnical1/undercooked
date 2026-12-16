@@ -646,6 +646,7 @@ const server = http.createServer(async (req, res) => {
       const input = await readJson(req);
       const roleConfig = ROLE_CONFIG[input.role];
       const role = roleConfig?.storedRole || '';
+      if (role === 'player') return json(res, 403, { error: 'Recruitment Closed — Roster Full' });
       const fullName = cleanString(input.fullName, 120);
       const hasFirstAndLastName = fullName.trim().split(/\s+/).filter(Boolean).length >= 2;
       const applicantEmail = cleanString(input.email, 254).toLowerCase();
@@ -670,70 +671,6 @@ const server = http.createServer(async (req, res) => {
       const discordAnswer = answers.find(item => /discord username/i.test(item.question));
       if (!discordAnswer) return json(res, 400, { error: 'Add your Discord username so the recruitment team can contact you.' });
 
-      const isFortnitePlayer = roleConfig.label === 'Fortnite Player';
-      const isSiegePlayer = roleConfig.label === 'Rainbow Six Siege Player';
-      if (isFortnitePlayer || isSiegePlayer) {
-        const trackerAnswer = answers.find(item => {
-          const question = item.question.toLowerCase();
-          return question.includes('tracker') && (question.includes('profile') || question.includes('link'));
-        });
-        let trackerUrl = null;
-        try { trackerUrl = trackerAnswer ? new URL(trackerAnswer.answer) : null; } catch {}
-        const trackerHosts = isFortnitePlayer
-          ? ['tracker.gg']
-          : ['r6.tracker.network', 'tracker.gg'];
-        const trackerHostIsTrusted = Boolean(trackerUrl && trackerHosts.some(host =>
-          trackerUrl.hostname.toLowerCase() === host ||
-          trackerUrl.hostname.toLowerCase().endsWith('.' + host)
-        ));
-        const validTrackerUrl = Boolean(
-          trackerUrl &&
-          ['http:', 'https:'].includes(trackerUrl.protocol) &&
-          trackerHostIsTrusted &&
-          !trackerUrl.username &&
-          !trackerUrl.password
-        );
-        if (!validTrackerUrl) {
-          return json(res, 400, { error: 'Provide a valid public Tracker profile link for the game you are applying to.' });
-        }
-
-        const placementAnswer = answers.find(item => {
-          const question = item.question.toLowerCase();
-          return question.includes('tournament') && question.includes('placement') && !question.includes('result');
-        });
-        const tournamentAnswer = answers.find(item => {
-          const question = item.question.toLowerCase();
-          return question.includes('tournament') &&
-            (question.includes('tournament name') || question.startsWith('which tournament') || question.startsWith('what tournament')) &&
-            !question.includes('result');
-        });
-        if (!placementAnswer || !tournamentAnswer) {
-          return json(res, 400, { error: 'Provide your best tournament placement and the tournament name. Use “No tournament placements yet” and “Not applicable” if you have not competed.' });
-        }
-
-        if (isFortnitePlayer) {
-          const powerRanking = answers.find(item => item.question.toLowerCase().includes('power ranking'));
-          const normalisedRanking = powerRanking?.answer.replace(/[\s,]/g, '') || '';
-          if (!/^\d+(?:\.\d+)?$/.test(normalisedRanking)) {
-            return json(res, 400, { error: 'A numeric Fortnite Power Ranking (PR) is required.' });
-          }
-        }
-      }
-
-      if (isFortnitePlayer || isSiegePlayer) {
-        const gameName = isFortnitePlayer ? 'Fortnite' : 'Rainbow Six Siege';
-        const verificationAnswers = answers.filter(item =>
-          item.question.toLowerCase().includes('automated verification') &&
-          item.question.toLowerCase().includes(gameName.toLowerCase())
-        );
-        const allowedPreferences = [
-          'Yes — I consent if automated verification becomes available',
-          'No — manual verification please'
-        ];
-        if (verificationAnswers.length !== 1 || !allowedPreferences.includes(verificationAnswers[0].answer)) {
-          return json(res, 400, { error: 'Choose either automated public-stat verification consent or manual verification.' });
-        }
-      }
       const id = crypto.randomUUID();
       const reference = `NAT-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
       const token = randomToken();

@@ -4,8 +4,7 @@ import { chromium } from 'playwright';
 
 const base = process.env.NATIVE_QA_BASE || 'http://127.0.0.1:4177';
 // CI installs specific test packages, which can skip the root prepare hook.
-if (!process.env.NATIVE_QA_BASE && ['1080p','4K'].some(size =>
-    !existsSync(new URL('../assets/Native-Glasshouse-II-'+size+'.mp4', import.meta.url)))) {
+if (!process.env.NATIVE_QA_BASE && !existsSync(new URL('../assets/Native-Glasshouse-III-R2.mp4', import.meta.url))) {
   await import('../deploy/prepare-loom.mjs');
 }
 const viewports = [
@@ -73,8 +72,7 @@ try {
       if (route !== '/owner/') {
         if (route === '/') {
           const homeCopy = await page.locator('.opportunity-copy').innerText();
-          record(homeCopy.includes('Fortnite applications require a numeric Power Ranking'), viewport.name + ': homepage states PR is required for Fortnite');
-          record(!/Power Ranking is not a barrier|PR is optional|PR does not decide/i.test(homeCopy), viewport.name + ': homepage contains no optional-PR wording');
+          record(homeCopy.toLowerCase().includes('recruitment closed — roster full'), viewport.name + ': full rosters on homepage');
         }
         if (route === '/') {
           const contractCopy = (await page.locator('.new-opportunity').innerText()).toLowerCase();
@@ -83,15 +81,14 @@ try {
         }
         if (route === '/faq/') {
           const faqCopy = (await page.locator('main').innerText()).toLowerCase();
-          record(faqCopy.includes('fortnite player applications require a numeric power ranking'), viewport.name + ': FAQ states Fortnite PR is mandatory');
+          record(faqCopy.includes('recruitment closed — roster full'), viewport.name + ': FAQ confirms full rosters');
           record(!faqCopy.includes('power ranking is not a requirement') && !faqCopy.includes('does not currently set a minimum pr score') && !faqCopy.includes('content creators') && !faqCopy.includes('video editors'), viewport.name + ': FAQ has no obsolete PR or removed-role wording');
         }
         if (route === '/news/') {
           const recruitmentCopy = (await page.locator('#player-recruitment').innerText()).toLowerCase();
           const recruitmentDisplay = await page.locator('#player-recruitment').evaluate(element => getComputedStyle(element).display);
           record(recruitmentDisplay === 'block', viewport.name + ': recruitment panel uses a single-column editorial layout');
-          record(recruitmentCopy.includes('pr required') && recruitmentCopy.includes('numeric power ranking'), viewport.name + ': recruitment panel states numeric PR requirement');
-          record(!recruitmentCopy.includes('no pr') && !recruitmentCopy.includes('all pr levels'), viewport.name + ': recruitment panel has no contradictory PR wording');
+          record(recruitmentCopy.replace(/\s+/g,' ').includes('recruitment closed — roster full'), viewport.name + ': player recruitment closed');
           record(!/19 dec 2026|time left to apply|closes/.test(recruitmentCopy), viewport.name + ': recruitment panel has no unconfirmed closing deadline');
           record(await page.locator('#recruitment-countdown').count() === 0, viewport.name + ': recruitment page has no unconfirmed countdown');
         }
@@ -212,14 +209,9 @@ try {
           return a.top >= b.top && a.bottom <= b.bottom && a.left >= b.left && a.right <= b.right;
         });
         record(captionFits, viewport.name + ': opening caption fits inside the photo');
-        const film = page.locator('.opening video[poster="assets/glasshouse-ii.webp"]');
-        const sources = await film.locator('source').evaluateAll(nodes => nodes.map(node => ({
-          src:node.getAttribute('src'), matches:matchMedia(node.media || 'all').matches
-        })));
-        record(sources.length === 2 && sources[0].src === 'assets/Native-Glasshouse-II-4K.mp4'
-          && sources[0].matches === (viewport.width >= 1024)
-          && sources[1].src === 'assets/Native-Glasshouse-II-1080p.mp4' && sources[1].matches,
-          viewport.name + ': 4K desktop film, 1080p fallback and campaign poster');
+        const film = page.locator('.opening video[poster="assets/glasshouse-iii-r2.webp"]');
+        record(await film.locator('source[src="assets/Native-Glasshouse-III-R2.mp4"]').count() === 1,
+          viewport.name + ': Glasshouse III R2 and campaign poster');
         record(await page.locator('.opening video[autoplay][muted][playsinline][loop]').count() === 1 && await page.locator('.opening [data-film]').count() === 0, viewport.name + ': autoplay hero without redundant film action');
         record(await page.locator('#films, a[href$="#films"]').count() === 0, viewport.name + ': retired video section and links removed');
         const prices = await page.locator('.garments a > span').allTextContents();
@@ -294,47 +286,11 @@ try {
         record(await page.locator('[data-social-field="other"] input').evaluate(element => !element.required), viewport.name + ': deselected social profile handle is optional');
         record(await page.locator('.social-handle-fields label:visible').count() === 0, viewport.name + ': unselected social profile inputs remain hidden');
         await page.getByRole('button', { name: 'Continue to application type' }).click();
-        record(await page.locator('[data-role]').count() === 6, viewport.name + ': exactly six application routes appear');
-        await page.locator('[data-role="player"]').click();
-        record((await page.locator('#application-chat').innerText()).includes('Epic Games username'), viewport.name + ': Fortnite questions load');
-        for (let step = 0; step < 15 && !(await page.locator('#chat-choice').isVisible()); step++) {
-          const answer = await page.locator('#chat-input').getAttribute('placeholder');
-          const inputMode = await page.locator('#chat-input').getAttribute('inputmode');
-          if (step === 5) {
-            record(inputMode === 'decimal', viewport.name + ': Fortnite PR field requests numeric input');
-          }
-          const value = inputMode === 'decimal' ? '1200' : answer?.startsWith('https://') ? 'https://tracker.gg/example/profile' : 'Native QA sample answer';
-          await page.locator('#chat-input').fill(value);
-          await page.locator('#chat-reply button[type="submit"]').click();
-        }
-        record(await page.locator('#chat-choice').isVisible(), viewport.name + ': Fortnite verification preference appears');
-        record(await page.locator('#chat-choice-consent').isVisible(), viewport.name + ': Fortnite verification uses an agreement checkbox');
-        record(await page.locator('#chat-choice-manual').isVisible(), viewport.name + ': Fortnite offers manual verification');
-        const currentSiegeLogo = await page.locator('.application-game-logo--siege').getAttribute('src');
-        record(currentSiegeLogo?.includes('assets/games/siege.png'), viewport.name + ': application uses current Ubisoft Rainbow Six Siege wordmark');
-        await page.locator('#chat-choice-consent').check();
-        record(await page.locator('#chat-choice-manual').getAttribute('aria-pressed') === 'false', viewport.name + ': agreeing selects automated verification preference');
-        await page.locator('#chat-choice-manual').click();
-        record(await page.locator('#chat-choice-consent').isChecked() === false && await page.locator('#chat-choice-manual').getAttribute('aria-pressed') === 'true', viewport.name + ': manual verification explicitly clears consent');
-
-        await page.evaluate(() => sessionStorage.removeItem('native-chat-draft-v3'));
-        await page.reload({ waitUntil: 'domcontentloaded' });
-        await page.locator('#app-first-name').fill('Layout');
-        await page.locator('#app-last-name').fill('Test');
-        await page.locator('#app-email').fill('layout-test@example.test');
-        await page.locator('#app-phone').fill('07123456789');
-        await page.locator('#app-discord').fill('layout-test');
-        await page.getByRole('button', { name: 'Continue to application type' }).click();
-        await page.locator('[data-role="siege-player"]').click();
-        record((await page.locator('#application-chat').innerText()).includes('Ubisoft username'), viewport.name + ': Siege questions load');
-        for (let step = 0; step < 15 && !(await page.locator('#chat-choice').isVisible()); step++) {
-          const answer = await page.locator('#chat-input').getAttribute('placeholder');
-          await page.locator('#chat-input').fill(answer?.startsWith('https://') ? 'https://r6.tracker.network/example/profile' : 'Native QA sample answer');
-          await page.locator('#chat-reply button[type="submit"]').click();
-        }
-        record(await page.locator('#chat-choice').isVisible(), viewport.name + ': Siege verification preference appears');
-        await page.locator('#chat-choice-consent').check();
-        record(await page.locator('#chat-choice-consent').isChecked(), viewport.name + ': Siege verification consent can be selected');
+        const roles = await page.locator('[data-role]').evaluateAll(nodes => nodes.map(n => n.dataset.role));
+        record(roles.join(',') === 'manager,coach,analyst,sponsor', viewport.name + ': only staff and partnerships open');
+        record(await page.locator('#chat-choice, .chat-option--game').count() === 0, viewport.name + ': no player forms');
+        await page.locator('[data-role="manager"]').click();
+        record((await page.locator('#application-chat').innerText()).includes('Which game or department'), viewport.name + ': staff questions load');
       }
 
       if (route === '/owner/') {

@@ -42,7 +42,6 @@ jobs:
           node --check assets/site-content.js
           node --check assets/team-roster.js
           node --check assets/native-experience.js
-          node --check assets/recruitment-countdown.js
           node --check qa/native-layout.mjs
           bash -n deploy/remote-release.sh
       - name: Install API and browser test dependencies
@@ -85,7 +84,6 @@ jobs:
           if grep -Fq 'NATIVE / NV8E' assets/team-roster.js; then echo 'Legacy NATIVE / NV8E roster label remains.'; exit 1; fi
           test -s assets/native-v22.css
           test -s assets/native-v20.css
-          test -s assets/recruitment-countdown.js
           test -s assets/native-v19.css
           test -s assets/native-v18.css
           test -s assets/team-roster.js
@@ -215,7 +213,9 @@ jobs:
           grep -Fq 'id="player-recruitment"' <<< "$news_html"
           grep -Fq 'native-v22.css' <<< "$news_html"
           grep -Fq 'native-v23.css' <<< "$news_html"
-          grep -Fq 'numeric Power Ranking' <<< "$news_html"
+          grep -Fq 'Recruitment Closed' <<< "$news_html"
+          grep -Fq 'Native-Glasshouse-III-R2.mp4' <<< "$home_html"
+          grep -Fq 'glasshouse-iii-r2.webp' <<< "$home_html"
           matches_html="$(curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://nativeesports.com/matches/?release-check=22')"
           grep -Fq 'data-match-filter="upcoming"' <<< "$matches_html"
           grep -Fq 'data-match-filter="live"' <<< "$matches_html"

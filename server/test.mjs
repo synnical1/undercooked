@@ -46,7 +46,7 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
     { question: 'Discord username', answer: 'player#0001' },
     { question: 'Would you consent to automated verification of your publicly available Fortnite statistics if a supported verification service is enabled?', answer: 'Yes — I consent if automated verification becomes available' }
   ];
-  const createdRes = await fetch(`${api.base}/api/applications`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'player', fullName: 'Alex Example', email: 'alex@example.test', phone: '07123456789', answers }) });
+  const createdRes = await fetch(`${api.base}/api/applications`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'coach', fullName: 'Alex Example', email: 'alex@example.test', phone: '07123456789', answers }) });
   assert.equal(createdRes.status, 201);
   const created = await createdRes.json();
   assert.match(created.reference, /^NAT-/);
@@ -58,7 +58,7 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
   const conversationRes = await fetch(`${api.base}/api/conversation?ref=${encodeURIComponent(created.reference)}`, { headers: auth });
   assert.equal(conversationRes.status, 200);
   const conversation = await conversationRes.json();
-  assert.equal(conversation.application.role, 'player');
+  assert.equal(conversation.application.role, 'manager');
   assert.equal(conversation.application.answers.length, 12);
   assert.equal(conversation.application.fullName, 'Alex Example');
   assert.equal(conversation.application.email, 'alex@example.test');
@@ -71,7 +71,7 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
   const duplicateRes = await fetch(`${api.base}/api/applications`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: cookie },
-    body: JSON.stringify({ role: 'player', fullName: 'Alex Example', email: 'alex@example.test', phone: '07123456789', answers })
+    body: JSON.stringify({ role: 'coach', fullName: 'Alex Example', email: 'alex@example.test', phone: '07123456789', answers })
   });
   assert.equal(duplicateRes.status, 409);
   assert.equal((await duplicateRes.json()).existingReference, created.reference);
@@ -83,7 +83,7 @@ test('application submission, applicant chat and owner inbox work end-to-end', a
   const sharedNetworkRes = await fetch(`${api.base}/api/applications`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ role: 'player', fullName: 'Different Applicant', email: 'different@example.test', phone: '07123456789', answers: sharedNetworkAnswers })
+    body: JSON.stringify({ role: 'coach', fullName: 'Different Applicant', email: 'different@example.test', phone: '07123456789', answers: sharedNetworkAnswers })
   });
   assert.equal(sharedNetworkRes.status, 201, 'a different applicant on the same network must be allowed');
   const sharedNetworkData = await sharedNetworkRes.json();
@@ -191,7 +191,7 @@ test('application validation, additional staff roles and owner-managed public co
   t.after(api.close);
   const invalid = await fetch(`${api.base}/api/applications`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ role: 'player', fullName: 'Alex', email: 'not-an-email', phone: '07123456789', answers: [
+    body: JSON.stringify({ role: 'coach', fullName: 'Alex', email: 'not-an-email', phone: '07123456789', answers: [
       { question: 'What is your full name?', answer: 'Alex' },
       { question: 'What is your email address?', answer: 'not-an-email' },
       { question: 'Why Native?', answer: 'To compete.' }
@@ -255,7 +255,7 @@ test('owner allowlist accepts the configured IPv6 address through the trusted lo
   assert.equal(response.status, 200);
 });
 
-test('Rainbow Six Siege applications use the same secure browser session without exposing an access token in the URL', async t => {
+test('Analyst applications use the same secure browser session without exposing an access token in the URL', async t => {
   const api = await startServer(43181, '127.0.0.1');
   t.after(api.close);
   const answers = [
@@ -269,7 +269,7 @@ test('Rainbow Six Siege applications use the same secure browser session without
   const response = await fetch(`${api.base}/api/applications`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ role: 'siege-player', fullName: 'Sam Example', email: 'sam@example.test', phone: '07123456789', answers })
+    body: JSON.stringify({ role: 'analyst', fullName: 'Sam Example', email: 'sam@example.test', phone: '07123456789', answers })
   });
   assert.equal(response.status, 201, JSON.stringify(await response.clone().json()));
   const created = await response.json();
@@ -279,9 +279,9 @@ test('Rainbow Six Siege applications use the same secure browser session without
   assert.match(cookie, /^native_apps=/);
   const session = await (await fetch(`${api.base}/api/applications/session`, { headers: { Cookie: cookie } })).json();
   assert.equal(session.applications.length, 1);
-  assert.equal(session.applications[0].role, 'Rainbow Six Siege Player');
+  assert.equal(session.applications[0].role, 'Analyst');
   const conversation = await (await fetch(`${api.base}/api/conversation?ref=${encodeURIComponent(created.reference)}`, { headers: { Cookie: cookie } })).json();
-  assert.equal(conversation.application.roleLabel, 'Rainbow Six Siege Player');
+  assert.equal(conversation.application.roleLabel, 'Analyst');
   assert.equal(conversation.application.email, 'sam@example.test');
 });
 
@@ -321,7 +321,7 @@ test('email recovery restores all application access and invalidates the old bro
   const createdRes = await fetch(api.base + '/api/applications', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ role: 'player', fullName: 'Recovery Example', email: 'recover@example.test', phone: '07123456789', answers })
+    body: JSON.stringify({ role: 'coach', fullName: 'Recovery Example', email: 'recover@example.test', phone: '07123456789', answers })
   });
   assert.equal(createdRes.status, 201);
   const created = await createdRes.json();
@@ -439,7 +439,7 @@ test('Web Push subscriptions are private, session-bound and can cover multiple a
   ];
   const firstResponse = await fetch(api.base + '/api/applications', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ role: 'player', fullName: 'Push Example', email: 'push@example.test', phone: '07123456789', answers: firstAnswers })
+    body: JSON.stringify({ role: 'coach', fullName: 'Push Example', email: 'push@example.test', phone: '07123456789', answers: firstAnswers })
   });
   assert.equal(firstResponse.status, 201);
   const firstCreated = await firstResponse.json();
@@ -532,7 +532,7 @@ test('applications require a valid contact phone number', async t => {
   ];
   const submit = (phone, email) => fetch(api.base + '/api/applications', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ role: 'player', fullName: 'Phone Required', email, phone, answers })
+    body: JSON.stringify({ role: 'coach', fullName: 'Phone Required', email, phone, answers })
   });
   const missing = await submit('', 'missing-phone@example.test');
   assert.equal(missing.status, 400);
@@ -543,7 +543,7 @@ test('applications require a valid contact phone number', async t => {
 });
 
 
-test('game applications enforce Tracker, tournament fields and Fortnite PR at the API boundary', async t => {
+test('full rosters reject complete player applications without creating records', async t => {
   const api = await startServer(43189, '127.0.0.1');
   t.after(api.close);
   let request = 0;
@@ -572,75 +572,12 @@ test('game applications enforce Tracker, tournament fields and Fortnite PR at th
     consentSiege
   ];
 
-  const missingFortnitePR = await submit('player', 'missing-pr@example.test', fortnite.filter(x => x.question !== 'Power Ranking'));
-  assert.equal(missingFortnitePR.status, 400);
-  const invalidFortnitePR = await submit('player', 'invalid-pr@example.test', fortnite.map(x => x.question === 'Power Ranking' ? { ...x, answer: 'not listed' } : x));
-  assert.equal(invalidFortnitePR.status, 400);
-  const missingFortniteTracker = await submit('player', 'missing-fn-tracker@example.test', fortnite.filter(x => !x.question.toLowerCase().includes('tracker')));
-  assert.equal(missingFortniteTracker.status, 400);
-  const invalidFortniteTracker = await submit('player', 'invalid-fn-tracker@example.test', fortnite.map(x => x.question.toLowerCase().includes('tracker') ? { ...x, answer: 'https://example.test/profile' } : x));
-  assert.equal(invalidFortniteTracker.status, 400);
-  const spoofedFortniteTracker = await submit('player', 'spoofed-fn-tracker@example.test', fortnite.map(x => x.question.toLowerCase().includes('tracker') ? { ...x, answer: 'https://tracker.gg.evil.test/fortnite/profile' } : x));
-  assert.equal(spoofedFortniteTracker.status, 400);
-  const missingFortniteTournament = await submit('player', 'missing-fn-event@example.test', fortnite.filter(x => x.question !== 'Tournament name'));
-  assert.equal(missingFortniteTournament.status, 400);
-  const validFortnite = await submit('player', 'valid-fn@example.test', fortnite);
-  assert.equal(validFortnite.status, 201);
-
-  const missingSiegeTracker = await submit('siege-player', 'missing-r6-tracker@example.test', siege.filter(x => !x.question.toLowerCase().includes('tracker')));
-  assert.equal(missingSiegeTracker.status, 400);
-  const spoofedSiegeTracker = await submit('siege-player', 'spoofed-r6-tracker@example.test', siege.map(x => x.question.toLowerCase().includes('tracker') ? { ...x, answer: 'https://r6.tracker.network.evil.test/profile/pc/player' } : x));
-  assert.equal(spoofedSiegeTracker.status, 400);
-  const missingSiegePlacement = await submit('siege-player', 'missing-r6-placement@example.test', siege.filter(x => x.question !== 'Best tournament placement'));
-  assert.equal(missingSiegePlacement.status, 400);
-  const missingSiegeTournament = await submit('siege-player', 'missing-r6-event@example.test', siege.filter(x => x.question !== 'Tournament name'));
-  assert.equal(missingSiegeTournament.status, 400);
-  const validSiege = await submit('siege-player', 'valid-r6@example.test', siege);
-  assert.equal(validSiege.status, 201);
-});
-
-
-test('game applications require an explicit valid public-stat verification preference', async t => {
-  const api = await startServer(43188, '127.0.0.1');
-  t.after(api.close);
-  const baseAnswers = [
-    { question: 'Game username', answer: 'VerificationPlayer' },
-    { question: 'Public tracker profile', answer: 'https://tracker.gg/example/profile' },
-    { question: 'Best tournament placement', answer: 'No tournament placements yet' },
-    { question: 'Tournament name', answer: 'Not applicable' },
-    { question: 'Discord username', answer: 'verification#1234' }
-  ];
-  let requestNumber = 0;
-  const submit = (role, preference, email, includeQuestion = true, duplicateQuestion = false) => {
-    const question = role === 'player'
-      ? 'Would you consent to automated verification of your publicly available Fortnite statistics if a supported verification service is enabled?'
-      : 'Would you consent to automated verification of your publicly available Rainbow Six Siege statistics if a supported verification service is enabled?';
-    const consentAnswers = includeQuestion ? [{ question, answer: preference }] : [];
-    if (duplicateQuestion) consentAnswers.push({ question, answer: 'No — manual verification please' });
-    const testIp = '203.0.113.' + String(10 + requestNumber++);
-    return fetch(api.base + '/api/applications', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Real-IP': testIp },
-      body: JSON.stringify({
-        role,
-        fullName: 'Verification Player',
-        email,
-        phone: '07123456789',
-        answers: baseAnswers.concat(role === 'player' ? [{ question: 'Power Ranking', answer: '300' }] : [], consentAnswers)
-      })
-    });
-  };
-  const missing = await submit('player', '', 'missing-consent@example.test', false);
-  assert.equal(missing.status, 400);
-  const invalid = await submit('player', 'Yes, anything is fine', 'invalid-consent@example.test');
-  assert.equal(invalid.status, 400);
-  const duplicate = await submit('player', 'Yes — I consent if automated verification becomes available', 'duplicate-consent@example.test', true, true);
-  assert.equal(duplicate.status, 400);
-  const manualFortnite = await submit('player', 'No — manual verification please', 'manual-fortnite@example.test');
-  assert.equal(manualFortnite.status, 201);
-  const manualSiege = await submit('siege-player', 'No — manual verification please', 'manual-siege@example.test');
-  const manualSiegeBody = await manualSiege.clone().json();
-  assert.equal(manualSiege.status, 201, JSON.stringify({ manualSiegeBody }));
-  const autoSiege = await submit('siege-player', 'Yes — I consent if automated verification becomes available', 'auto-siege@example.test');
-  assert.equal(autoSiege.status, 201);
+  for (const [role, answers] of [['player', fortnite], ['siege-player', siege]]) {
+    const response = await submit(role, role + '@example.test', answers);
+    assert.equal(response.status, 403);
+    assert.equal((await response.json()).error, 'Recruitment Closed — Roster Full');
+    assert.equal(response.headers.get('set-cookie'), null);
+  }
+  const list = await (await fetch(api.base + '/api/owner/applications')).json();
+  assert.equal(list.totalCount, 0);
 });

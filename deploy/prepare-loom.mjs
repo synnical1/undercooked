@@ -4,8 +4,8 @@ import {createReadStream, createWriteStream} from 'node:fs';
 import {rename, rm} from 'node:fs/promises';
 import {pipeline} from 'node:stream/promises';
 
-async function assemble(size, prefix, digits, count, expected) {
-  const output = new URL('../assets/Native-Glasshouse-II-' + size + '.mp4', import.meta.url);
+async function assemble(prefix, digits, count, expected) {
+  const output = new URL('../assets/Native-Glasshouse-III-R2.mp4', import.meta.url);
   const temporary = new URL(output.href + '.' + process.pid + '.tmp');
   async function* parts() {
     const hash = createHash('sha256');
@@ -16,7 +16,7 @@ async function assemble(size, prefix, digits, count, expected) {
         yield chunk;
       }
     }
-    if (hash.digest('hex') !== expected) throw new Error('Glasshouse II ' + size + ' checksum mismatch');
+    if (hash.digest('hex') !== expected) throw new Error('Glasshouse III R2 checksum mismatch');
   }
 
   try {
@@ -26,8 +26,5 @@ async function assemble(size, prefix, digits, count, expected) {
     await rm(temporary, {force: true});
   }
 }
-
-await assemble('1080p', './loom/loom-', 2, 24,
-  '643146293e562054d87fcb6040945aba52c87a99cc48c91e5d0068173b7e3815');
-await assemble('4K', './glasshouse-4k/part-', 3, 56,
-  '9dd052d4991fd241ff4bae594e033b353860dfc64678ac3b92f90f3ae1cef4c2');
+await assemble('./glasshouse-iii-r2/part-', 3, 69,
+  '349a5b362dd1fee8cec3d61850d88ec1cd8e91fe49e66ed30fd8692b814f0998');
